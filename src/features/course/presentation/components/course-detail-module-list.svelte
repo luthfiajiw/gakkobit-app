@@ -7,6 +7,7 @@
 		ChevronRightIcon,
 		CircleDotIcon,
 		ClockIcon,
+		LoaderCircle,
 		LockIcon,
 		PlayCircleIcon
 	} from 'lucide-svelte';
@@ -16,10 +17,18 @@
 	interface Props {
 		modules: Module[];
 		activeModuleId: string | null;
+		onSelectModule?: (courseModule: Module) => void;
+		openingModuleId?: string | null;
 		class?: string;
 	}
 
-	let { modules, activeModuleId, class: className = '' }: Props = $props();
+	let {
+		modules,
+		activeModuleId,
+		onSelectModule,
+		openingModuleId = null,
+		class: className = ''
+	}: Props = $props();
 </script>
 
 <Card.Root class={`flex h-full w-full flex-col justify-between ${className}`}>
@@ -35,12 +44,14 @@
 		{:else}
 			{#each modules as courseModule, index (courseModule.id)}
 				{@const isActive = activeModuleId === courseModule.id}
+				{@const isOpening = openingModuleId === courseModule.id}
 				<button
 					type="button"
-					disabled={courseModule.status === 'locked'}
+					disabled={courseModule.status === 'locked' || Boolean(openingModuleId)}
 					aria-current={isActive ? 'step' : undefined}
+					onclick={() => onSelectModule?.(courseModule)}
 					class={cn(
-						'grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2 rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-taupe-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed @2xl:grid-cols-[2rem_minmax(0,1fr)_auto_1.25rem] @2xl:gap-x-6 @2xl:px-6',
+						'grid w-full grid-cols-[2rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 gap-y-2 rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-taupe-500 focus-visible:ring-offset-2 focus-visible:outline-none enabled:cursor-pointer disabled:cursor-not-allowed @2xl:grid-cols-[2rem_minmax(0,1fr)_auto_1.25rem] @2xl:gap-x-6 @2xl:px-6',
 						isActive
 							? 'border-taupe-500 bg-taupe-50/80 shadow-sm shadow-taupe-500/15 dark:border-taupe-500 dark:bg-taupe-950/30'
 							: 'border-taupe-200/70 bg-taupe-50/40 enabled:hover:border-taupe-300 enabled:hover:bg-taupe-50 dark:border-taupe-800 dark:bg-taupe-900/40 dark:enabled:hover:border-taupe-700 dark:enabled:hover:bg-taupe-800/50'
@@ -99,13 +110,17 @@
 							{formatDuration(courseModule.estimated_minutes)}
 						</span>
 					</div>
-					<ChevronRightIcon
-						class={cn(
-							'col-start-3 row-start-1 size-5 @2xl:col-start-4',
-							isActive ? 'text-taupe-500 dark:text-taupe-400' : 'text-taupe-500 dark:text-taupe-400'
-						)}
-						aria-hidden="true"
-					/>
+					{#if isOpening}
+						<LoaderCircle
+							class="col-start-3 row-start-1 size-5 animate-spin text-taupe-500 @2xl:col-start-4 dark:text-taupe-400"
+							aria-hidden="true"
+						/>
+					{:else}
+						<ChevronRightIcon
+							class="col-start-3 row-start-1 size-5 text-taupe-500 @2xl:col-start-4 dark:text-taupe-400"
+							aria-hidden="true"
+						/>
+					{/if}
 				</button>
 			{/each}
 		{/if}

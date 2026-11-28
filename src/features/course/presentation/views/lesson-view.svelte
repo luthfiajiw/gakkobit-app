@@ -40,16 +40,19 @@
 	}
 
 	function getInitialLessonId(): string {
-		const lastSelectedLesson = moduleLessons
-			.flatMap(({ lessons }) => lessons)
-			.find((lesson) => lesson.id === courseLearning.lessonId && lesson.status !== 'locked');
 		const selectedModule = moduleLessons.find(
 			({ module }) => module.id === courseLearning.module?.id
 		);
-		const selectedModuleLesson =
-			selectedModule?.lessons.find((lesson) => lesson.status === 'in_progress') ??
-			selectedModule?.lessons.find((lesson) => lesson.status === 'unlocked') ??
-			selectedModule?.lessons.find((lesson) => lesson.status !== 'locked');
+		const candidateLessons =
+			selectedModule?.lessons ?? moduleLessons.flatMap(({ lessons }) => lessons);
+		const lastSelectedLesson = candidateLessons.find(
+			(lesson) => lesson.id === courseLearning.lessonId && lesson.status !== 'locked'
+		);
+		const selectedModuleLesson = courseLearning.preferFirstLesson
+			? selectedModule?.lessons.find((lesson) => lesson.status !== 'locked')
+			: (selectedModule?.lessons.find((lesson) => lesson.status === 'in_progress') ??
+				selectedModule?.lessons.find((lesson) => lesson.status === 'unlocked') ??
+				selectedModule?.lessons.find((lesson) => lesson.status !== 'locked'));
 
 		return (
 			(
@@ -259,17 +262,17 @@
 	const isLastLessonInModule = $derived(
 		Boolean(
 			activeLesson &&
-				activeModuleLesson &&
-				activeModuleLesson.lessons[activeModuleLesson.lessons.length - 1]?.id === activeLesson.id
+			activeModuleLesson &&
+			activeModuleLesson.lessons[activeModuleLesson.lessons.length - 1]?.id === activeLesson.id
 		)
 	);
 	const hasIncompleteModuleExams = $derived(activeModuleExams.some((exam) => !exam.is_passed));
 	const needsLessonCompletionBeforeModuleExam = $derived(
 		Boolean(
 			isLastLessonInModule &&
-				activeModuleExams.length > 0 &&
-				activeLesson &&
-				activeLesson.status !== 'completed'
+			activeModuleExams.length > 0 &&
+			activeLesson &&
+			activeLesson.status !== 'completed'
 		)
 	);
 	const nextActionTitle = $derived.by((): string | undefined => {
@@ -362,7 +365,8 @@
 				const progressModuleId = moduleLessons.find(({ lessons }) =>
 					lessons.some((lesson) => lesson.id === lessonId)
 				)?.module.id;
-				if (progressModuleId) applyModuleStatus(progressModuleId, progressResponse.data?.module_status);
+				if (progressModuleId)
+					applyModuleStatus(progressModuleId, progressResponse.data?.module_status);
 			}
 
 			lessonDetail = response.data;

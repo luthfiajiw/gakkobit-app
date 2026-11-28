@@ -44,12 +44,20 @@ function exam(isPassed: boolean): QuestionSet {
 	} as QuestionSet;
 }
 
-function createLearning(moduleLessons: ModuleLesson[], lessonId: string) {
+function createLearning(
+	moduleLessons: ModuleLesson[],
+	lessonId: string | null,
+	options?: { moduleId?: string; preferFirstLesson?: boolean }
+) {
 	let selectedModule = $state<Module | null>(
-		moduleLessons.find((entry) => entry.lessons.some((item) => item.id === lessonId))?.module ??
-			null
+		moduleLessons.find((entry) =>
+			options?.moduleId
+				? entry.module.id === options.moduleId
+				: entry.lessons.some((item) => item.id === lessonId)
+		)?.module ?? null
 	);
 	let selectedLessonId = $state<string | null>(lessonId);
+	let preferFirstLesson = $state<boolean>(Boolean(options?.preferFirstLesson));
 	const learning = {
 		get course() {
 			return course;
@@ -60,11 +68,20 @@ function createLearning(moduleLessons: ModuleLesson[], lessonId: string) {
 		get lessonId() {
 			return selectedLessonId;
 		},
-		select: vi.fn((_course: Course, nextModule: Module) => {
+		get preferFirstLesson() {
+			return preferFirstLesson;
+		},
+		select: vi.fn((_course: Course, nextModule: Module, selectOptions) => {
+			const nextPreferFirst = Boolean(selectOptions?.preferFirstLesson);
+			if (nextPreferFirst || selectedModule?.id !== nextModule.id) {
+				selectedLessonId = null;
+			}
 			selectedModule = nextModule;
+			preferFirstLesson = nextPreferFirst;
 		}),
-		selectLesson: vi.fn((id: string) => {
+		selectLesson: vi.fn((id: string | null) => {
 			selectedLessonId = id;
+			preferFirstLesson = false;
 		})
 	} satisfies CourseLearningContext;
 	return learning;
@@ -74,10 +91,11 @@ let component: ReturnType<typeof mount> | undefined;
 
 function render(
 	moduleLessons: ModuleLesson[],
-	lessonId: string,
-	moduleExams: Record<string, QuestionSet[]> = {}
+	lessonId: string | null,
+	moduleExams: Record<string, QuestionSet[]> = {},
+	options?: { moduleId?: string; preferFirstLesson?: boolean }
 ) {
-	const learning = createLearning(moduleLessons, lessonId);
+	const learning = createLearning(moduleLessons, lessonId, options);
 	component = mount(Fixture, {
 		target: document.body,
 		props: { learning, moduleLessons, moduleExams }
@@ -220,5 +238,21 @@ describe('LessonView module progress synchronization', () => {
 
 		await click('Kembali ke Detail Kursus');
 		await vi.waitFor(() => expect(mock.goto).toHaveBeenCalledWith('/courses/course-1'));
+	});
+
+	it('opens the first lesson of the selected module when preferFirstLesson is set even if another module lesson was previously selected', async () => {
+		mock.updateProgress.mockResolvedValue(progress('m1', 'in_progress', 'in_progress'));
+		render(
+			[
+				moduleLesson('m1', 'in_progress', [lesson('l1', 'completed'), lesson('l2', 'in_progress')]),
+				moduleLesson('m2', 'completed', [lesson('l3', 'completed')])
+			],
+			'l3',
+			{},
+			{ moduleId: 'm1', preferFirstLesson: true }
+		);
+
+		await vi.waitFor(() => expect(mock.getLessonDetail).toHaveBeenCalledWith('l1'));
+		expect(mock.getLessonDetail).not.toHaveBeenCalledWith('l3');
 	});
 });

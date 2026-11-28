@@ -11,7 +11,7 @@ Dokumen ini berisi standar visual, token warna, tipografi, aturan semantik eleme
 - **Semantic `<p>` for Sentences, Card Japanese Words & Example Headers vs. `<span>` for Labels/Badges:**
   - **Kalimat Utuh (`<p>`):** Seluruh kalimat penjelasan, pengantar materi, maupun kalimat catatan pengecualian/aturan **wajib menggunakan elemen `<p>`**[cite: 1].
   - **Kata Hiragana, Kanji & Katakana di Dalam Kartu (`<p>`):** Setiap kata atau kosakata bahasa Jepang (Hiragana, Kanji, maupun Katakana — seperti `にまんごせん` pada kartu kosakata, serta arti & teks target `17 Agustus` / `8月17日` pada header contoh penerapan) **wajib menggunakan elemen `<p>`** (dengan `<ruby>` dan `<rt>` di dalamnya bila memiliki furigana). Pada sub-kartu pecahan rumus, bungkus `<strong>` dengan `<p style="margin:0">`. Selalu sertakan deklarasi `margin` secara eksplisit (misalnya `margin: 0 0 0.35rem 0`, `margin: 0 0 0.5rem 0`, atau `margin:0`) agar _default margin_ `<p>` dari browser tidak merusak tata letak kartu.
-  - **Label, Romaji, Badge & Operator (`<span>` / `<strong>` / `<div>`):** **Dilarang menggunakan elemen `<p>`** untuk label kartu, arti/angka singkat kartu kosakata, teks romaji, _badge_/_pill_ cara baca, simbol operator (`+`, `=`), maupun label atas dan bacaan/arti bawah pada sub-kartu pecahan rumus. Gunakan kombinasi `<span>`, `<div>`, dan `<strong>` sesuai contoh struktur komponen.
+  - **Label, Romaji, Badge, Rumus Inti & Operator (`<span>` / `<strong>` / `<div>`):** **Dilarang menggunakan elemen `<p>`** untuk label kartu, arti/angka singkat kartu kosakata, teks romaji, _badge_/_pill_ cara baca, rumus inti pada kotak rumus (`<strong>`), simbol operator (`+`, `=`), maupun label atas dan bacaan/arti bawah pada sub-kartu pecahan rumus. Gunakan kombinasi `<span>`, `<div>`, dan `<strong>` sesuai contoh struktur komponen.
 - **No Tables for Theory/Examples:** **Dilarang menggunakan elemen `<table>`** untuk menampilkan kosakata, daftar aturan, atau contoh penerapan teori. Semua contoh penerapan dan rincian struktur harus disajikan menggunakan komponen berbasis kartu (_Card Grid_ atau _Theory Application Card_) agar tetap rapi dan responsif di layar ponsel.
 - **Max 2-Column Card Layout:** Tata letak grid untuk kartu kosakata maupun contoh penerapan dibatasi **maksimal 2 kolom** pada layar desktop/tablet (`flex: 1 1 45%; min-width: 200px`), yang otomatis turun menjadi **1 kolom** pada layar mobile.
 - **High-Contrast Framing & Layered Warm Surfaces:** Setiap bagian utama (`<section>`) dibatasi garis tepi gelap (`#0c0a09`) di atas latar putih bersih (`#FFF`), dengan hierarki konten yang dibentuk melalui gradasi permukaan hangat (`#FFF` → `#FAF8F6` → `#F5F3F2` → `#EFEBE8` → `#72655E`) tanpa menggunakan _box-shadow_[cite: 1].
@@ -59,7 +59,8 @@ Dokumen ini berisi standar visual, token warna, tipografi, aturan semantik eleme
 
 - **Aturan Wajib Heading:** Semua elemen `<h2>`, `<h3>`, dan `<h4>` wajib menyertakan `margin: 0` (atau `margin: 0 0 0.5rem 0` bila memerlukan jarak dengan elemen di bawahnya)[cite: 1].
 - **Judul Bagian (`<h2>`):** `color: #332D29; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0`[cite: 1]
-- **Judul Sub-Kartu / Rumus (`<h3>`):** `color: #332D29; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0`[cite: 1]
+- **Judul Sub-Kartu / Rumus (`<h3>`):** `color: #332D29; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0` (aksen keterangan di dalam judul menggunakan `<span style="color: #8F7365">`)[cite: 1]
+- **Rumus Inti pada Kotak Rumus (`<strong>`):** `display: block; color: #2B2521; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0` (gunakan `margin: 0` bila tidak diikuti catatan di bawahnya)
 - **Judul Kotak Sorotan (`<h4>`):** `color: #332D29; font-size: 16px; font-weight: 700; line-height: 1.4; margin: 0 0 0.5rem 0`[cite: 1]
 - **Kalimat Penjelasan Utama (`<p>`):** `color: #554D47; font-size: 16px; line-height: 1.6; margin: 1rem 0`[cite: 1]
 - **Kalimat Catatan / Pengecualian Rumus (`<p>`):** `color: #8F7365; font-size: 14px; line-height: 1.4; margin: 0`[cite: 1]
@@ -141,7 +142,7 @@ Setiap kata Hiragana, Kanji, maupun Katakana di dalam kartu **wajib menggunakan 
 </div>
 ```
 
-### C. Contoh Penerapan (Simulasi Penyusunan Rumus)
+### C. Contoh Penerapan
 
 Komponen ini ditempatkan di dalam `<section>` untuk memvisualisasikan cara menggabungkan unsur kata/pola menjadi bentuk akhir. Kontainer luar menggunakan permukaan hangat `#FAF8F6` berisi blok header contoh (arti, kata/frasa target, dan _pill_ cara baca) serta kotak pecahan rumus `#EFEBE8` dengan sub-kartu `#FAF8F6`, simbol operator (`+`, `=`), dan kartu hasil akhir `#72655E`.
 
@@ -230,5 +231,36 @@ Komponen ini ditempatkan di dalam `<section>` untuk memvisualisasikan cara mengg
 			</span>
 		</div>
 	</div>
+</div>
+```
+
+### D. Kotak Rumus Utama
+
+Komponen ini ditempatkan di dalam `<section>` untuk menyoroti pola kalimat, aturan baca, atau rumus pembentukan kata secara terpusat (_centered_).
+
+- **Kontainer luar (`<div>`):** Menggunakan permukaan `#F5F3F2` dengan garis tepi `1px solid #E5DFDA`, `border-radius: 10px`, `padding: 1.5rem 1.25rem`, `margin-bottom: 1.5rem`, dan `text-align: center`.
+- **Judul rumus (`<h3>`):** Menggunakan `color: #332D29; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0`. Keterangan rentang atau penjelas singkat di dalam judul (seperti `(1–24)`) diberi warna aksen `<span style="color: #8F7365">`.
+- **Rumus inti (`<strong>`):** **Wajib** menggunakan `<strong>` dengan `display: block` (`color: #2B2521; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0`), bukan `<p>`. Jika tidak diikuti paragraf catatan di bawahnya, ubah menjadi `margin: 0`.
+- **Catatan / pengecualian (`<p>`):** Opsional di bagian bawah; bila disertakan, **wajib** menggunakan elemen `<p>` dengan `color: #8F7365; font-size: 14px; line-height: 1.4; margin: 0`.
+
+```html
+<div
+	style="background-color: #F5F3F2; border: 1px solid #E5DFDA; border-radius: 10px; padding: 1.5rem 1.25rem; margin-bottom: 1.5rem; text-align: center"
+>
+	<h3
+		style="color: #332D29; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0"
+	>
+		Rumus Penyebutan Jam <span style="color: #8F7365">(1–24)</span>
+	</h3>
+
+	<strong
+		style="display: block; color: #2B2521; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0"
+	>
+		午前 / 午後 + Angka + 時
+	</strong>
+
+	<p style="color: #8F7365; font-size: 14px; line-height: 1.4; margin: 0">
+		*Terdapat pengecualian bacaan pada jam 4 (よじ), jam 7 (しちじ), dan jam 9 (くじ)
+	</p>
 </div>
 ```

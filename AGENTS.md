@@ -16,3 +16,9 @@ Rules:
 ## Frontend module conventions
 
 Follow [the frontend module conventions](docs/frontend-module-conventions.md) for domain ownership, administrative capabilities, dependency composition and naming. Preserve existing feature layers; do not recreate a central admin feature or cross-domain write dispatcher.
+
+## Multi-repo & swarm boundaries
+
+- **Scope lock & read-only backend reference:** Only create or modify files within this repository (`gakkobit-app`). You may inspect route handlers, DTOs, or `graphify-out/` in `../gakkobit-api` as a read-only reference to verify request/response shapes, but **never** modify or create files in `../gakkobit-api`.
+- **JSON contract compliance:** Ensure all request/response models and JSON serialization keys match the `gakkobit-api` endpoint contract 100%. Never assume field names or casing without verifying against the backend contract or handler implementation.
+- **Verification & graph sync:** Before finishing, verify that type-checks/builds pass and run `graphify update .` inside `gakkobit-app`.

@@ -30,7 +30,8 @@
 	const courseLearningSelection = $state<CourseLearningSelection>({
 		course: null,
 		module: null,
-		lessonId: null
+		lessonId: null,
+		preferFirstLesson: false
 	});
 	let isSigningOut = $state(false);
 	let signOutError = $state(false);
@@ -67,6 +68,7 @@
 		courseLearningSelection.course = null;
 		courseLearningSelection.module = null;
 		courseLearningSelection.lessonId = null;
+		courseLearningSelection.preferFirstLesson = false;
 	}
 
 	function restoreCourseLearningSelection(courseId: string): void {
@@ -88,6 +90,7 @@
 			courseLearningSelection.module = storedSelection.module;
 			courseLearningSelection.lessonId =
 				typeof storedSelection.lessonId === 'string' ? storedSelection.lessonId : null;
+			courseLearningSelection.preferFirstLesson = Boolean(storedSelection.preferFirstLesson);
 		} catch {
 			clearCourseLearningSelection();
 		}
@@ -121,20 +124,30 @@
 		get lessonId() {
 			return courseLearningSelection.lessonId;
 		},
-		select(course, module) {
+		get preferFirstLesson() {
+			return Boolean(courseLearningSelection.preferFirstLesson);
+		},
+		select(course, module, options) {
+			const preferFirstLesson = Boolean(options?.preferFirstLesson);
+			const isSameSelection =
+				courseLearningSelection.course?.id === course.id &&
+				courseLearningSelection.module?.id === module.id;
 			const lessonId =
-				courseLearningSelection.course?.id === course.id ? courseLearningSelection.lessonId : null;
+				preferFirstLesson || !isSameSelection ? null : courseLearningSelection.lessonId;
 			courseLearningSelection.course = course;
 			courseLearningSelection.module = module;
 			courseLearningSelection.lessonId = lessonId;
-			persistCourseLearningSelection({ course, module, lessonId });
+			courseLearningSelection.preferFirstLesson = preferFirstLesson;
+			persistCourseLearningSelection({ course, module, lessonId, preferFirstLesson });
 		},
 		selectLesson(lessonId) {
 			courseLearningSelection.lessonId = lessonId;
+			courseLearningSelection.preferFirstLesson = false;
 			persistCourseLearningSelection({
 				course: courseLearningSelection.course,
 				module: courseLearningSelection.module,
-				lessonId
+				lessonId,
+				preferFirstLesson: false
 			});
 		}
 	});

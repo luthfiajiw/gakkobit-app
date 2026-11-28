@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { ArrowLeftIcon } from 'lucide-svelte';
-	import type { CourseDetail } from '../../domain/entities/course.entity';
+	import type { CourseDetail, Module } from '../../domain/entities/course.entity';
 	import CourseDetailActiveModuleCard from '../components/course-detail-active-module-card.svelte';
 	import CourseDetailHeaderCard from '../components/course-detail-header-card.svelte';
 	import CourseDetailModuleList from '../components/course-detail-module-list.svelte';
@@ -28,6 +28,7 @@
 	const progressPercentage = $derived(
 		modules.length === 0 ? 0 : Math.round((completedCount / modules.length) * 100)
 	);
+	const isAllCompleted = $derived(modules.length > 0 && completedCount === modules.length);
 	const nextModule = $derived(
 		modules.find((courseModule) => courseModule.status === 'in_progress') ??
 			modules.find((courseModule) => courseModule.status === 'unlocked' && courseModule.is_entry) ??
@@ -35,17 +36,19 @@
 			null
 	);
 	let progressError = $state<string | null>(null);
-	let isOpeningLessons = $state(false);
+	let openingModuleId = $state<string | null>(null);
+	const isOpeningLessons = $derived(openingModuleId !== null);
 
 	async function openLessons(): Promise<void> {
-		if (!course || !nextModule || nextModule.status === 'locked' || isOpeningLessons) return;
+		if (!course || !nextModule || nextModule.status === 'locked' || openingModuleId !== null)
+			return;
 		const courseId = course.id;
 		const moduleId = nextModule.id;
 		const shouldStartModule = nextModule.status === 'unlocked';
 		const lessonUrl = resolve(`/courses/${courseId}/lessons`);
 
 		progressError = null;
-		isOpeningLessons = true;
+		openingModuleId = moduleId;
 
 		try {
 			if (shouldStartModule) {
@@ -62,7 +65,23 @@
 			await goto(lessonUrl);
 		} catch (error) {
 			progressError = error instanceof Error ? error.message : 'Gagal membuka materi.';
-			isOpeningLessons = false;
+			openingModuleId = null;
+		}
+	}
+
+	async function openModuleLessons(targetModule: Module): Promise<void> {
+		if (!course || targetModule.status === 'locked' || openingModuleId !== null) return;
+		const lessonUrl = resolve(`/courses/${course.id}/lessons`);
+
+		progressError = null;
+		openingModuleId = targetModule.id;
+
+		try {
+			courseLearning.select(course, targetModule, { preferFirstLesson: true });
+			await goto(lessonUrl);
+		} catch (error) {
+			progressError = error instanceof Error ? error.message : 'Gagal membuka materi.';
+			openingModuleId = null;
 		}
 	}
 </script>
@@ -109,7 +128,12 @@
 
 			<div class="flex lg:col-span-9">
 				<div class="flex w-full flex-col gap-6">
-					<CourseDetailModuleList {modules} activeModuleId={nextModule?.id ?? null} />
+					<CourseDetailModuleList
+						{modules}
+						activeModuleId={nextModule?.id ?? null}
+						onSelectModule={openModuleLessons}
+						{openingModuleId}
+					/>
 					<CourseDetailMotivationBanner />
 				</div>
 			</div>
@@ -119,6 +143,10 @@
 					activeModule={nextModule}
 					onOpenLessons={openLessons}
 					{isOpeningLessons}
+					{isAllCompleted}
+					{completedCount}
+					totalModules={modules.length}
+					onBrowseCourses={() => goto(resolve('/courses'))}
 				/>
 			</div>
 		</div>
