@@ -63,6 +63,7 @@ Dokumen ini berisi standar visual, token warna, tipografi, aturan semantik eleme
 - **Rumus Inti pada Kotak Rumus (`<strong>`):** `display: block; color: #2B2521; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 0.6rem 0` (gunakan `margin: 0` bila tidak diikuti catatan di bawahnya)
 - **Judul Kotak Sorotan (`<h4>`):** `color: #332D29; font-size: 16px; font-weight: 700; line-height: 1.4; margin: 0 0 0.5rem 0`[cite: 1]
 - **Kalimat Penjelasan Utama (`<p>`):** `color: #554D47; font-size: 16px; line-height: 1.6; margin: 1rem 0`[cite: 1]
+- **Paragraf Section Ringkasan (`<p>`):** `color: #554D47; font-size: 16px; line-height: 1.6; margin-top: 1rem` (istilah romaji inline menggunakan `<span style="font-style: italic">`)
 - **Kalimat Catatan / Pengecualian Rumus (`<p>`):** `color: #8F7365; font-size: 14px; line-height: 1.4; margin: 0`[cite: 1]
 - **Kata Hiragana / Kanji / Katakana pada Kartu Kosakata (`<p>`, opsional dengan `<ruby>`):** `color: #332D29; font-size: 32px; font-weight: 700; line-height: 1.4; margin: 0 0 0.35rem 0` (**Wajib** menggunakan `<p>`, bukan `<div>`)
 - **Arti / Judul Header Contoh Penerapan (`<p>`):** `color: #8F7365; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.5rem 0; line-height: 1.2`
@@ -263,4 +264,43 @@ Komponen ini ditempatkan di dalam `<section>` untuk menyoroti pola kalimat, atur
 		*Terdapat pengecualian bacaan pada jam 4 (よじ), jam 7 (しちじ), dan jam 9 (くじ)
 	</p>
 </div>
+```
+
+### E. Section Ringkasan
+
+Komponen ini digunakan sebagai bagian penutup sub-bab atau modul untuk merangkum inti materi secara ringkas dalam bentuk paragraf langsung (tanpa daftar berpoin, tabel, maupun sub-kartu tambahan).
+
+- **Kontainer luar (`<section>`):** Mengikuti standar kontainer bagian (`background-color: #FFF; border: 1px solid #0c0a09; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px`).
+- **Judul section (`<h2>`):** Menggunakan teks judul `Ringkasan` dengan `color: #332D29; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0`.
+- **Paragraf ringkasan (`<p>`):** Setiap poin ringkasan ditulis sebagai paragraf `<p>` terpisah dengan `color: #554D47; font-size: 16px; line-height: 1.6; margin-top: 1rem`.
+- **Penekanan & istilah inline:**
+  - Kata kunci, partikel pembanding, atau arti singkat menggunakan `<strong style="color: #2B2521">`.
+  - Poin aksen atau unsur pengganti yang menjadi fokus utama menggunakan `<strong style="color: #8F7365">`.
+  - Istilah romaji di dalam kalimat dibungkus `<span style="font-style: italic">...</span>`.
+  - Tanda kutip ganda di dalam teks menggunakan entitas HTML `&#34;`.
+
+```html
+<section
+	style="background-color: #FFF; border: 1px solid #0c0a09; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px"
+>
+	<h2 style="color: #332D29; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0">
+		Ringkasan
+	</h2>
+
+	<p style="color: #554D47; font-size: 16px; line-height: 1.6; margin-top: 1rem">
+		Partikel <strong style="color: #2B2521">も</strong> berarti
+		<strong style="color: #2B2521">&#34;juga&#34;</strong> atau
+		<strong style="color: #2B2521">&#34;serta&#34;</strong>.
+	</p>
+
+	<p style="color: #554D47; font-size: 16px; line-height: 1.6; margin-top: 1rem">
+		Untuk menambahkan makna &#34;juga&#34; pada kalimat, cukup susun kalimat dasar menggunakan
+		partikel <strong style="color: #2B2521">は</strong> lalu gantikan langsung dengan
+		<strong style="color: #8F7365">も</strong>—baik pada bentuk sekarang (<span
+			style="font-style: italic"
+			>desu</span
+		>), bentuk lampau (<span style="font-style: italic">deshita</span>), maupun kalimat tanya
+		(<span style="font-style: italic">desu ka / deshita ka</span>).
+	</p>
+</section>
 ```
