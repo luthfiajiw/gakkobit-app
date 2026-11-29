@@ -98,6 +98,9 @@ export function blockRange(
 }
 
 export const voices = { id: 'id-ID-GadisNeural', ja: 'ja-JP-NanamiNeural' } as const;
+const japaneseScript = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+const japaneseExtendedScript =
+	/[\p{Script_Extensions=Hiragana}\p{Script_Extensions=Katakana}\p{Script_Extensions=Han}]/u;
 
 /** Offsets are UTF-16 positions into the normalized block, just like JS SDK text offsets. */
 export function speechChunks(block: ReadableBlock): SpeechChunk[] {
@@ -106,10 +109,12 @@ export function speechChunks(block: ReadableBlock): SpeechChunk[] {
 	let start = 0;
 	let index = 0;
 	for (const char of block.text) {
-		const next = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(char)
+		const next = japaneseScript.test(char)
 			? 'ja'
 			: /\p{L}/u.test(char)
-				? 'id'
+				? japaneseExtendedScript.test(char)
+					? 'ja'
+					: 'id'
 				: undefined;
 		if (next && language && next !== language) {
 			runs.push({ start, end: index, language });

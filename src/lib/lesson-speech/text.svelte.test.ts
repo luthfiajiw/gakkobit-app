@@ -96,6 +96,41 @@ describe('lesson speech text mapping', () => {
 			expect(blockRange(block, chunk.offset, chunk.text.length)?.toString()).toBe(chunk.text);
 	});
 
+	it('keeps Japanese prolonged sound mark (ー) and common-script Japanese letters in Japanese voice chunks', () => {
+		for (const sentence of ['セール', 'これは スーの かばんです', 'ｾｰﾙﾞ']) {
+			const block = collectReadableBlocks(host(`<p>${sentence}</p>`))[0];
+			const chunks = speechChunks(block);
+			expect(chunks).toHaveLength(1);
+			expect(chunks[0].voice).toBe(voices.ja);
+			expect(chunks[0].text).toBe(sentence);
+			expect(blockRange(block, chunks[0].offset, chunks[0].text.length)?.toString()).toBe(sentence);
+		}
+
+		const mixed = collectReadableBlocks(
+			host('<p>Kata セール artinya obral, dan 「スー」 adalah nama.</p>')
+		)[0];
+		const mixedChunks = speechChunks(mixed);
+		expect(mixedChunks.map(({ voice }) => voice)).toEqual([
+			voices.id,
+			voices.ja,
+			voices.id,
+			voices.ja,
+			voices.id
+		]);
+		expect(mixedChunks.map(({ text }) => text)).toEqual([
+			'Kata',
+			'セール',
+			'artinya obral, dan 「',
+			'スー」',
+			'adalah nama.'
+		]);
+		for (const chunk of mixedChunks)
+			expect(blockRange(mixed, chunk.offset, chunk.text.length)?.toString()).toBe(chunk.text);
+
+		const indonesianPunctuation = collectReadableBlocks(host('<p>Poin · pertama.</p>'))[0];
+		expect(speechChunks(indonesianPunctuation).map(({ voice }) => voice)).toEqual([voices.id]);
+	});
+
 	it('splits long sentences at safe boundaries and never breaks a surrogate pair', () => {
 		const block = collectReadableBlocks(
 			host(`<p>${'Materi pendek. '.repeat(120)}${'あ'.repeat(999)}🎯あ</p>`)
