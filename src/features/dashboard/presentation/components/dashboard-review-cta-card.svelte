@@ -22,12 +22,12 @@
 	const isAllDoneToday = $derived(hasEnrolledTopics && totalReadyNow === 0);
 </script>
 
-<Card.Root class="relative overflow-hidden border-primary/20 bg-card shadow-xs">
+<Card.Root class="relative">
 	<div
 		aria-hidden="true"
 		class="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full bg-primary/10 blur-2xl"
 	></div>
-	<Card.Content class="relative flex h-full flex-col justify-between gap-6 p-6">
+	<Card.Content class="relative flex h-full flex-col justify-between gap-6">
 		{#if !hasEnrolledTopics}
 			<div class="flex flex-col gap-3">
 				<Badge variant="secondary" class="w-fit gap-1.5 px-3 py-1 text-xs font-semibold">

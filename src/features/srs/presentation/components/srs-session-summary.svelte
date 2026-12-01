@@ -29,7 +29,7 @@
 	);
 </script>
 
-<Card.Root class="mx-auto max-w-2xl overflow-hidden shadow-sm">
+<Card.Root class="overflow-hidden">
 	<Card.Content class="flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-10">
 		<div
 			class="flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400"
@@ -59,14 +59,18 @@
 			</div>
 			<div class="rounded-xl border bg-muted/40 p-3.5">
 				<p class="text-xs text-muted-foreground">XP Sesi Ini</p>
-				<p class="mt-1 inline-flex items-center gap-1 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+				<p
+					class="mt-1 inline-flex items-center gap-1 text-2xl font-extrabold text-amber-600 dark:text-amber-400"
+				>
 					<Zap class="size-5" />
 					+{sessionState.xpEarned}
 				</p>
 			</div>
 			<div class="rounded-xl border bg-muted/40 p-3.5">
 				<p class="text-xs text-muted-foreground">Streak Saat Ini</p>
-				<p class="mt-1 inline-flex items-center gap-1 text-2xl font-extrabold text-orange-600 dark:text-orange-400">
+				<p
+					class="mt-1 inline-flex items-center gap-1 text-2xl font-extrabold text-orange-600 dark:text-orange-400"
+				>
 					<Flame class="size-5" />
 					{sessionState.currentStreak ?? 0}
 				</p>
@@ -75,9 +79,9 @@
 
 		{#if sessionState.todayXp !== null && sessionState.dailyXpGoal !== null}
 			<p class="text-xs text-muted-foreground">
-				Total XP hari ini: <strong class="font-semibold text-foreground"
-					>{sessionState.todayXp} / {sessionState.dailyXpGoal} XP</strong
-				>
+				Total XP hari ini: <strong class="font-semibold text-foreground">
+					{sessionState.todayXp} / {sessionState.dailyXpGoal} XP
+				</strong>
 			</p>
 		{/if}
 

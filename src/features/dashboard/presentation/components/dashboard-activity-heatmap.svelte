@@ -54,7 +54,7 @@
 	];
 </script>
 
-<Card.Root class="shadow-xs">
+<Card.Root>
 	<Card.Header class="pb-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div class="space-y-1">
@@ -94,27 +94,40 @@
 				Data heatmap aktivitas belum tersedia saat ini.
 			</div>
 		{:else}
-			<div class="overflow-x-auto pb-2">
-				<div class="inline-flex flex-col gap-1.5">
+			<div class="w-full overflow-x-auto px-0.5 pt-0.5 pb-2">
+				<div class="flex w-full min-w-max flex-col gap-1.5">
 					<!-- Month header row -->
-					<div class="flex items-center gap-[3px] pl-8 text-[10px] font-medium text-muted-foreground">
-						{#each grid.weeks as _week, weekIndex (weekIndex)}
-							<span class="w-3 shrink-0 overflow-visible whitespace-nowrap">
-								{monthLabelByWeek.get(weekIndex) ?? ''}
-							</span>
-						{/each}
+					<div class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+						<span class="w-6 shrink-0" aria-hidden="true"></span>
+						<div
+							class="grid flex-1 gap-[3px]"
+							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.75rem, 1fr))`}
+						>
+							{#each grid.weeks as _week, weekIndex (weekIndex)}
+								<span class="w-0 overflow-visible whitespace-nowrap">
+									{monthLabelByWeek.get(weekIndex) ?? ''}
+								</span>
+							{/each}
+						</div>
 					</div>
 
 					<!-- Weekday labels + Grid -->
-					<div class="flex gap-1.5">
-						<div class="grid w-6 shrink-0 grid-rows-7 gap-[3px] text-[10px] leading-none text-muted-foreground">
+					<div class="flex items-stretch gap-1.5">
+						<div
+							class="grid w-6 shrink-0 grid-rows-7 gap-[3px] text-[10px] leading-none text-muted-foreground"
+						>
 							{#each Array.from({ length: 7 }, (_, i) => i) as row (row)}
 								{@const label = DAY_LABELS.find((item) => item.row === row)?.label ?? ''}
-								<span class="flex h-3 items-center">{label}</span>
+								<span class="flex items-center">{label}</span>
 							{/each}
 						</div>
 
-						<div class="flex gap-[3px]" role="grid" aria-label="Heatmap aktivitas belajar 365 hari">
+						<div
+							class="grid flex-1 gap-[3px]"
+							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.75rem, 1fr))`}
+							role="grid"
+							aria-label="Heatmap aktivitas belajar 365 hari"
+						>
 							{#each grid.weeks as week, weekIndex (weekIndex)}
 								<div class="grid grid-rows-7 gap-[3px]" role="row">
 									{#each week as cell, dayIndex (`${weekIndex}-${dayIndex}`)}
@@ -128,13 +141,13 @@
 												onfocus={() => (hoveredCell = cell)}
 												onclick={() => (hoveredCell = cell)}
 												class={cn(
-													'size-3 rounded-[2.5px] border transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+													'aspect-square w-full rounded-[2.5px] border transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 													cellColorClass(cell.intensity),
 													hoveredCell?.date === cell.date && 'ring-2 ring-foreground/40'
 												)}
 											></button>
 										{:else}
-											<span class="size-3" aria-hidden="true"></span>
+											<span class="aspect-square w-full" aria-hidden="true"></span>
 										{/if}
 									{/each}
 								</div>

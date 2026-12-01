@@ -45,7 +45,7 @@
 	});
 </script>
 
-<Card.Root class="flex h-full flex-col justify-between shadow-xs">
+<Card.Root class="h-full justify-between">
 	<Card.Header class="pb-3">
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex items-center gap-2">

@@ -18,14 +18,7 @@
 	import SrsFlashcard from '../components/srs-flashcard.svelte';
 	import SrsRatingBar from '../components/srs-rating-bar.svelte';
 	import SrsSessionSummary from '../components/srs-session-summary.svelte';
-	import {
-		AlertCircle,
-		ArrowLeft,
-		BookOpen,
-		CheckCircle2,
-		House,
-		RefreshCw
-	} from 'lucide-svelte';
+	import { AlertCircle, ArrowLeft, BookOpen, CheckCircle2, House, RefreshCw } from 'lucide-svelte';
 
 	interface Props {
 		initialSession: SrsSession;
@@ -233,12 +226,7 @@
 	function isInteractiveTarget(target: EventTarget | null): boolean {
 		if (!(target instanceof HTMLElement)) return false;
 		const tag = target.tagName;
-		return (
-			tag === 'INPUT' ||
-			tag === 'TEXTAREA' ||
-			tag === 'SELECT' ||
-			target.isContentEditable
-		);
+		return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 	}
 
 	onMount(() => {
@@ -320,7 +308,7 @@
 	{/if}
 
 	{#if isEmptySession}
-		<Card.Root class="mx-auto w-full max-w-2xl shadow-sm">
+		<Card.Root>
 			<Card.Content class="flex flex-col items-center gap-5 px-6 py-12 text-center sm:px-10">
 				{#if hasEnrolledTopics}
 					<div

@@ -41,8 +41,10 @@
 	);
 </script>
 
-<Card.Root class="overflow-hidden border shadow-sm">
-	<Card.Header class="flex flex-row flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-5 py-3.5">
+<Card.Root class="overflow-hidden">
+	<Card.Header
+		class="flex flex-row flex-wrap items-center justify-between gap-2 border-b bg-muted/30 px-5 py-3.5"
+	>
 		<div class="flex flex-wrap items-center gap-2">
 			<Badge variant="default" class="px-2.5 py-0.5 text-xs font-bold">{card.level}</Badge>
 			<span class="text-xs font-medium text-muted-foreground">{card.topic_title}</span>
@@ -64,7 +66,9 @@
 		{/if}
 	</Card.Header>
 
-	<Card.Content class="flex min-h-80 flex-col items-center justify-center px-6 py-10 text-center sm:min-h-92 sm:px-10">
+	<Card.Content
+		class="flex min-h-80 flex-col items-center justify-center px-6 py-10 text-center sm:min-h-92 sm:px-10"
+	>
 		{#if !revealed}
 			<div class="flex w-full flex-col items-center gap-8">
 				<div class="space-y-3">
@@ -85,8 +89,11 @@
 						Tampilkan Jawaban
 					</Button>
 					<span class="hidden text-xs text-muted-foreground sm:inline">
-						Tekan <kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">Space</kbd>
-						atau <kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd>
+						Tekan <kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">
+							Space
+						</kbd>
+						atau
+						<kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-[11px]">Enter</kbd>
 					</span>
 				</div>
 			</div>
@@ -101,7 +108,9 @@
 									<ruby>
 										{part.text}
 										<rp>(</rp>
-										<rt class="mb-1 text-xs font-medium tracking-widest text-muted-foreground sm:text-sm">
+										<rt
+											class="mb-1 text-xs font-medium tracking-widest text-muted-foreground sm:text-sm"
+										>
 											{part.reading}
 										</rt>
 										<rp>)</rp>
@@ -115,7 +124,9 @@
 						{/if}
 					</h2>
 
-					<div class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+					<div
+						class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground"
+					>
 						{#if showSeparateHiragana}
 							<span class="font-medium text-foreground/80" lang="ja">{card.hiragana}</span>
 							<span aria-hidden="true">·</span>
@@ -146,7 +157,9 @@
 							<Volume2 class="size-4" />
 							Putar Audio
 						{/if}
-						<kbd class="ml-1 hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+						<kbd
+							class="ml-1 hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline"
+						>
 							R
 						</kbd>
 					</Button>
@@ -162,7 +175,10 @@
 							Contoh Kalimat
 						</p>
 						{#if card.example.japanese}
-							<p class="mt-1 text-sm leading-relaxed font-medium text-foreground sm:text-base" lang="ja">
+							<p
+								class="mt-1 text-sm leading-relaxed font-medium text-foreground sm:text-base"
+								lang="ja"
+							>
 								{card.example.japanese}
 							</p>
 						{/if}
