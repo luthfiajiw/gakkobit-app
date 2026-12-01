@@ -130,4 +130,40 @@ describe('UserSource profile transport', () => {
 			})
 		);
 	});
+
+	it('updates learning preferences via PATCH /api/v1/user/preferences', async () => {
+		const mockPrefs = {
+			timezone: 'Asia/Tokyo',
+			timezone_manually_set: true,
+			daily_new_limit: 15,
+			daily_xp_goal: 50,
+			email_reminder_enabled: false,
+			email_reminder_hour: 21
+		};
+		const { source, fetch } = sourceWith(Response.json({ success: true, data: mockPrefs }));
+		const result = await source.updatePreferences({
+			timezone: 'Asia/Tokyo',
+			manual_timezone: true,
+			daily_new_limit: 15,
+			daily_xp_goal: 50,
+			email_reminder_enabled: false,
+			email_reminder_hour: 21
+		});
+
+		expect(result).toEqual(mockPrefs);
+		expect(fetch).toHaveBeenCalledWith(
+			'/api/v1/user/preferences',
+			expect.objectContaining({
+				method: 'PATCH',
+				body: JSON.stringify({
+					timezone: 'Asia/Tokyo',
+					manual_timezone: true,
+					daily_new_limit: 15,
+					daily_xp_goal: 50,
+					email_reminder_enabled: false,
+					email_reminder_hour: 21
+				})
+			})
+		);
+	});
 });

@@ -3,6 +3,7 @@ import { setAuthState } from '$lib/server/auth-cookie';
 import { HttpError } from '$lib/http/http-error';
 import {
 	updateUserProfileUseCase,
+	updateUserPreferencesUseCase,
 	changeUserPasswordUseCase,
 	revokeOtherSessionsUseCase,
 	requestLinkGoogleCodeUseCase,
@@ -12,6 +13,7 @@ import {
 } from '$dependencies/user.dependency';
 import {
 	updateProfileSchema,
+	updatePreferencesSchema,
 	changePasswordSchema,
 	verifyCodeSchema,
 	linkGoogleSchema,
@@ -234,6 +236,74 @@ export async function unlinkGoogle(event: RequestEvent) {
 			cause instanceof HttpError ? cause.message : 'Gagal memutuskan tautan akun Google.';
 		return fail(cause instanceof HttpError ? cause.status : 400, {
 			action: 'unlinkGoogle',
+			error: message
+		});
+	}
+}
+
+export async function updatePreferences(event: RequestEvent) {
+	if (!event.locals.user) {
+		return fail(401, { action: 'updatePreferences', error: 'Silakan masuk terlebih dahulu.' });
+	}
+
+	try {
+		const form = await event.request.formData();
+		const timezone = String(form.get('timezone') ?? '').trim();
+		const dailyNewLimit = form.get('daily_new_limit');
+		const dailyXpGoal = form.get('daily_xp_goal');
+		const rawManualTimezone = form.get('manual_timezone');
+		const manualTimezone =
+			rawManualTimezone === null ? true : String(rawManualTimezone).toLowerCase() !== 'false';
+		const rawReminderEnabled = form.get('email_reminder_enabled');
+		const emailReminderEnabled =
+			rawReminderEnabled === null
+				? undefined
+				: ['true', '1', 'on'].includes(String(rawReminderEnabled).toLowerCase());
+		const rawReminderHour = form.get('email_reminder_hour');
+		const emailReminderHour =
+			rawReminderHour === null || String(rawReminderHour).trim() === ''
+				? undefined
+				: rawReminderHour;
+
+		const validation = updatePreferencesSchema.safeParse({
+			timezone,
+			manual_timezone: manualTimezone,
+			daily_new_limit: dailyNewLimit,
+			daily_xp_goal: dailyXpGoal,
+			email_reminder_enabled: emailReminderEnabled,
+			email_reminder_hour: emailReminderHour
+		});
+
+		if (!validation.success) {
+			const firstError =
+				validation.error.issues[0]?.message ?? 'Preferensi belajar tidak valid.';
+			return fail(400, { action: 'updatePreferences', error: firstError });
+		}
+
+		const preferences = await updateUserPreferencesUseCase.exec({
+			timezone: validation.data.timezone,
+			manual_timezone: validation.data.manual_timezone ?? true,
+			daily_new_limit: validation.data.daily_new_limit,
+			daily_xp_goal: validation.data.daily_xp_goal,
+			...(validation.data.email_reminder_enabled !== undefined
+				? { email_reminder_enabled: validation.data.email_reminder_enabled }
+				: {}),
+			...(validation.data.email_reminder_hour !== undefined
+				? { email_reminder_hour: validation.data.email_reminder_hour }
+				: {})
+		});
+
+		return {
+			success: true,
+			action: 'updatePreferences',
+			message: 'Preferensi belajar berhasil disimpan.',
+			preferences
+		};
+	} catch (cause) {
+		const message =
+			cause instanceof HttpError ? cause.message : 'Gagal menyimpan preferensi belajar.';
+		return fail(cause instanceof HttpError ? cause.status : 400, {
+			action: 'updatePreferences',
 			error: message
 		});
 	}

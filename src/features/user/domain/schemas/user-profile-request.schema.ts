@@ -35,3 +35,44 @@ export const linkGoogleSchema = z.object({
 export const unlinkGoogleSchema = z.object({
 	current_password: z.string().min(1, 'Kata sandi saat ini harus diisi.')
 });
+
+export const DAILY_XP_GOAL_OPTIONS = [10, 20, 50, 100] as const;
+
+export function isValidIanaTimezone(value: string): boolean {
+	try {
+		Intl.DateTimeFormat(undefined, { timeZone: value });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export const updatePreferencesSchema = z.object({
+	timezone: z
+		.string()
+		.trim()
+		.min(1, 'Zona waktu tidak boleh kosong.')
+		.max(64, 'Zona waktu terlalu panjang.')
+		.refine(isValidIanaTimezone, 'Zona waktu IANA tidak valid.'),
+	manual_timezone: z.boolean().optional(),
+	daily_new_limit: z.coerce
+		.number({ error: 'Batas kata baru harian harus berupa angka.' })
+		.int('Batas kata baru harian harus berupa bilangan bulat.')
+		.min(5, 'Batas kata baru harian minimal 5.')
+		.max(30, 'Batas kata baru harian maksimal 30.'),
+	daily_xp_goal: z.coerce
+		.number({ error: 'Target XP harian harus berupa angka.' })
+		.int('Target XP harian harus berupa bilangan bulat.')
+		.refine(
+			(value): value is (typeof DAILY_XP_GOAL_OPTIONS)[number] =>
+				(DAILY_XP_GOAL_OPTIONS as readonly number[]).includes(value),
+			'Target XP harian harus 10, 20, 50, atau 100.'
+		),
+	email_reminder_enabled: z.boolean().optional(),
+	email_reminder_hour: z.coerce
+		.number({ error: 'Jam pengingat email harus berupa angka.' })
+		.int('Jam pengingat email harus berupa bilangan bulat.')
+		.min(0, 'Jam pengingat email minimal 00:00.')
+		.max(23, 'Jam pengingat email maksimal 23:00.')
+		.optional()
+});

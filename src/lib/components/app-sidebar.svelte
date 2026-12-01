@@ -7,6 +7,7 @@
 	import type { Pathname } from '$app/types';
 	import { navigating, page } from '$app/state';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
 	import { cn } from '$lib/utils.js';
 	import logo from '$lib/assets/images/gakkobit-logo.png';
 	import logoFull from '$lib/assets/images/gakkobit-full-logo.png';
@@ -17,6 +18,7 @@
 		Zap,
 		BookText,
 		Languages,
+		Layers,
 		ClipboardCheck,
 		FileText,
 		ChartColumn,
@@ -61,6 +63,11 @@
 			icon: Languages
 		},
 		{
+			name: 'Review',
+			url: '/review',
+			icon: Layers
+		},
+		{
 			name: 'Tata Bahasa',
 			url: '/tata-bahasa',
 			icon: BookText
@@ -83,6 +90,9 @@
 	];
 
 	const sidebar = Sidebar.useSidebar();
+	const srsSummaryContext = tryGetSrsSummaryContext();
+	const reviewDueCount = $derived(srsSummaryContext?.dueCount ?? 0);
+	const reviewBadgeLabel = $derived(reviewDueCount > 99 ? '99+' : String(reviewDueCount));
 	const isAdmin = $derived((page.data.user as AuthUser | undefined)?.role === 'Admin');
 	let previousRouteKey: string | null = null;
 
@@ -159,9 +169,13 @@
 					<Sidebar.MenuItem>
 						<Sidebar.MenuButton
 							isActive={active}
-							tooltipContent={item.name}
-							aria-label={item.name}
-							class={cn(menuButtonClass(active), '[&_svg]:size-4 [&_svg]:shrink-0')}
+							tooltipContent={item.url === '/review' && reviewDueCount > 0
+								? `${item.name} (${reviewBadgeLabel})`
+								: item.name}
+							aria-label={item.url === '/review' && reviewDueCount > 0
+								? `${item.name} (${reviewDueCount} kartu jatuh tempo)`
+								: item.name}
+							class={cn('relative', menuButtonClass(active), '[&_svg]:size-4 [&_svg]:shrink-0')}
 						>
 							{#snippet child({ props })}
 								<button
@@ -192,6 +206,25 @@
 										/>
 									{/if}
 									<span class="group-data-[collapsible=icon]:hidden">{item.name}</span>
+									{#if item.url === '/review' && reviewDueCount > 0}
+										<span
+											class={cn(
+												'ml-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold group-data-[collapsible=icon]:hidden',
+												active
+													? 'bg-primary-foreground/20 text-primary-foreground'
+													: 'bg-primary text-primary-foreground'
+											)}
+										>
+											{reviewBadgeLabel}
+										</span>
+										<span
+											aria-hidden="true"
+											class={cn(
+												'absolute top-1.5 right-1.5 hidden size-2 rounded-full group-data-[collapsible=icon]:block',
+												active ? 'bg-primary-foreground' : 'bg-primary'
+											)}
+										></span>
+									{/if}
 								</button>
 							{/snippet}
 						</Sidebar.MenuButton>

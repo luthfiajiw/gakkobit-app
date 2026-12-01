@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
+	import { srsRepository } from '$dependencies/srs.dependency';
+	import { updateUserPreferencesUseCase } from '$dependencies/user.dependency';
 	import {
 		setCourseLearningContext,
 		type CourseLearningSelection
@@ -9,6 +12,8 @@
 	import type { AttemptResponse } from '$features/question/domain/entities/question.entity';
 	import { setAssessmentContext } from '$features/question/presentation/contexts/assessment-context';
 	import AssessmentAppBar from '$features/question/presentation/components/assessment-app-bar.svelte';
+	import type { SrsSummary } from '$features/srs/domain/entities/srs.entity';
+	import { setSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
@@ -36,6 +41,7 @@
 	let isSigningOut = $state(false);
 	let signOutError = $state(false);
 	let attemptResponse = $state<AttemptResponse | null>(null);
+	let srsSummary = $state<SrsSummary | null>(untrack(() => data.srsSummary ?? null));
 	const displayName = $derived(data.user?.display_name ?? 'Pengguna');
 	const firstName = $derived(displayName.trim().split(/\s+/)[0] || 'Pengguna');
 	const isAssessmentRoute = $derived(
@@ -161,6 +167,58 @@
 		},
 		clearAttemptResponse() {
 			attemptResponse = null;
+		}
+	});
+
+	$effect(() => {
+		srsSummary = data.srsSummary ?? null;
+	});
+
+	setSrsSummaryContext({
+		get summary() {
+			return srsSummary;
+		},
+		get dueCount() {
+			return srsSummary?.due_count ?? 0;
+		},
+		setSummary(next) {
+			srsSummary = next;
+		},
+		decrementDue(amount = 1) {
+			if (!srsSummary) return;
+			srsSummary = {
+				...srsSummary,
+				due_count: Math.max(0, srsSummary.due_count - amount)
+			};
+		},
+		async refresh() {
+			try {
+				srsSummary = await srsRepository.getSummary();
+			} catch {
+				// Keep current cached summary when background refresh fails.
+			}
+		}
+	});
+
+	onMount(() => {
+		const userId = data.user?.id;
+		if (!userId) return;
+		const tzStorageKey = `gakkobit:tz-synced:${userId}`;
+		try {
+			if (sessionStorage.getItem(tzStorageKey)) return;
+			const detectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+			if (!detectedTimezone) return;
+			sessionStorage.setItem(tzStorageKey, detectedTimezone);
+			void updateUserPreferencesUseCase
+				.exec({
+					timezone: detectedTimezone,
+					manual_timezone: false
+				})
+				.catch(() => {
+					// Silent auto-detect should never interrupt navigation.
+				});
+		} catch {
+			// Ignore environments where Intl or sessionStorage is unavailable.
 		}
 	});
 

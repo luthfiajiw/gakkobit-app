@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { AlertCircle, CheckCircle2 } from 'lucide-svelte';
 	import ProfileSidebarNav from '../components/profile-sidebar-nav.svelte';
 	import ProfileAvatarCard from '../components/profile-avatar-card.svelte';
 	import ProfileInfoForm from '../components/profile-info-form.svelte';
+	import ProfileLearningPreferencesForm from '../components/profile-learning-preferences-form.svelte';
 	import ProfileSecurityBanner from '../components/profile-security-banner.svelte';
 	import ProfilePasswordForm from '../components/profile-password-form.svelte';
 	import ProfileConnectedAccountsCard from '../components/profile-connected-accounts-card.svelte';
@@ -29,7 +31,15 @@
 
 	let { data, form }: Props = $props();
 
-	let activeTab = $state('profile');
+	function resolveInitialTab(): string {
+		const tabParam = page.url.searchParams.get('tab');
+		if (tabParam === 'learning' || tabParam === 'security' || tabParam === 'profile') {
+			return tabParam;
+		}
+		return 'profile';
+	}
+
+	let activeTab = $state(resolveInitialTab());
 	let avatarDialogOpen = $state(false);
 	let currentAvatar = $derived(data.profile.avatar_url || '');
 
@@ -110,7 +120,12 @@
 				/>
 			</Tabs.Content>
 
-			<!-- TAB 2: KEAMANAN & AKUN -->
+			<!-- TAB 2: PREFERENSI BELAJAR -->
+			<Tabs.Content value="learning" class="flex flex-col gap-6 focus-visible:outline-none">
+				<ProfileLearningPreferencesForm profile={data.profile} />
+			</Tabs.Content>
+
+			<!-- TAB 3: KEAMANAN & AKUN -->
 			<Tabs.Content value="security" class="flex flex-col gap-6 focus-visible:outline-none">
 				<ProfilePasswordForm hasPassword={data.profile.has_password} />
 

@@ -4,6 +4,10 @@
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { kotobaRepository } from '$dependencies/kotoba.dependency';
+	import { srsRepository } from '$dependencies/srs.dependency';
+	import type { SrsTopicEnrollmentStatus } from '$features/srs/domain/entities/srs.entity';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import { HttpError } from '$lib/http/http-error';
 	import { mediaNeedsRefresh, topicDetail } from '../models/kotoba-api.model';
 	import { KotobaPlayer } from '../kotoba-player';
 	import {
@@ -13,12 +17,16 @@
 		type KotobaSortOption
 	} from '../models/kotoba-vocabulary.model';
 	import {
+		AlertCircleIcon,
 		ArrowDownWideNarrowIcon,
 		ArrowLeftIcon,
+		CheckCircle2Icon,
 		ChevronDownIcon,
+		LoaderCircleIcon,
 		SearchIcon
 	} from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button';
+	import * as Dialog from '$lib/components/ui/dialog';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Input } from '$lib/components/ui/input';
 	import {
@@ -31,8 +39,22 @@
 	import KotobaTopicHeroBanner from '../components/kotoba-topic-hero-banner.svelte';
 	import KotobaVocabularyCard from '../components/kotoba-vocabulary-card.svelte';
 
-	let { topic: initial }: { topic: KotobaTopicDetail } = $props();
+	let {
+		topic: initial,
+		srsStatus: initialSrsStatus = null
+	}: {
+		topic: KotobaTopicDetail;
+		srsStatus?: SrsTopicEnrollmentStatus | null;
+	} = $props();
+	const srsSummaryContext = tryGetSrsSummaryContext();
 	let topic = $state(untrack(() => initial));
+	let srsStatus = $state<SrsTopicEnrollmentStatus | null>(untrack(() => initialSrsStatus));
+	let isEnrolling = $state(false);
+	let isResetting = $state(false);
+	let resetDialogOpen = $state(false);
+	let srsNotice = $state<{ type: 'success' | 'error'; message: string; showReviewCta?: boolean } | null>(
+		null
+	);
 	let activeType = $state<KotobaType | 'Semua'>('Semua');
 	let search = $state('');
 	let sort = $state<KotobaSortOption>('default');
@@ -82,6 +104,67 @@
 			sort
 		});
 		void goto(resolve(`/kotoba/${topic.id}/play${query}` as Pathname));
+	}
+
+	async function handleEnrollTopic(): Promise<void> {
+		if (!topic.id || isEnrolling) return;
+		isEnrolling = true;
+		srsNotice = null;
+		try {
+			srsStatus = await srsRepository.enrollTopic(topic.id);
+			srsNotice = {
+				type: 'success',
+				message: 'Topik berhasil ditambahkan ke jadwal review SRS Anda.',
+				showReviewCta: true
+			};
+			void srsSummaryContext?.refresh();
+		} catch (cause) {
+			srsNotice = {
+				type: 'error',
+				message:
+					cause instanceof HttpError
+						? cause.message
+						: 'Gagal mendaftarkan topik ke SRS. Silakan coba lagi.'
+			};
+		} finally {
+			isEnrolling = false;
+		}
+	}
+
+	async function handleConfirmResetTopic(): Promise<void> {
+		if (!topic.id || isResetting) return;
+		isResetting = true;
+		srsNotice = null;
+		try {
+			await srsRepository.resetTopic(topic.id);
+			srsStatus = {
+				topic_id: topic.id,
+				enrolled: false,
+				enrolled_at: null,
+				total_cards: topic.vocabulary.length,
+				new_cards: 0,
+				learning_cards: 0,
+				review_cards: 0,
+				mastered_cards: 0,
+				due_cards: 0
+			};
+			resetDialogOpen = false;
+			srsNotice = {
+				type: 'success',
+				message: 'Progres SRS topik ini berhasil direset.'
+			};
+			void srsSummaryContext?.refresh();
+		} catch (cause) {
+			srsNotice = {
+				type: 'error',
+				message:
+					cause instanceof HttpError
+						? cause.message
+						: 'Gagal mereset progres topik. Silakan coba lagi.'
+			};
+		} finally {
+			isResetting = false;
+		}
 	}
 	async function refreshMedia() {
 		if (!topic.id || !mediaNeedsRefresh(topic.mediaExpiresAt)) return;
@@ -143,9 +226,35 @@
 
 	<KotobaTopicHeroBanner
 		{topic}
+		{srsStatus}
+		enrolling={isEnrolling}
+		resetting={isResetting}
 		playDisabled={!topic.id || filteredVocabulary.length === 0}
 		onPlayAll={handlePlayAll}
+		onEnroll={() => void handleEnrollTopic()}
+		onRequestReset={() => (resetDialogOpen = true)}
 	/>
+
+	{#if srsNotice}
+		<div
+			class={srsNotice.type === 'success'
+				? 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+				: 'flex items-center gap-3 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive'}
+			role={srsNotice.type === 'error' ? 'alert' : 'status'}
+		>
+			<div class="flex items-center gap-2.5">
+				{#if srsNotice.type === 'success'}
+					<CheckCircle2Icon class="size-4 shrink-0" />
+				{:else}
+					<AlertCircleIcon class="size-4 shrink-0" />
+				{/if}
+				<span>{srsNotice.message}</span>
+			</div>
+			{#if srsNotice.showReviewCta}
+				<Button href="/review" size="sm" variant="default">Mulai Review</Button>
+			{/if}
+		</div>
+	{/if}
 
 	<section aria-label="Daftar kosakata" class="flex min-w-0 flex-col gap-5">
 		<div class="flex flex-col justify-between gap-4 2xl:flex-row 2xl:items-center">
@@ -257,3 +366,39 @@
 		</p>
 	</section>
 </div>
+
+<Dialog.Root bind:open={resetDialogOpen}>
+	<Dialog.Content class="sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>Reset Progres Topik?</Dialog.Title>
+			<Dialog.Description>
+				Seluruh jadwal dan progres review SRS untuk topik <strong>{topic.title}</strong> akan dihapus.
+				Anda dapat mendaftarkan ulang topik ini kapan saja untuk memulai dari awal.
+			</Dialog.Description>
+		</Dialog.Header>
+		<Dialog.Footer class="gap-2 sm:justify-end">
+			<Button
+				type="button"
+				variant="outline"
+				disabled={isResetting}
+				onclick={() => (resetDialogOpen = false)}
+			>
+				Batal
+			</Button>
+			<Button
+				type="button"
+				variant="destructive"
+				disabled={isResetting}
+				onclick={() => void handleConfirmResetTopic()}
+				class="gap-2"
+			>
+				{#if isResetting}
+					<LoaderCircleIcon class="size-4 animate-spin" />
+					Mereset…
+				{:else}
+					Ya, Reset Progres
+				{/if}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>

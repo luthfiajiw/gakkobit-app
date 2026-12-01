@@ -23,6 +23,12 @@ export async function loadUserProfile(event: RequestEvent): Promise<{ profile: U
 				has_password: true,
 				google_linked: false,
 				google_email: null,
+				timezone: 'Asia/Jakarta',
+				timezone_manually_set: false,
+				daily_new_limit: 10,
+				daily_xp_goal: 20,
+				email_reminder_enabled: true,
+				email_reminder_hour: 19,
 				sessions: []
 			}
 		};

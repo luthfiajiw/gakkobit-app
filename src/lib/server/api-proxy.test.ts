@@ -311,4 +311,43 @@ describe('API proxy', () => {
 			isPublicApiRequest(new URL('https://api.example.test/api/v1/courses'), base, 'GET')
 		).toBe(false);
 	});
+
+	it('identifies public notification unsubscribe requests correctly', () => {
+		const base = new URL('https://api.example.test/api');
+		expect(
+			isPublicApiRequest(
+				new URL('https://api.example.test/api/v1/notifications/unsubscribe?token=abc'),
+				base,
+				'GET'
+			)
+		).toBe(true);
+		expect(
+			isPublicApiRequest(
+				new URL('https://api.example.test/api/v1/notifications/unsubscribe'),
+				base,
+				'POST'
+			)
+		).toBe(true);
+		expect(
+			isPublicApiRequest(
+				new URL('https://api.example.test/api/v1/notifications/unsubscribe/'),
+				base,
+				'POST'
+			)
+		).toBe(true);
+		expect(
+			isPublicApiRequest(
+				new URL('https://api.example.test/api/v1/notifications/unsubscribe'),
+				base,
+				'DELETE'
+			)
+		).toBe(false);
+		expect(
+			isPublicApiRequest(
+				new URL('https://api.example.test/api/v1/notifications/unsubscribe'),
+				base,
+				'PATCH'
+			)
+		).toBe(false);
+	});
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GetUserProfileUseCase } from './get-user-profile.usecase';
 import { UpdateUserProfileUseCase } from './update-user-profile.usecase';
+import { UpdateUserPreferencesUseCase } from './update-user-preferences.usecase';
 import { ChangeUserPasswordUseCase } from './change-user-password.usecase';
 import { LinkUserGoogleUseCase } from './link-user-google.usecase';
 import { UnlinkUserGoogleUseCase } from './unlink-user-google.usecase';
@@ -19,6 +20,12 @@ function mockRepo() {
 		role: 'User',
 		has_password: true,
 		google_linked: true,
+		timezone: 'Asia/Jakarta',
+		timezone_manually_set: false,
+		daily_new_limit: 10,
+		daily_xp_goal: 20,
+		email_reminder_enabled: true,
+		email_reminder_hour: 19,
 		sessions: []
 	};
 
@@ -36,6 +43,14 @@ function mockRepo() {
 		deleteAdminUser: vi.fn(),
 		getProfile: vi.fn().mockResolvedValue(mockProfile),
 		updateProfile: vi.fn().mockResolvedValue(mockUser),
+		updatePreferences: vi.fn().mockResolvedValue({
+			timezone: 'Asia/Tokyo',
+			timezone_manually_set: true,
+			daily_new_limit: 15,
+			daily_xp_goal: 50,
+			email_reminder_enabled: false,
+			email_reminder_hour: 20
+		}),
 		changePassword: vi.fn().mockResolvedValue(undefined),
 		requestLinkGoogleCode: vi.fn().mockResolvedValue(undefined),
 		verifyLinkGoogleCode: vi.fn().mockResolvedValue({ verification_token: 'vt_abc' }),
@@ -124,5 +139,22 @@ describe('UserProfile UseCases', () => {
 		await useCase.exec();
 
 		expect(repo.revokeOtherSessions).toHaveBeenCalledOnce();
+	});
+
+	it('UpdateUserPreferencesUseCase passes payload to repository and returns updated preferences', async () => {
+		const repo = mockRepo();
+		const useCase = new UpdateUserPreferencesUseCase(repo);
+		const payload = {
+			timezone: 'Asia/Tokyo',
+			manual_timezone: true,
+			daily_new_limit: 15,
+			daily_xp_goal: 50
+		};
+		const result = await useCase.exec(payload);
+
+		expect(repo.updatePreferences).toHaveBeenCalledWith(payload);
+		expect(result.timezone).toBe('Asia/Tokyo');
+		expect(result.daily_new_limit).toBe(15);
+		expect(result.daily_xp_goal).toBe(50);
 	});
 });

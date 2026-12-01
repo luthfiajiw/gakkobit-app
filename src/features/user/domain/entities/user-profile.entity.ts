@@ -16,7 +16,33 @@ export interface UserProfileData {
 	has_password: boolean;
 	google_linked: boolean;
 	google_email?: string | null;
+	timezone: string;
+	timezone_manually_set: boolean;
+	daily_new_limit: number;
+	daily_xp_goal: number;
+	email_reminder_enabled: boolean;
+	email_reminder_hour: number;
 	sessions: ProfileSessionSummary[];
+}
+
+export type DailyXpGoalOption = 10 | 20 | 50 | 100;
+
+export interface UserLearningPreferences {
+	timezone: string;
+	timezone_manually_set: boolean;
+	daily_new_limit: number;
+	daily_xp_goal: number;
+	email_reminder_enabled: boolean;
+	email_reminder_hour: number;
+}
+
+export interface UpdatePreferencesPayload {
+	timezone?: string;
+	manual_timezone?: boolean;
+	daily_new_limit?: number;
+	daily_xp_goal?: number;
+	email_reminder_enabled?: boolean;
+	email_reminder_hour?: number;
 }
 
 export interface UpdateProfilePayload {

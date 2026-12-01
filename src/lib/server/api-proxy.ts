@@ -36,6 +36,8 @@ export function isPublicApiRequest(url: URL, base: URL, method = 'GET'): boolean
 	if (method === 'GET' && path === `${prefix}/levels`) return true;
 	if (method === 'GET' && (path === `${prefix}/pricing` || path.startsWith(`${prefix}/pricing/`)))
 		return true;
+	if ((method === 'GET' || method === 'POST') && path === `${prefix}/notifications/unsubscribe`)
+		return true;
 	return false;
 }
 

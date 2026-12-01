@@ -5,6 +5,7 @@ import {
 import { GetUserAdminListUseCase } from '$features/user/domain/usecases/user-admin-list.usecase';
 import { GetUserProfileUseCase } from '$features/user/domain/usecases/get-user-profile.usecase';
 import { UpdateUserProfileUseCase } from '$features/user/domain/usecases/update-user-profile.usecase';
+import { UpdateUserPreferencesUseCase } from '$features/user/domain/usecases/update-user-preferences.usecase';
 import { ChangeUserPasswordUseCase } from '$features/user/domain/usecases/change-user-password.usecase';
 import { RequestLinkGoogleCodeUseCase } from '$features/user/domain/usecases/request-link-google-code.usecase';
 import { VerifyLinkGoogleCodeUseCase } from '$features/user/domain/usecases/verify-link-google-code.usecase';
@@ -23,6 +24,7 @@ export const deleteUserAdminUseCase = new DeleteUserAdminUseCase(userRepository)
 
 export const getUserProfileUseCase = new GetUserProfileUseCase(userRepository);
 export const updateUserProfileUseCase = new UpdateUserProfileUseCase(userRepository);
+export const updateUserPreferencesUseCase = new UpdateUserPreferencesUseCase(userRepository);
 export const changeUserPasswordUseCase = new ChangeUserPasswordUseCase(userRepository);
 export const requestLinkGoogleCodeUseCase = new RequestLinkGoogleCodeUseCase(userRepository);
 export const verifyLinkGoogleCodeUseCase = new VerifyLinkGoogleCodeUseCase(userRepository);

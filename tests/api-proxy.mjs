@@ -63,6 +63,7 @@ const question = {
 let token = 'initial';
 let rotation = 0;
 let rejectNextMutation = false;
+let rejectNextRequest = false;
 let invalidRefresh = false;
 let attempts = 0;
 const requests = [];
@@ -114,15 +115,84 @@ const api = createServer(async (request, response) => {
 		}
 		if (url.pathname.endsWith('/signout')) return ok();
 	}
+	if (url.pathname === '/api/v1/notifications/unsubscribe') {
+		if (request.headers.authorization) violations.push('Bearer attached to public unsubscribe');
+		const payload = body ? JSON.parse(body) : {};
+		const tokenParam = url.searchParams.get('token') || payload.token;
+		if (tokenParam === 'valid-unsubscribe-token') {
+			return send(200, {
+				success: true,
+				message: 'Pengingat email harian berhasil dinonaktifkan.'
+			});
+		}
+		return send(400, {
+			success: false,
+			error: 'Tautan berhenti berlangganan tidak valid atau sudah kedaluwarsa.'
+		});
+	}
 	if (request.headers.authorization !== `Bearer ${token}`) {
 		violations.push(`Incorrect bearer for ${url.pathname}`);
 		return send(401, { error: 'Unauthorized' });
+	}
+	if (rejectNextRequest) {
+		rejectNextRequest = false;
+		return send(401, { error: 'Force refresh failure' });
 	}
 	if (rejectNextMutation && request.method === 'PUT') {
 		rejectNextMutation = false;
 		return send(401, { error: 'Force refresh and retry' });
 	}
 	if (url.pathname === '/api/v1/courses') return ok([course]);
+	if (url.pathname === '/api/v1/srs/summary')
+		return ok({
+			due_count: 0,
+			new_available_count: 0,
+			new_introduced_today: 0,
+			daily_new_limit: 10,
+			enrolled_topics_count: 0,
+			total_cards: 0
+		});
+	if (url.pathname === '/api/v1/srs/stats')
+		return ok({
+			mastery_by_level: [
+				{ level_code: 'N5', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
+				{ level_code: 'N4', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
+				{ level_code: 'N3', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
+				{ level_code: 'N2', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
+				{ level_code: 'N1', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 }
+			],
+			accuracy_30d: { total_reviews: 0, correct_reviews: 0, accuracy_percent: 0 }
+		});
+	if (url.pathname === '/api/v1/activity/today')
+		return ok({
+			local_day: '2026-11-30',
+			xp_today: 0,
+			daily_xp_goal: 20,
+			goal_met: false,
+			current_streak: 0,
+			longest_streak: 0,
+			freezes_available: 0,
+			max_freezes: 2,
+			active_today: false,
+			streak_at_risk: false,
+			next_freeze_in_days: 7
+		});
+	if (url.pathname === '/api/v1/activity/heatmap')
+		return ok({
+			start_date: '2025-12-01',
+			end_date: '2026-11-30',
+			days: 365,
+			entries: []
+		});
+	if (request.method === 'PATCH' && url.pathname === '/api/v1/user/preferences')
+		return ok({
+			timezone: 'Asia/Jakarta',
+			timezone_manually_set: false,
+			daily_new_limit: 10,
+			daily_xp_goal: 20,
+			email_reminder_enabled: true,
+			email_reminder_hour: 19
+		});
 	if (url.pathname === `/api/v1/courses/${course.id}`) return ok({ ...course, modules: [module] });
 	if (url.pathname === '/api/v1/lessons') return ok([{ module, lessons: [lesson] }]);
 	if (url.pathname === `/api/v1/modules/${module.id}/question-sets`) return ok([]);
@@ -314,15 +384,23 @@ try {
 		session_id: 'fixture-session'
 	});
 	await signin();
+	// Protected layout + dashboard SSR refreshed the expired signin token during redirect.
+	// Force a 401 on the next upstream call while refresh fails to verify session clearing.
+	rejectNextRequest = true;
 	invalidRefresh = true;
 	// Exercise the browser's Secure localhost cookie behavior, rather than the
 	// Node APIRequestContext cookie jar, which omits Secure cookies over HTTP.
 	const invalidStatus = await page.evaluate(async () => (await fetch('/api/v1/courses')).status);
 	assert.equal(invalidStatus, 401);
-	assert.equal(requests.filter((request) => request.path.endsWith('/auth/token')).length, 3);
+	assert.equal(requests.filter((request) => request.path.endsWith('/auth/token')).length, 4);
 	assert.equal(await state(), null, 'Invalid refresh clears the browser session');
 	await page.goto(`${origin}/courses`, { waitUntil: 'networkidle' });
 	assert.equal(new URL(page.url()).pathname, '/signin');
+	// Public one-click unsubscribe works without authentication and never forwards credentials.
+	await page.goto(`${origin}/notifications/unsubscribe?token=valid-unsubscribe-token`, {
+		waitUntil: 'networkidle'
+	});
+	await page.getByRole('heading', { name: 'Pengingat Email Dinonaktifkan', exact: true }).waitFor();
 	assert(browserApiRequests.includes(`/api/v1/lessons/${lesson.id}`), 'Lesson reads use the proxy');
 	assert(
 		browserApiRequests.includes(`/api/v1/question-sets/${questionSet.id}/attempts`),

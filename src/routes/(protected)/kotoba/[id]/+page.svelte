@@ -11,5 +11,5 @@
 </svelte:head>
 
 {#key page.params.id}
-	<KotobaTopicView topic={data.topic} />
+	<KotobaTopicView topic={data.topic} srsStatus={data.srsStatus} />
 {/key}

@@ -8,7 +8,9 @@ import type {
 import { defaultPaginationMeta } from '$lib/models/pagination.model';
 import type {
 	UserProfileData,
+	UserLearningPreferences,
 	UpdateProfilePayload,
+	UpdatePreferencesPayload,
 	ChangePasswordPayload,
 	LinkGooglePayload,
 	UnlinkGooglePayload,
@@ -69,6 +71,15 @@ export class UserSource {
 	async updateProfile(payload: UpdateProfilePayload): Promise<AuthUser> {
 		return (
 			await this.userRequest<ApiPayload<AuthUser>>('/profile', {
+				method: 'PATCH',
+				body: JSON.stringify(payload)
+			})
+		).data;
+	}
+
+	async updatePreferences(payload: UpdatePreferencesPayload): Promise<UserLearningPreferences> {
+		return (
+			await this.userRequest<ApiPayload<UserLearningPreferences>>('/preferences', {
 				method: 'PATCH',
 				body: JSON.stringify(payload)
 			})

@@ -4,7 +4,9 @@ import type { UserAdminRole, UserAdminRecord } from '../../domain/entities/user-
 import type { PaginatedResult, PaginationQueryOptions } from '$lib/models/pagination.model';
 import type {
 	UserProfileData,
+	UserLearningPreferences,
 	UpdateProfilePayload,
+	UpdatePreferencesPayload,
 	ChangePasswordPayload,
 	LinkGooglePayload,
 	UnlinkGooglePayload,
@@ -37,6 +39,10 @@ export class UserRepositoryImpl implements UserAdminRepository, UserProfileRepos
 
 	updateProfile(payload: UpdateProfilePayload): Promise<AuthUser> {
 		return this.userSource.updateProfile(payload);
+	}
+
+	updatePreferences(payload: UpdatePreferencesPayload): Promise<UserLearningPreferences> {
+		return this.userSource.updatePreferences(payload);
 	}
 
 	changePassword(payload: ChangePasswordPayload): Promise<void> {
