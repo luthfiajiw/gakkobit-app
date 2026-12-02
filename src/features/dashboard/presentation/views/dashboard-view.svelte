@@ -5,13 +5,14 @@
 	} from '$features/activity/domain/entities/activity.entity';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import { Badge } from '$lib/components/ui/badge/index.js';
 	import DashboardAccuracyCard from '../components/dashboard-accuracy-card.svelte';
 	import DashboardActivityHeatmap from '../components/dashboard-activity-heatmap.svelte';
 	import DashboardJlptMasteryCard from '../components/dashboard-jlpt-mastery-card.svelte';
 	import DashboardReviewCtaCard from '../components/dashboard-review-cta-card.svelte';
 	import DashboardStreakCard from '../components/dashboard-streak-card.svelte';
 	import DashboardXpGoalCard from '../components/dashboard-xp-goal-card.svelte';
-	import { AlertCircle } from 'lucide-svelte';
+	import { AlertCircle, Library } from 'lucide-svelte';
 
 	interface Props {
 		displayName: string;
@@ -41,14 +42,30 @@
 	});
 </script>
 
-<div class="space-y-8 p-4 pb-6 sm:p-6 sm:pb-8">
-	<section class="flex flex-col gap-1">
-		<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-			Selamat datang kembali, {firstName}
-		</h1>
-		<p class="text-sm text-muted-foreground">
-			Pantau jadwal review kotoba, jaga streak harian, dan capai target XP Anda hari ini.
-		</p>
+<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+		<div class="flex flex-col gap-1">
+			<h1
+				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
+			>
+				Dashboard
+			</h1>
+			<p class="text-sm text-pretty text-muted-foreground sm:text-base">
+				Pantau jadwal review kotoba, jaga streak harian, dan capai target XP Anda hari ini.
+			</p>
+		</div>
+
+		{#if srsSummary}
+			<Badge
+				variant="outline"
+				class="h-auto gap-2 self-start rounded-full border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground tabular-nums sm:self-auto"
+			>
+				<Library class="size-4 text-primary" aria-hidden="true" />
+				<span>
+					{srsSummary.enrolled_topics_count} topik terdaftar · {srsSummary.total_cards} kartu
+				</span>
+			</Badge>
+		{/if}
 	</section>
 
 	{#if errorMessage}
@@ -56,29 +73,22 @@
 			class="flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
 			role="status"
 		>
-			<AlertCircle class="size-5 shrink-0" />
+			<AlertCircle class="size-5 shrink-0" aria-hidden="true" />
 			<p>{errorMessage}</p>
 		</div>
 	{/if}
 
-	<div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-		<div class="lg:col-span-12">
+	<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+		<div class="flex flex-col gap-6 lg:col-span-8">
 			<DashboardReviewCtaCard summary={srsSummary} />
-		</div>
-		<div class="lg:col-span-6">
-			<DashboardStreakCard activity={activityToday} />
-		</div>
-		<div class="lg:col-span-6">
-			<DashboardXpGoalCard activity={activityToday} />
-		</div>
-		<div class="lg:col-span-7">
 			<DashboardJlptMasteryCard stats={srsStats} />
-		</div>
-		<div class="lg:col-span-5">
-			<DashboardAccuracyCard accuracy={srsStats?.accuracy_30d ?? null} />
-		</div>
-		<div class="lg:col-span-12">
 			<DashboardActivityHeatmap heatmap={activityHeatmap} />
 		</div>
+
+		<aside class="flex flex-col gap-6 lg:col-span-4">
+			<DashboardStreakCard activity={activityToday} />
+			<DashboardXpGoalCard activity={activityToday} />
+			<DashboardAccuracyCard accuracy={srsStats?.accuracy_30d ?? null} />
+		</aside>
 	</div>
 </div>

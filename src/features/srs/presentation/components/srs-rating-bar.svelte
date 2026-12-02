@@ -64,7 +64,7 @@
 				disabled={disabled}
 				onclick={() => onRate(option.rating)}
 				class={cn(
-					'flex flex-col items-center justify-center gap-1 rounded-xl border-2 px-3 py-3.5 text-center transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60',
+					'flex flex-col items-center justify-center gap-1 rounded-lg border-2 px-3 py-3.5 text-center transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60',
 					option.toneClass
 				)}
 			>

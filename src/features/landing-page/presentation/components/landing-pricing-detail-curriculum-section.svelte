@@ -55,7 +55,7 @@
 
 <!-- Kurikulum Terstruktur Header Card -->
 <section
-	class="relative overflow-hidden rounded-3xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-8"
+	class="relative overflow-hidden rounded-2xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -89,7 +89,7 @@
 				<div use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}>
 					<Accordion.Item
 						value={module.id}
-						class="overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-lowest shadow-md transition-colors hover:border-outline-variant/50"
+						class="overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-md transition-colors hover:border-outline-variant/50"
 					>
 					<Accordion.Trigger
 						class="cursor-pointer px-5 py-4 text-left transition-colors hover:bg-surface-container-low/40 hover:no-underline sm:px-6 sm:py-5"
@@ -161,7 +161,7 @@
 		{#if hasMoreModules && !showAllModules}
 			<button
 				type="button"
-				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest py-3.5 font-label-md text-sm font-semibold text-on-surface shadow-xs transition-colors hover:bg-surface-container"
+				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-outline-variant/30 bg-surface-container-lowest py-3.5 font-label-md text-sm font-semibold text-on-surface shadow-xs transition-colors hover:bg-surface-container"
 				onclick={() => (showAllModules = true)}
 			>
 				<span>
@@ -172,7 +172,7 @@
 		{/if}
 	{:else}
 		<div
-			class="rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant shadow-xs"
+			class="rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant shadow-xs"
 		>
 			Belum ada modul yang diterbitkan untuk level ini.
 		</div>

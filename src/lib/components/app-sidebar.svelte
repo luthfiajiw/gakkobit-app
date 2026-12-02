@@ -117,7 +117,7 @@
 			!active && 'bg-transparent',
 			!active &&
 				!compact &&
-				'rounded-xl text-sm font-medium text-taupe-600 transition-colors hover:bg-taupe-100/80 hover:text-taupe-900 dark:text-taupe-300 dark:hover:bg-taupe-800',
+				'rounded-lg text-sm font-medium text-kelp-600 transition-colors hover:bg-kelp-100/80 hover:text-kelp-900 dark:text-kelp-300 dark:hover:bg-kelp-800',
 			active && buttonVariants({ variant: 'default' }),
 			'justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!',
 			compact ? 'h-8 px-1.5 py-1.5' : 'h-10 px-2.5',
@@ -201,7 +201,7 @@
 										<item.icon
 											class={cn(
 												'mr-1 size-4 shrink-0 transition-colors group-data-[collapsible=icon]:mr-0',
-												!active && 'text-taupe-600 dark:text-taupe-400'
+												!active && 'text-kelp-600 dark:text-kelp-400'
 											)}
 										/>
 									{/if}
@@ -233,11 +233,11 @@
 			</Sidebar.Menu>
 		</Sidebar.Group>
 
-		<div class="mt-5 border-t border-taupe-100 pt-5">
+		<div class="mt-5 border-t border-kelp-100 pt-5">
 			<button
 				type="button"
 				onclick={() => {}}
-				class="flex w-full items-center gap-3 rounded-xl border border-yellow-500 px-3 py-3 text-sm font-medium text-yellow-500 group-data-[collapsible=icon]:justify-center hover:bg-taupe-50"
+				class="flex w-full items-center gap-3 rounded-lg border border-yellow-500 px-3 py-3 text-sm font-medium text-yellow-500 group-data-[collapsible=icon]:justify-center hover:bg-kelp-50"
 			>
 				<Store class="size-4 shrink-0" />
 				<span class="group-data-[collapsible=icon]:hidden">Beli Kursus</span>
@@ -245,7 +245,7 @@
 		</div>
 
 		{#if isAdmin}
-			<div class="border-taupe-100 pt-4">
+			<div class="border-kelp-100 pt-4">
 				<button
 					type="button"
 					onclick={() => {
@@ -255,7 +255,7 @@
 							goto(resolve('/admin'));
 						}
 					}}
-					class="flex w-full items-center gap-2 rounded-xl border border-taupe-200 px-3 py-3 text-sm font-medium text-taupe-500 group-data-[collapsible=icon]:justify-center hover:bg-taupe-50"
+					class="flex w-full items-center gap-2 rounded-lg border border-kelp-200 px-3 py-3 text-sm font-medium text-kelp-500 group-data-[collapsible=icon]:justify-center hover:bg-kelp-50"
 				>
 					{#if mode !== 'admin'}
 						<ArrowDownLeft class="size-4 shrink-0" />

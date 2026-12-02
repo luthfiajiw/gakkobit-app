@@ -1,9 +1,10 @@
 <script lang="ts">
+	import kotobaStudyBanner from '$lib/assets/images/dashboard-flashcard-bg.jpg';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { SrsSummary } from '$features/srs/domain/entities/srs.entity';
-	import { ArrowRight, BookOpen, CheckCircle2, Layers, Sparkles } from 'lucide-svelte';
+	import { ArrowRight, BookOpen, CheckCircle2, Clock, Layers, Sparkles } from 'lucide-svelte';
 
 	interface Props {
 		summary: SrsSummary | null;
@@ -22,105 +23,149 @@
 	const isAllDoneToday = $derived(hasEnrolledTopics && totalReadyNow === 0);
 </script>
 
-<Card.Root class="relative">
-	<div
-		aria-hidden="true"
-		class="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full bg-primary/10 blur-2xl"
-	></div>
-	<Card.Content class="relative flex h-full flex-col justify-between gap-6">
-		{#if !hasEnrolledTopics}
-			<div class="flex flex-col gap-3">
-				<Badge variant="secondary" class="w-fit gap-1.5 px-3 py-1 text-xs font-semibold">
-					<Sparkles class="size-3.5 text-primary" />
-					Spaced Repetition (SRS)
-				</Badge>
-				<div class="space-y-1.5">
-					<h2 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-						Mulai hafalan kosakata harian Anda
-					</h2>
-					<p class="max-w-xl text-sm leading-relaxed text-muted-foreground">
-						Anda belum mendaftarkan topik kotoba ke sistem pengulangan berjarak. Pilih topik
-						pertama Anda dan Gakkobit akan menjadwalkan waktu review terbaik secara otomatis.
-					</p>
-				</div>
-			</div>
+<Card.Root class="seigaiha-accent relative py-6 lg:py-8">
+	<Card.Content class="relative lg:px-8">
+		<div class="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+			<div class="flex flex-col gap-5 md:col-span-7">
+				{#if !hasEnrolledTopics}
+					<div class="flex flex-wrap items-center gap-2">
+						<Badge variant="secondary" class="h-auto gap-1.5 px-3.5 py-1 text-xs font-semibold">
+							<Sparkles class="size-3.5 text-primary" aria-hidden="true" />
+							Spaced Repetition (SRS)
+						</Badge>
+					</div>
 
-			<div class="flex flex-wrap items-center gap-3">
-				<Button href="/kotoba" class="gap-2">
-					<BookOpen class="size-4" />
-					Pilih Topik Kotoba
-					<ArrowRight class="size-4" />
-				</Button>
-			</div>
-		{:else}
-			<div class="flex flex-col gap-4">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<Badge
-						variant={isAllDoneToday ? 'secondary' : 'default'}
-						class="gap-1.5 px-3 py-1 text-xs font-semibold"
-					>
+					<header class="flex flex-col gap-2">
+						<h2 class="text-balance text-2xl font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-tight">
+							Mulai hafalan kosakata harian Anda
+						</h2>
+						<p class="max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
+							Anda belum mendaftarkan topik kotoba ke sistem pengulangan berjarak. Pilih topik
+							pertama Anda dan Gakkobit akan menjadwalkan waktu review terbaik secara otomatis.
+						</p>
+					</header>
+
+					<footer class="flex flex-wrap items-center gap-3 pt-1">
+						<Button href="/kotoba">
+							<BookOpen data-icon="inline-start" aria-hidden="true" />
+							Pilih Topik Kotoba
+							<ArrowRight data-icon="inline-end" aria-hidden="true" />
+						</Button>
+					</footer>
+				{:else}
+					<div class="flex flex-wrap items-center gap-2">
 						{#if isAllDoneToday}
-							<CheckCircle2 class="size-3.5 text-emerald-600 dark:text-emerald-400" />
-							Review Hari Ini Selesai
-						{:else}
-							<Layers class="size-3.5" />
-							Sesi Review Siap
-						{/if}
-					</Badge>
-					<span class="text-xs font-medium text-muted-foreground">
-						{summary?.enrolled_topics_count ?? 0} topik terdaftar · {summary?.total_cards ?? 0} kartu
-					</span>
-				</div>
-
-				<div class="space-y-1">
-					{#if isAllDoneToday}
-						<h2 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-							Kerja bagus! Semua kartu hari ini sudah direview
-						</h2>
-						<p class="text-sm text-muted-foreground">
-							Kembali lagi besok saat jadwal review berikutnya tiba, atau tambah topik kotoba baru
-							untuk memperkaya kosakata Anda.
-						</p>
-					{:else}
-						<h2 class="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-							Review hari ini: <span class="text-primary">{dueCount} kata</span>
-						</h2>
-						<p class="text-sm text-muted-foreground">
-							Kata baru siap dipelajari: <strong class="font-semibold text-foreground"
-								>{readyNewToday}</strong
+							<Badge
+								variant="outline"
+								class="h-auto gap-1.5 border-emerald-300 bg-emerald-100/80 px-3.5 py-1 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+								role="status"
 							>
-							{#if summary}
-								<span class="ml-1 text-xs">
-									({summary.new_introduced_today}/{summary.daily_new_limit} kuota baru hari ini)
-								</span>
-							{/if}
-						</p>
-					{/if}
-				</div>
+								<CheckCircle2 class="size-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+								Review Hari Ini Selesai
+							</Badge>
+						{:else}
+							<Badge variant="default" class="h-auto gap-1.5 px-3.5 py-1 text-xs font-semibold" role="status">
+								<Layers class="size-3.5" aria-hidden="true" />
+								Sesi Review Siap
+							</Badge>
+						{/if}
+					</div>
 
-				<div class="grid grid-cols-2 gap-3 sm:max-w-md">
-					<div class="rounded-xl border bg-muted/40 px-3.5 py-2.5">
-						<p class="text-xs text-muted-foreground">Jatuh Tempo</p>
-						<p class="mt-0.5 text-2xl font-bold text-foreground">{dueCount}</p>
+					<header class="flex flex-col gap-2">
+						{#if isAllDoneToday}
+							<h2 class="text-balance text-2xl font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-tight">
+								Kerja bagus! Semua kartu hari ini sudah direview
+							</h2>
+							<p class="max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
+								Kembali lagi besok saat jadwal review berikutnya tiba, atau tambah topik kotoba baru
+								untuk memperkaya kosakata Anda.
+							</p>
+						{:else}
+							<h2 class="text-balance text-2xl font-bold tracking-tight text-foreground sm:text-[28px] sm:leading-tight">
+								Review hari ini: <span class="text-primary">{dueCount} kata</span>
+							</h2>
+							<p class="max-w-prose text-pretty text-sm leading-relaxed text-muted-foreground">
+								Kata baru siap dipelajari: <strong class="font-semibold text-foreground"
+									>{readyNewToday}</strong
+								>
+								{#if summary}
+									<span class="ml-1 text-xs tabular-nums">
+										({summary.new_introduced_today}/{summary.daily_new_limit} kuota baru hari ini)
+									</span>
+								{/if}
+							</p>
+						{/if}
+					</header>
+
+					<div class="grid grid-cols-2 gap-3">
+						<div class="flex flex-col gap-1 rounded-2xl border border-border/60 bg-secondary/70 p-4">
+							<div class="flex items-center gap-1.5 text-primary">
+								<Clock class="size-4 shrink-0" aria-hidden="true" />
+								<span class="text-xs font-semibold">Jatuh Tempo</span>
+							</div>
+							<span class="font-mono text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
+								{dueCount}
+							</span>
+						</div>
+
+						<div
+							class="flex flex-col gap-1 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-4 dark:border-amber-900/50 dark:bg-amber-950/30"
+						>
+							<div class="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+								<BookOpen class="size-4 shrink-0" aria-hidden="true" />
+								<span class="text-xs font-semibold">Kata Baru Siap</span>
+							</div>
+							<span class="font-mono text-2xl font-bold text-foreground tabular-nums sm:text-3xl">
+								{readyNewToday}
+							</span>
+						</div>
 					</div>
-					<div class="rounded-xl border bg-muted/40 px-3.5 py-2.5">
-						<p class="text-xs text-muted-foreground">Kata Baru Siap</p>
-						<p class="mt-0.5 text-2xl font-bold text-foreground">{readyNewToday}</p>
-					</div>
-				</div>
+
+					<footer class="flex flex-wrap items-center gap-3 pt-1">
+						{#if isAllDoneToday}
+							<Button href="/kotoba">
+								<BookOpen data-icon="inline-start" aria-hidden="true" />
+								Jelajahi Kotoba
+							</Button>
+							<Button href="/review" variant="secondary">
+								<Layers data-icon="inline-start" aria-hidden="true" />
+								Halaman Review
+								<ArrowRight data-icon="inline-end" aria-hidden="true" />
+							</Button>
+						{:else}
+							<Button href="/review">
+								<Layers data-icon="inline-start" aria-hidden="true" />
+								Mulai Review
+								<ArrowRight data-icon="inline-end" aria-hidden="true" />
+							</Button>
+							<Button href="/kotoba" variant="secondary">
+								<BookOpen data-icon="inline-start" aria-hidden="true" />
+								Jelajahi Kotoba
+							</Button>
+						{/if}
+					</footer>
+				{/if}
 			</div>
 
-			<div class="flex flex-wrap items-center gap-3">
-				<Button href="/review" class="gap-2" variant={isAllDoneToday ? 'outline' : 'default'}>
-					<Layers class="size-4" />
-					{isAllDoneToday ? 'Buka Halaman Review' : 'Mulai Review'}
-					<ArrowRight class="size-4" />
-				</Button>
-				<Button href="/kotoba" variant="ghost" class="gap-1.5 text-muted-foreground">
-					<BookOpen class="size-4" />
-					Jelajahi Kotoba
-				</Button>
+			<div class="flex justify-center md:col-span-5">
+				<div class="w-full overflow-hidden rounded-2xl border border-border/60 bg-secondary/60 p-2">
+					<img
+						src={kotobaStudyBanner}
+						alt="Ilustrasi meja belajar bahasa Jepang dengan buku catatan dan kartu kotoba"
+						class="aspect-4/3 w-full rounded-xl object-cover object-right"
+					/>
+				</div>
 			</div>
-		{/if}
+		</div>
 	</Card.Content>
 </Card.Root>
+
+<style>
+	:global(.seigaiha-accent) {
+		background-image:
+			radial-gradient(circle at 100% 150%, color-mix(in oklch, var(--color-primary), transparent 93%) 24%, transparent 25%),
+			radial-gradient(circle at 0% 150%, color-mix(in oklch, var(--color-primary), transparent 93%) 24%, transparent 25%),
+			radial-gradient(circle at 50% 100%, color-mix(in oklch, var(--color-primary), transparent 95%) 34%, transparent 35%);
+		background-size: 32px 16px;
+	}
+</style>

@@ -11,7 +11,7 @@
 	class={cn(
 		'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold',
 		item.archived_at
-			? 'bg-taupe-100 text-taupe-500'
+			? 'bg-kelp-100 text-kelp-500'
 			: item.is_published
 				? 'bg-emerald-50 text-emerald-700'
 				: 'bg-amber-50 text-amber-700',

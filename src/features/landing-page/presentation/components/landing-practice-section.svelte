@@ -26,7 +26,7 @@
 		</div>
 
 		<!-- Exam Simulator Component -->
-		<div class="mx-auto max-w-4xl rounded-3xl bg-surface-container-lowest p-6 shadow-md sm:p-8" use:viewportReveal={{ direction: 'up', delay: 150 }}>
+		<div class="mx-auto max-w-4xl rounded-2xl bg-surface-container-lowest p-6 shadow-md sm:p-8" use:viewportReveal={{ direction: 'up', delay: 150 }}>
 			<!-- Simulation Header Bar -->
 			<div class="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4">
 				<div class="flex items-center gap-3">
@@ -61,7 +61,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedExamOption = 'A')}
-						class="flex items-center justify-between rounded-2xl p-3.5 text-left transition-colors {selectedExamOption === 'A'
+						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'A'
 							? 'bg-primary-container !text-white text-white shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
@@ -75,7 +75,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedExamOption = 'B')}
-						class="flex items-center justify-between rounded-2xl p-3.5 text-left transition-colors {selectedExamOption === 'B'
+						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'B'
 							? 'bg-primary-container !text-white text-white shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
@@ -92,7 +92,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedExamOption = 'C')}
-						class="flex items-center justify-between rounded-2xl p-3.5 text-left transition-colors {selectedExamOption === 'C'
+						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'C'
 							? 'bg-primary-container !text-white text-white shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
@@ -106,7 +106,7 @@
 					<button
 						type="button"
 						onclick={() => (selectedExamOption = 'D')}
-						class="flex items-center justify-between rounded-2xl p-3.5 text-left transition-colors {selectedExamOption === 'D'
+						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'D'
 							? 'bg-primary-container !text-white text-white shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>

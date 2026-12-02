@@ -21,7 +21,7 @@
 					Tidak punya banyak waktu luang? Cukup tentukan target kelulusan JLPT Anda dan AI Ganbare akan merancang jadwal belajar harian mikro (15–30 menit) yang realistis serta fleksibel.
 				</p>
 				<div class="mb-space-lg space-y-space-md">
-					<div class="flex items-start gap-3 rounded-2xl bg-surface-container-lowest p-3.5 shadow-sm">
+					<div class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-3.5 shadow-sm">
 						<CalendarSync class="mt-0.5 size-5 shrink-0 text-primary-container" />
 						<div>
 							<h4 class="font-label-lg text-label-lg font-bold text-on-surface">AI Adaptive Rescheduling</h4>
@@ -30,7 +30,7 @@
 							</p>
 						</div>
 					</div>
-					<div class="flex items-start gap-3 rounded-2xl bg-surface-container-lowest p-3.5 shadow-sm">
+					<div class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-3.5 shadow-sm">
 						<MessageSquare class="mt-0.5 size-5 shrink-0 text-primary-container" />
 						<div>
 							<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Tanya Sensei AI 24/7</h4>
@@ -50,7 +50,7 @@
 			</div>
 
 			<!-- Right: AI Study Planner Showcase Widget -->
-			<div class="rounded-3xl bg-surface-container-lowest p-6 shadow-md lg:col-span-7" use:viewportReveal={{ direction: 'right', delay: 150 }}>
+			<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-md lg:col-span-7" use:viewportReveal={{ direction: 'right', delay: 150 }}>
 				<!-- Planner Header Settings -->
 				<div class="mb-4 flex flex-col justify-between gap-3 rounded-2xl bg-surface-container-low p-4 sm:flex-row sm:items-center">
 					<div>
@@ -65,7 +65,7 @@
 
 				<!-- Weekly Schedule Card Grid -->
 				<div class="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-					<div class="rounded-2xl bg-surface-container p-3 text-on-surface shadow-xs">
+					<div class="rounded-xl bg-surface-container p-3 text-on-surface shadow-xs">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-container">
 							<span>SENIN</span>
 							<CircleCheck class="size-3.5" />
@@ -73,7 +73,7 @@
 						<div class="font-label-md text-label-md font-semibold text-on-surface">20 Kanji Dasar</div>
 						<div class="mt-0.5 text-[11px] text-outline">Selesai • 25 mnt</div>
 					</div>
-					<div class="rounded-2xl bg-surface-container p-3 text-on-surface shadow-xs">
+					<div class="rounded-xl bg-surface-container p-3 text-on-surface shadow-xs">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-container">
 							<span>SELASA</span>
 							<CircleCheck class="size-3.5" />
@@ -81,7 +81,7 @@
 						<div class="font-label-md text-label-md font-semibold text-on-surface">Choukai Audio</div>
 						<div class="mt-0.5 text-[11px] text-outline">Selesai • 30 mnt</div>
 					</div>
-					<div class="rounded-2xl bg-primary-container p-3 text-white shadow-sm">
+					<div class="rounded-xl bg-primary-container p-3 text-white shadow-sm">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-white/90">
 							<span>HARI INI (RABU)</span>
 							<span class="size-2 animate-ping rounded-full bg-secondary-fixed"></span>
@@ -89,7 +89,7 @@
 						<div class="font-label-md text-label-md font-bold text-white">Tata Bahasa 'wa/ga'</div>
 						<div class="mt-0.5 text-[11px] text-white/80">3 Modul • 30 mnt</div>
 					</div>
-					<div class="rounded-2xl bg-surface-container-low p-3 text-on-surface">
+					<div class="rounded-xl bg-surface-container-low p-3 text-on-surface">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-outline">
 							<span>KAMIS</span>
 							<Clock class="size-3.5 text-outline" />
@@ -97,7 +97,7 @@
 						<div class="font-label-md text-label-md font-semibold text-on-surface">Review SRS Harian</div>
 						<div class="mt-0.5 text-[11px] text-outline">35 Kartu kosakata</div>
 					</div>
-					<div class="rounded-2xl bg-surface-container-low p-3 text-on-surface">
+					<div class="rounded-xl bg-surface-container-low p-3 text-on-surface">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-outline">
 							<span>JUMAT</span>
 							<Clock class="size-3.5 text-outline" />
@@ -105,7 +105,7 @@
 						<div class="font-label-md text-label-md font-semibold text-on-surface">Latihan Soal Dokkai</div>
 						<div class="mt-0.5 text-[11px] text-outline">2 Wacana pendek</div>
 					</div>
-					<div class="rounded-2xl bg-surface-container-low p-3 text-on-surface">
+					<div class="rounded-xl bg-surface-container-low p-3 text-on-surface">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-outline">
 							<span>SABTU</span>
 							<Clock class="size-3.5 text-outline" />

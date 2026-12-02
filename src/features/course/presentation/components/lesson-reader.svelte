@@ -46,7 +46,7 @@
 		<span>{error}</span>
 		<button
 			type="button"
-			class="rounded-md border border-current px-3 py-1 font-medium"
+			class="rounded-sm border border-current px-3 py-1 font-medium"
 			onclick={() => reader?.retry()}
 		>
 			Coba lagi

@@ -21,7 +21,7 @@ export interface KotobaVocabularyQuery {
 
 export const kotobaTypeBadgeClasses: Record<KotobaType, string> = {
 	noun: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-	verb: 'border-taupe-200 bg-taupe-50 text-taupe-700 dark:border-taupe-800 dark:bg-taupe-950/40 dark:text-taupe-300',
+	verb: 'border-kelp-200 bg-kelp-50 text-kelp-700 dark:border-kelp-800 dark:bg-kelp-950/40 dark:text-kelp-300',
 	adjective:
 		'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
 	adverb:

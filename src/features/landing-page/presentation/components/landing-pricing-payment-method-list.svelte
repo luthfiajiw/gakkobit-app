@@ -56,7 +56,7 @@
 	{#each PAYMENT_METHODS as method, index (method.id)}
 		{@const isSelected = selectedMethod === method.id}
 		<div
-			class="overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm transition-all duration-200"
+			class="overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm transition-all duration-200"
 			use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
 		>
 			<!-- Method Header -->
@@ -293,7 +293,7 @@
 									</div>
 									<button
 										type="button"
-										class="flex cursor-pointer items-center gap-1 rounded-lg border border-outline-variant/30 bg-surface-container px-3 py-1.5 font-label-sm text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+										class="flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant/30 bg-surface-container px-3 py-1.5 font-label-sm text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
 										onclick={() => copyAccountNumber(acc.rawNumber)}
 									>
 										{#if copiedAccount === acc.rawNumber}

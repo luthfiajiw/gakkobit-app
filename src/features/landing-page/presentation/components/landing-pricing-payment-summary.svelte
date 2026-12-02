@@ -52,7 +52,7 @@
 
 <aside class="sticky top-24 w-full space-y-6 lg:col-span-5">
 	<div
-		class="flex flex-col gap-5 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-md sm:p-7"
+		class="flex flex-col gap-5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-md sm:p-7"
 		use:viewportReveal={{ direction: 'right', delay: 150 }}
 	>
 		<!-- Card Header -->
@@ -75,11 +75,11 @@
 			<!-- Top Row: Badge & Price -->
 			<div class="flex items-center justify-between">
 				<span
-					class="inline-flex items-center rounded-md bg-[#5D5958] px-2.5 py-1 font-label-sm text-xs font-bold text-white shadow-xs"
+					class="inline-flex items-center rounded-md bg-primary-container px-2.5 py-1 font-label-sm text-xs font-bold text-on-primary shadow-xs"
 				>
 					{detail.code}
 				</span>
-				<span class="font-headline-sm text-lg font-extrabold text-[#5D5958] sm:text-xl">
+				<span class="font-headline-sm text-lg font-extrabold text-landing-primary sm:text-xl">
 					{formatRupiah(detail.price)}
 				</span>
 			</div>
@@ -101,7 +101,7 @@
 				<ul class="mt-4 flex flex-col gap-2.5 font-body-sm text-xs text-on-surface sm:text-sm">
 					{#each detail.points as point (point)}
 						<li class="flex items-start gap-2.5">
-							<CheckCircle2 class="mt-0.5 size-4.5 shrink-0 text-[#5D5958]" />
+							<CheckCircle2 class="mt-0.5 size-4.5 shrink-0 text-primary-container" />
 							<span class="leading-snug">{point}</span>
 						</li>
 					{/each}
@@ -145,7 +145,7 @@
 					<Button
 						type="button"
 						variant="outline"
-						class="rounded-xl border-outline-variant/30 bg-surface-container font-label-md text-xs font-semibold hover:bg-surface-container-high"
+						class="rounded-lg border-outline-variant/30 bg-surface-container font-label-md text-xs font-semibold hover:bg-surface-container-high"
 						onclick={applyVoucher}
 					>
 						Terapkan
@@ -246,7 +246,7 @@
 			<a
 				target="_blank"
 				rel="noopener noreferrer"
-				class="rounded-lg bg-surface-container-lowest px-3 py-1.5 font-label-sm text-xs font-bold text-primary shadow-sm transition-colors hover:bg-surface-bright"
+				class="rounded-md bg-surface-container-lowest px-3 py-1.5 font-label-sm text-xs font-bold text-primary shadow-sm transition-colors hover:bg-surface-bright"
 			>
 				Chat WA
 			</a>

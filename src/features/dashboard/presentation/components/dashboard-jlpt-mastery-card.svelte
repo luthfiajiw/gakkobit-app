@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import { Separator } from '$lib/components/ui/separator/index.js';
 	import type {
 		SrsJlptMasteryLevel,
 		SrsStats
 	} from '$features/srs/domain/entities/srs.entity';
+	import { cn } from '$lib/utils.js';
 	import { GraduationCap } from 'lucide-svelte';
 
 	interface Props {
@@ -41,84 +43,121 @@
 	}
 </script>
 
-<Card.Root class="h-full justify-between">
-	<Card.Header class="pb-4">
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<div class="flex items-center gap-2">
-				<GraduationCap class="size-5 text-primary" />
-				<Card.Title class="text-base font-bold">Penguasaan Kosakata JLPT</Card.Title>
+<Card.Root>
+	<Card.Header>
+		<div class="flex flex-wrap items-start justify-between gap-3">
+			<div class="flex items-start gap-3">
+				<span
+					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+				>
+					<GraduationCap class="size-5" aria-hidden="true" />
+				</span>
+				<div class="flex flex-col gap-0.5">
+					<Card.Title class="text-base font-bold sm:text-lg">Penguasaan Kosakata JLPT</Card.Title>
+					<Card.Description class="text-xs">
+						Kosakata dianggap dikuasai saat mencapai tahap Review dengan stabilitas ingatan minimal
+						21 hari.
+					</Card.Description>
+				</div>
 			</div>
-			<Badge variant="secondary" class="text-xs font-semibold">
+			<Badge variant="secondary" class="h-auto px-3 py-1 text-xs font-semibold tabular-nums">
 				{totalMastered} / {totalActiveVocab} dikuasai
 			</Badge>
 		</div>
-		<Card.Description class="text-xs">
-			Kosakata dianggap dikuasai saat mencapai tahap Review dengan stabilitas ingatan minimal 21
-			hari.
-		</Card.Description>
 	</Card.Header>
 
-	<Card.Content class="flex flex-1 flex-col justify-between gap-4">
-		<div class="flex flex-col gap-3.5">
-			{#each rows as row (row.level_code)}
-				{@const masteredPct = getPercent(row.mastered_vocab, row.total_vocab)}
-				{@const learningPct = Math.min(
-					100 - masteredPct,
-					getPercent(row.learning_vocab, row.total_vocab)
+	<Card.Content class="flex flex-col gap-3">
+		{#each rows as row (row.level_code)}
+			{@const masteredPct = getPercent(row.mastered_vocab, row.total_vocab)}
+			{@const learningPct = Math.min(
+				100 - masteredPct,
+				getPercent(row.learning_vocab, row.total_vocab)
+			)}
+			{@const roundedMastery = Math.round(masteredPct)}
+			{@const hasProgress = row.total_vocab > 0 || row.learning_vocab > 0 || row.mastered_vocab > 0}
+			<div
+				class={cn(
+					'flex flex-col gap-2 transition-colors',
+					hasProgress
+						? 'rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/25'
+						: 'px-3.5 py-2'
 				)}
-				{@const roundedMastery = Math.round(masteredPct)}
-				<div class="space-y-1.5">
-					<div class="flex items-center justify-between gap-2 text-xs">
-						<div class="flex items-center gap-2">
-							<Badge variant="outline" class="min-w-10 justify-center px-2 py-0.5 font-bold">
-								{row.level_code}
-							</Badge>
-							<span class="text-muted-foreground">
-								<strong class="font-semibold text-foreground">{row.mastered_vocab}</strong> dikuasai
-								· {row.learning_vocab} dipelajari · {row.total_vocab} total
-							</span>
-						</div>
-						<span class="font-bold text-foreground">{roundedMastery}%</span>
+			>
+				<div class="flex items-center justify-between gap-2 text-xs">
+					<div class="flex flex-wrap items-center gap-2.5">
+						<Badge
+							variant={hasProgress ? 'outline' : 'secondary'}
+							class={cn(
+								'min-w-10 justify-center px-2.5 py-0.5 font-semibold',
+								hasProgress &&
+									'border-amber-300 bg-amber-100/90 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+							)}
+						>
+							{row.level_code}
+						</Badge>
+						<span
+							class={cn(
+								'tabular-nums',
+								hasProgress ? 'text-foreground' : 'text-muted-foreground'
+							)}
+						>
+							<strong class="font-semibold text-foreground">{row.mastered_vocab}</strong> dikuasai ·
+							{row.learning_vocab} dipelajari · {row.total_vocab} total
+						</span>
 					</div>
-
-					<div
-						class="flex h-2.5 w-full overflow-hidden rounded-full bg-muted"
-						role="progressbar"
-						aria-label={`Penguasaan JLPT ${row.level_code}: ${roundedMastery}%`}
-						aria-valuenow={roundedMastery}
-						aria-valuemin={0}
-						aria-valuemax={100}
+					<span
+						class={cn(
+							'font-mono text-sm font-bold tabular-nums',
+							hasProgress ? 'text-amber-800 dark:text-amber-300' : 'text-muted-foreground'
+						)}
 					>
-						{#if masteredPct > 0}
-							<div
-								class="h-full bg-emerald-500 transition-[width] duration-500"
-								style:width={`${masteredPct}%`}
-							></div>
-						{/if}
-						{#if learningPct > 0}
-							<div
-								class="h-full bg-amber-400 transition-[width] duration-500 dark:bg-amber-500"
-								style:width={`${learningPct}%`}
-							></div>
-						{/if}
-					</div>
+						{roundedMastery}%
+					</span>
 				</div>
-			{/each}
-		</div>
 
-		<div class="flex flex-wrap items-center gap-4 border-t pt-3 text-xs text-muted-foreground">
-			<span class="inline-flex items-center gap-1.5">
-				<span class="size-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+				<div
+					class={cn(
+						'flex w-full overflow-hidden rounded-full',
+						hasProgress ? 'h-2.5 bg-background/90' : 'h-2 bg-muted'
+					)}
+					role="progressbar"
+					aria-label={`Penguasaan JLPT ${row.level_code}: ${roundedMastery}%`}
+					aria-valuenow={roundedMastery}
+					aria-valuemin={0}
+					aria-valuemax={100}
+				>
+					{#if masteredPct > 0}
+						<div
+							class="h-full bg-emerald-600 transition-[width] duration-500 dark:bg-emerald-500"
+							style:width={`${masteredPct}%`}
+						></div>
+					{/if}
+					{#if learningPct > 0}
+						<div
+							class="h-full bg-amber-500 transition-[width] duration-500 dark:bg-amber-400"
+							style:width={`${learningPct}%`}
+						></div>
+					{/if}
+				</div>
+			</div>
+		{/each}
+	</Card.Content>
+
+	<Card.Footer class="flex-col items-stretch gap-3">
+		<Separator />
+		<div class="flex flex-wrap items-center gap-5 text-xs text-muted-foreground">
+			<span class="inline-flex items-center gap-2">
+				<span class="size-2.5 rounded-full bg-emerald-600 dark:bg-emerald-500" aria-hidden="true"></span>
 				Dikuasai
 			</span>
-			<span class="inline-flex items-center gap-1.5">
-				<span class="size-2.5 rounded-full bg-amber-400 dark:bg-amber-500" aria-hidden="true"></span>
+			<span class="inline-flex items-center gap-2">
+				<span class="size-2.5 rounded-full bg-amber-500 dark:bg-amber-400" aria-hidden="true"></span>
 				Sedang dipelajari
 			</span>
-			<span class="inline-flex items-center gap-1.5">
+			<span class="inline-flex items-center gap-2">
 				<span class="size-2.5 rounded-full bg-muted" aria-hidden="true"></span>
 				Belum dipelajari
 			</span>
 		</div>
-	</Card.Content>
+	</Card.Footer>
 </Card.Root>

@@ -57,9 +57,9 @@
 					HighlightStyle.define([
 						...defaultHighlightStyle.specs,
 						{ tag: tags.tagName, color: '#0f766e' },
-						{ tag: tags.attributeName, color: 'var(--color-taupe-500)' },
+						{ tag: tags.attributeName, color: 'var(--color-kelp-500)' },
 						{ tag: tags.attributeValue, color: '#b91c1c' },
-						{ tag: tags.comment, color: 'var(--color-taupe-400)', fontStyle: 'italic' }
+						{ tag: tags.comment, color: 'var(--color-kelp-400)', fontStyle: 'italic' }
 					])
 				),
 				indentUnit.of('  '),
@@ -75,7 +75,7 @@
 					if (update.docChanged) value.content = update.state.doc.toString();
 				}),
 				EditorView.theme({
-					'&': { height: '100%', color: 'var(--color-taupe-900)', backgroundColor: '#fff' },
+					'&': { height: '100%', color: 'var(--color-kelp-900)', backgroundColor: '#fff' },
 					'&.cm-focused': { outline: 'none' },
 					'.cm-scroller': {
 						fontFamily: 'var(--font-mono, monospace)',
@@ -87,9 +87,9 @@
 					'.cm-content': { padding: '16px 0' },
 					'.cm-line': { padding: '0 16px' },
 					'.cm-gutters': {
-						backgroundColor: 'var(--color-taupe-50)',
-						color: 'var(--color-taupe-500)',
-						borderColor: 'var(--color-taupe-200)'
+						backgroundColor: 'var(--color-kelp-50)',
+						color: 'var(--color-kelp-500)',
+						borderColor: 'var(--color-kelp-200)'
 					}
 				})
 			]

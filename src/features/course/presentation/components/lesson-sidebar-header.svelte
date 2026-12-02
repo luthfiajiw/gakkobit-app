@@ -26,8 +26,8 @@
 			<span class="text-sm text-muted-foreground">
 				{completedLessons} / {totalLessons} Pelajaran
 			</span>
-			<span class="text-sm text-taupe-500 dark:text-taupe-400">{progressPercentage}%</span>
+			<span class="text-sm text-kelp-500 dark:text-kelp-400">{progressPercentage}%</span>
 		</div>
-		<Progress value={progressPercentage} max={100} class="h-1.5 bg-taupe-100 dark:bg-taupe-800" />
+		<Progress value={progressPercentage} max={100} class="h-1.5 bg-kelp-100 dark:bg-kelp-800" />
 	</div>
 </div>

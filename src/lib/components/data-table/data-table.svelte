@@ -189,7 +189,7 @@
 	</div>
 
 	<div
-		class="relative rounded-lg border-2 border-taupe-950 bg-card shadow-[4px_4px_0_var(--color-taupe-800)]"
+		class="relative rounded-lg border-2 border-kelp-950 bg-card shadow-[4px_4px_0_var(--color-kelp-800)]"
 		aria-busy={isTableLoading}
 	>
 		{#if isTableLoading}

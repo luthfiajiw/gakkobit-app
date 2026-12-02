@@ -1,47 +1,47 @@
 @theme {
-	--color-surface: #fff8f6;
-	--color-surface-dim: #e2d8d5;
-	--color-surface-bright: #fff8f6;
+	--color-surface: #faf7eb;
+	--color-surface-dim: #e3d7a4;
+	--color-surface-bright: #fcfaf2;
 	--color-surface-container-lowest: #ffffff;
-	--color-surface-container-low: #fcf1ee;
-	--color-surface-container: #f6ece8;
-	--color-surface-container-high: #f0e6e3;
-	--color-surface-container-highest: #eae0dd;
-	--color-on-surface: #1f1b19;
-	--color-on-surface-variant: #4e4541;
-	--color-inverse-surface: #342f2d;
-	--color-inverse-on-surface: #f9efeb;
-	--color-outline: #807570;
-	--color-outline-variant: #d2c4be;
-	--color-surface-tint: #6a5b56;
+	--color-surface-container-low: #f6f2e1;
+	--color-surface-container: #f0ead1;
+	--color-surface-container-high: #eae2c0;
+	--color-surface-container-highest: #e3d7a4;
+	--color-on-surface: #08130f;
+	--color-on-surface-variant: #2b443a;
+	--color-inverse-surface: #15332f;
+	--color-inverse-on-surface: #f8f5eb;
+	--color-outline: #51664d;
+	--color-outline-variant: #c6be88;
+	--color-surface-tint: #51664d;
 
-	--color-landing-primary: #63554f;
+	--color-landing-primary: #15332f;
 	--color-on-primary: #ffffff;
-	--color-primary-container: #7c6d67;
-	--color-on-primary-container: #fff3ee;
-	--color-inverse-primary: #d5c3bc;
-	--color-primary-fixed: #f2ded7;
-	--color-primary-fixed-dim: #d5c3bc;
-	--color-on-primary-fixed: #231915;
-	--color-on-primary-fixed-variant: #51443f;
+	--color-primary-container: #51664d;
+	--color-on-primary-container: #f8f5eb;
+	--color-inverse-primary: #a5a36e;
+	--color-primary-fixed: #e3d7a4;
+	--color-primary-fixed-dim: #c6be88;
+	--color-on-primary-fixed: #08130f;
+	--color-on-primary-fixed-variant: #15332f;
 
-	--color-landing-secondary: #7c5357;
+	--color-landing-secondary: #6e6c3f;
 	--color-on-secondary: #ffffff;
-	--color-secondary-container: #fdc7cb;
-	--color-on-secondary-container: #795154;
-	--color-secondary-fixed: #ffdadc;
-	--color-secondary-fixed-dim: #eeb9bd;
-	--color-on-secondary-fixed: #301216;
-	--color-on-secondary-fixed-variant: #623c40;
+	--color-secondary-container: #e3d7a4;
+	--color-on-secondary-container: #15332f;
+	--color-secondary-fixed: #f0ead1;
+	--color-secondary-fixed-dim: #a5a36e;
+	--color-on-secondary-fixed: #08130f;
+	--color-on-secondary-fixed-variant: #3e5442;
 
-	--color-tertiary: #415973;
+	--color-tertiary: #15332f;
 	--color-on-tertiary: #ffffff;
-	--color-tertiary-container: #59728d;
-	--color-on-tertiary-container: #eff5ff;
-	--color-tertiary-fixed: #cfe5ff;
-	--color-tertiary-fixed-dim: #afc9e7;
-	--color-on-tertiary-fixed: #001d34;
-	--color-on-tertiary-fixed-variant: #304962;
+	--color-tertiary-container: #2b443a;
+	--color-on-tertiary-container: #f0ead1;
+	--color-tertiary-fixed: #d9e3d5;
+	--color-tertiary-fixed-dim: #a5a36e;
+	--color-on-tertiary-fixed: #08130f;
+	--color-on-tertiary-fixed-variant: #15332f;
 
 	--color-error: #ba1a1a;
 	--color-on-error: #ffffff;
@@ -56,18 +56,18 @@
 	--spacing-margin: 2rem;
 	--spacing-margin-mobile: 1rem;
 
-	--font-display: 'Plus Jakarta Sans', sans-serif;
-	--font-headline-lg: 'Plus Jakarta Sans', sans-serif;
-	--font-headline-md: 'Plus Jakarta Sans', sans-serif;
-	--font-headline-sm: 'Plus Jakarta Sans', sans-serif;
-	--font-body-lg: 'Plus Jakarta Sans', sans-serif;
-	--font-body-md: 'Plus Jakarta Sans', sans-serif;
-	--font-body-sm: 'Plus Jakarta Sans', sans-serif;
-	--font-label-lg: 'Plus Jakarta Sans', sans-serif;
-	--font-label-md: 'Plus Jakarta Sans', sans-serif;
-	--font-label-sm: 'Plus Jakarta Sans', sans-serif;
-	--font-japanese-kanji-lg: 'Plus Jakarta Sans', sans-serif;
-	--font-japanese-kana-md: 'Plus Jakarta Sans', sans-serif;
+	--font-display: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-headline-lg: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-headline-md: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-headline-sm: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-body-lg: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-body-md: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-body-sm: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-label-lg: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-label-md: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-label-sm: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-japanese-kanji-lg: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-japanese-kana-md: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
 
 	--text-display: 44px;
 	--text-display--line-height: 54px;
@@ -128,7 +128,7 @@
 
 @layer utilities {
 	.landing-scope {
-		font-family: 'Plus Jakarta Sans', sans-serif;
+		font-family: var(--font-sans);
 	}
 
 	.landing-btn-primary {

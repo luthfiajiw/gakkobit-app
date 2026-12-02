@@ -54,11 +54,11 @@
 </script>
 
 <Card.Root
-	class="flex w-full flex-col justify-between gap-6 overflow-y-auto rounded-none border-0 px-8 pt-16 pb-10 shadow-2xl backdrop-blur-sm md:m-8 md:rounded-3xl lg:w-115 lg:py-10"
+	class="flex w-full flex-col justify-between gap-6 overflow-y-auto rounded-none border-0 px-8 pt-16 pb-10 shadow-2xl backdrop-blur-sm md:m-8 md:rounded-2xl lg:w-115 lg:py-10"
 >
 	<Card.Header class="w-full gap-2 px-0 text-center">
 		<Card.Title
-			class="w-full! text-center text-2xl font-semibold tracking-tight text-taupe-600 md:text-3xl"
+			class="w-full! text-center text-2xl font-semibold tracking-tight text-kelp-600 md:text-3xl"
 		>
 			Buat Akun Baru
 		</Card.Title>

@@ -35,7 +35,7 @@
 		class="flex shrink-0 items-center gap-2 text-xs font-semibold text-primary sm:gap-2 sm:text-sm"
 	>
 		<span class="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 sm:px-3">
-			<CircleQuestionMarkIcon class="size-4 text-taupe-500" />
+			<CircleQuestionMarkIcon class="size-4 text-kelp-500" />
 			<span>
 				{questionCount}
 				<span class="ml-1 hidden sm:inline">Soal</span>
@@ -43,7 +43,7 @@
 		</span>
 		<Separator orientation="vertical" class="data-[orientation=vertical]:h-5" />
 		<span class="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 sm:px-3">
-			<TargetIcon class="size-4 text-taupe-500" />
+			<TargetIcon class="size-4 text-kelp-500" />
 			<span>
 				<span class="mr-1 hidden sm:inline">KKM</span>
 				{passingScore}

@@ -31,7 +31,7 @@
 			<!-- Left: Course Level Cards -->
 			<div class="flex flex-col gap-space-md lg:col-span-5">
 				<!-- Level N5 -->
-				<div class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200" use:viewportReveal={{ direction: 'up', delay: 100 }}>
+				<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200" use:viewportReveal={{ direction: 'up', delay: 100 }}>
 					<div class="mb-3 flex items-center justify-between">
 						<span class="rounded-full bg-on-surface px-2.5 py-0.5 font-bold text-label-sm text-surface">N5</span>
 						<span class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant">Pemula Dasar</span>
@@ -52,7 +52,7 @@
 						<button
 							type="button"
 							onclick={(e) => scrollTo('harga', e)}
-							class="rounded-xl bg-primary-container px-3.5 py-1.5 text-center font-semibold !text-white text-white transition-colors hover:bg-landing-primary"
+							class="rounded-lg bg-primary-container px-3.5 py-1.5 text-center font-semibold !text-white text-white transition-colors hover:bg-landing-primary"
 						>
 							Lihat Detail
 						</button>
@@ -60,7 +60,7 @@
 				</div>
 
 				<!-- Level N4 -->
-				<div class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 180 }}>
+				<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 180 }}>
 					<div class="mb-2 flex items-center justify-between">
 						<span class="rounded-full bg-surface-container-highest px-2.5 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N4</span>
 						<span class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant">Pemula Lanjutan</span>
@@ -85,12 +85,12 @@
 
 				<!-- Level N3 & N2 Grid -->
 				<div class="grid grid-cols-2 gap-space-md">
-					<div class="rounded-2xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 240 }}>
+					<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 240 }}>
 						<span class="rounded-md bg-surface-container-highest px-2 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N3</span>
 						<h4 class="mt-2 mb-1 font-headline-sm text-body-lg font-bold text-on-surface">Menengah Mandiri</h4>
 						<p class="font-body-sm text-[12px] text-on-surface-variant">Artikel berita &amp; ekspresi natural.</p>
 					</div>
-					<div class="rounded-2xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 300 }}>
+					<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 300 }}>
 						<span class="rounded-md bg-surface-container-highest px-2 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N2 - N1</span>
 						<h4 class="mt-2 mb-1 font-headline-sm text-body-lg font-bold text-on-surface">Bisnis &amp; Mahir</h4>
 						<p class="font-body-sm text-[12px] text-on-surface-variant">Keperluan kerja &amp; universitas Jepang.</p>
@@ -99,7 +99,7 @@
 			</div>
 
 			<!-- Right: Interactive Module Reader Preview -->
-			<div class="rounded-3xl bg-surface-container-lowest p-6 shadow-md lg:col-span-7" id="modul-preview" use:viewportReveal={{ direction: 'right', delay: 200 }}>
+			<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-md lg:col-span-7" id="modul-preview" use:viewportReveal={{ direction: 'right', delay: 200 }}>
 				<div class="mb-4 flex items-center justify-between pb-4">
 					<div class="flex items-center gap-2">
 						<span class="size-3 rounded-full bg-secondary-fixed"></span>

@@ -3,7 +3,7 @@
 
 	// Native forms and sortable details share the same surface without changing their DOM.
 	export const cardVariants = tv({
-		base: 'group/card flex min-w-0 flex-col gap-(--card-spacing) overflow-hidden rounded-[20px] border-2 border-taupe-950 bg-card py-(--card-spacing) text-sm text-card-foreground shadow-[4px_4px_0_var(--color-taupe-800)] [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] dark:border-taupe-200 dark:shadow-[8px_8px_0_var(--color-taupe-700)] *:[img:first-child]:rounded-t-[18px] *:[img:last-child]:rounded-b-[18px]'
+		base: 'group/card flex min-w-0 flex-col gap-(--card-spacing) overflow-hidden rounded-2xl border-2 border-kelp-950 bg-card py-(--card-spacing) text-sm text-card-foreground shadow-[4px_4px_0_var(--color-kelp-800)] [--card-spacing:--spacing(6)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] dark:border-kelp-200 dark:shadow-[8px_8px_0_var(--color-kelp-700)] *:[img:first-child]:rounded-t-[14px] *:[img:last-child]:rounded-b-[14px]'
 	});
 </script>
 

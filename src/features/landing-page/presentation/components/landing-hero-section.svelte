@@ -82,7 +82,7 @@
 
 			<!-- Right Column: Interactive Mockup Shell -->
 			<div class="flex flex-col gap-space-md lg:col-span-6" use:viewportReveal={{ direction: 'right', delay: 200 }}>
-				<div class="relative rounded-3xl bg-surface-container-lowest p-3 shadow-md">
+				<div class="relative rounded-2xl bg-surface-container-lowest p-3 shadow-md">
 					<!-- Pagoda Scenic Banner -->
 					<div class="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-highest to-surface-container p-5 sm:h-52">
 						<div
@@ -108,7 +108,7 @@
 					<!-- Inner Split Cards -->
 					<div class="mt-space-md grid grid-cols-1 gap-space-md p-space-xs sm:grid-cols-2">
 						<!-- Progress Tracker -->
-						<div class="flex flex-col justify-between rounded-2xl bg-surface-container-low p-4">
+						<div class="flex flex-col justify-between rounded-xl bg-surface-container-low p-4">
 							<div>
 								<div class="mb-2 flex items-center justify-between">
 									<span class="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-on-surface">
@@ -128,7 +128,7 @@
 							<button
 								type="button"
 								onclick={(e) => scrollTo('kursus', e)}
-								class="inline-flex w-full items-center justify-between rounded-xl bg-primary-container px-3 py-2 font-semibold text-label-sm !text-white text-white transition-colors hover:bg-landing-primary"
+								class="inline-flex w-full items-center justify-between rounded-lg bg-primary-container px-3 py-2 font-semibold text-label-sm !text-white text-white transition-colors hover:bg-landing-primary"
 							>
 								<span>Lanjut Belajar</span>
 								<ArrowRight class="size-4" />
@@ -136,7 +136,7 @@
 						</div>
 
 						<!-- Quick Audio Vocabulary Card -->
-						<div class="flex flex-col justify-between rounded-2xl bg-surface-container-low p-4">
+						<div class="flex flex-col justify-between rounded-xl bg-surface-container-low p-4">
 							<div>
 								<div class="mb-1.5 flex items-center justify-between">
 									<span class="rounded-md bg-secondary-fixed px-2 py-0.5 font-label-sm text-label-sm font-semibold text-on-secondary-fixed">N5 Dasar</span>

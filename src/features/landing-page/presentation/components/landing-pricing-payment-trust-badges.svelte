@@ -7,7 +7,7 @@
 <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 	{#each TRUST_BADGES as badge, index (badge.title)}
 		<div
-			class="flex items-start gap-3 rounded-xl border border-outline-variant/20 bg-surface-container-lowest p-4 shadow-sm"
+			class="flex items-start gap-3 rounded-lg border border-outline-variant/20 bg-surface-container-lowest p-4 shadow-sm"
 			use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
 		>
 			<div

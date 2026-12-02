@@ -12,7 +12,7 @@
 </script>
 
 <div
-	class="mx-auto max-w-xl rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-8 text-center shadow-lg sm:p-10"
+	class="mx-auto max-w-xl rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 text-center shadow-lg sm:p-10"
 	use:viewportReveal={{ direction: 'zoom' }}
 >
 	<div

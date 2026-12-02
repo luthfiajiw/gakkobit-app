@@ -25,7 +25,7 @@
 
 <!-- Prasyarat & Target Peserta -->
 <section
-	class="rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
+	class="rounded-xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<h2 class="mb-6 font-headline-lg text-xl font-bold text-on-surface sm:text-2xl">

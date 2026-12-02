@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import { Separator } from '$lib/components/ui/separator/index.js';
 	import type { ActivityHeatmap } from '$features/activity/domain/entities/activity.entity';
 	import { cn } from '$lib/utils.js';
 	import {
@@ -33,17 +34,17 @@
 	function cellColorClass(intensity: HeatmapIntensity): string {
 		switch (intensity) {
 			case 'frozen':
-				return 'bg-sky-400 border-sky-500/40 dark:bg-sky-500 dark:border-sky-400/40';
+				return 'bg-sky-500 border-sky-600/30 dark:bg-sky-400 dark:border-sky-300/30';
 			case 4:
-				return 'bg-emerald-600 border-emerald-700/20 dark:bg-emerald-400';
+				return 'bg-kelp-900 border-kelp-950/20 dark:bg-emerald-400';
 			case 3:
-				return 'bg-emerald-500 border-emerald-600/20 dark:bg-emerald-500';
+				return 'bg-kelp-700 border-kelp-800/20 dark:bg-emerald-500';
 			case 2:
-				return 'bg-emerald-400 border-emerald-500/20 dark:bg-emerald-600';
+				return 'bg-kelp-500 border-kelp-600/20 dark:bg-emerald-600';
 			case 1:
-				return 'bg-emerald-200 border-emerald-300/40 dark:bg-emerald-800';
+				return 'bg-kelp-300 border-kelp-400/30 dark:bg-emerald-800';
 			default:
-				return 'bg-muted/80 border-border/60 dark:bg-muted/50';
+				return 'bg-muted/80 border-border/50 dark:bg-muted/50';
 		}
 	}
 
@@ -55,32 +56,39 @@
 </script>
 
 <Card.Root>
-	<Card.Header class="pb-4">
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<div class="space-y-1">
-				<div class="flex items-center gap-2">
-					<CalendarDays class="size-5 text-primary" />
-					<Card.Title class="text-base font-bold">Aktivitas 365 Hari Terakhir</Card.Title>
+	<Card.Header>
+		<div class="flex flex-wrap items-start justify-between gap-3">
+			<div class="flex items-start gap-3">
+				<span
+					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+				>
+					<CalendarDays class="size-5" aria-hidden="true" />
+				</span>
+				<div class="flex flex-col gap-0.5">
+					<Card.Title class="text-base font-bold sm:text-lg">Aktivitas 365 Hari Terakhir</Card.Title>
+					<Card.Description class="text-xs">
+						Setiap kotak mewakili satu hari belajar berdasarkan XP harian dan status streak freeze.
+					</Card.Description>
 				</div>
-				<Card.Description class="text-xs">
-					Setiap kotak mewakili satu hari belajar berdasarkan XP harian dan status streak freeze.
-				</Card.Description>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2">
-				<Badge variant="secondary" class="text-xs font-semibold">
+				<Badge variant="secondary" class="h-auto px-3 py-1 text-xs font-semibold tabular-nums">
 					{grid.totalActiveDays} hari aktif
 				</Badge>
-				<Badge variant="outline" class="gap-1 text-xs font-semibold">
-					<Zap class="size-3 text-amber-500" />
+				<Badge
+					variant="outline"
+					class="h-auto gap-1 border-amber-300 bg-amber-100/80 px-3 py-1 text-xs font-semibold text-amber-900 tabular-nums dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+				>
+					<Zap class="size-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
 					{grid.totalXp} XP
 				</Badge>
 				{#if grid.totalFrozenDays > 0}
 					<Badge
 						variant="outline"
-						class="gap-1 border-sky-300 bg-sky-50 text-xs font-semibold text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"
+						class="h-auto gap-1 border-sky-300 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 tabular-nums dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"
 					>
-						<Snowflake class="size-3" />
+						<Snowflake class="size-3.5" aria-hidden="true" />
 						{grid.totalFrozenDays} freeze
 					</Badge>
 				{/if}
@@ -88,20 +96,21 @@
 		</div>
 	</Card.Header>
 
-	<Card.Content class="flex flex-col gap-4">
+	<Card.Content>
 		{#if grid.weeks.length === 0}
-			<div class="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+			<div
+				class="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground"
+			>
 				Data heatmap aktivitas belum tersedia saat ini.
 			</div>
 		{:else}
-			<div class="w-full overflow-x-auto px-0.5 pt-0.5 pb-2">
-				<div class="flex w-full min-w-max flex-col gap-1.5">
-					<!-- Month header row -->
-					<div class="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+			<div class="w-full overflow-x-auto px-0.5 pt-0.5 pb-1">
+				<div class="flex w-full min-w-[640px] flex-col gap-1.5">
+					<div class="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
 						<span class="w-6 shrink-0" aria-hidden="true"></span>
 						<div
 							class="grid flex-1 gap-[3px]"
-							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.75rem, 1fr))`}
+							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.6875rem, 1fr))`}
 						>
 							{#each grid.weeks as _week, weekIndex (weekIndex)}
 								<span class="w-0 overflow-visible whitespace-nowrap">
@@ -111,10 +120,9 @@
 						</div>
 					</div>
 
-					<!-- Weekday labels + Grid -->
-					<div class="flex items-stretch gap-1.5">
+					<div class="flex items-stretch gap-2">
 						<div
-							class="grid w-6 shrink-0 grid-rows-7 gap-[3px] text-[10px] leading-none text-muted-foreground"
+							class="grid w-6 shrink-0 grid-rows-7 gap-[3px] text-[11px] leading-none text-muted-foreground"
 						>
 							{#each Array.from({ length: 7 }, (_, i) => i) as row (row)}
 								{@const label = DAY_LABELS.find((item) => item.row === row)?.label ?? ''}
@@ -124,7 +132,7 @@
 
 						<div
 							class="grid flex-1 gap-[3px]"
-							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.75rem, 1fr))`}
+							style:grid-template-columns={`repeat(${grid.weeks.length}, minmax(0.6875rem, 1fr))`}
 							role="grid"
 							aria-label="Heatmap aktivitas belajar 365 hari"
 						>
@@ -141,7 +149,7 @@
 												onfocus={() => (hoveredCell = cell)}
 												onclick={() => (hoveredCell = cell)}
 												class={cn(
-													'aspect-square w-full rounded-[2.5px] border transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+													'aspect-square w-full rounded-[3px] border transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 													cellColorClass(cell.intensity),
 													hoveredCell?.date === cell.date && 'ring-2 ring-foreground/40'
 												)}
@@ -156,10 +164,14 @@
 					</div>
 				</div>
 			</div>
+		{/if}
+	</Card.Content>
 
-			<!-- Footer: Interactive Tooltip Readout + Legend -->
-			<div class="flex flex-wrap items-center justify-between gap-3 border-t pt-3 text-xs">
-				<p class="min-h-4 font-medium text-foreground" aria-live="polite">
+	{#if grid.weeks.length > 0}
+		<Card.Footer class="flex-col items-stretch gap-3">
+			<Separator />
+			<div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+				<p class="min-h-4 font-medium text-foreground tabular-nums" aria-live="polite">
 					{#if activeTooltip}
 						{activeTooltip}
 					{:else}
@@ -169,22 +181,40 @@
 					{/if}
 				</p>
 
-				<div class="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-					<div class="flex items-center gap-1">
+				<div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+					<div class="flex items-center gap-1.5">
 						<span>Sedikit</span>
-						<span class="size-3 rounded-[2.5px] border bg-muted/80 border-border/60" aria-hidden="true"></span>
-						<span class="size-3 rounded-[2.5px] border bg-emerald-200 border-emerald-300/40 dark:bg-emerald-800" aria-hidden="true"></span>
-						<span class="size-3 rounded-[2.5px] border bg-emerald-400 border-emerald-500/20 dark:bg-emerald-600" aria-hidden="true"></span>
-						<span class="size-3 rounded-[2.5px] border bg-emerald-500 border-emerald-600/20 dark:bg-emerald-500" aria-hidden="true"></span>
-						<span class="size-3 rounded-[2.5px] border bg-emerald-600 border-emerald-700/20 dark:bg-emerald-400" aria-hidden="true"></span>
+						<span
+							class="size-3 rounded-[3px] border border-border/50 bg-muted/80"
+							aria-hidden="true"
+						></span>
+						<span
+							class="size-3 rounded-[3px] border border-kelp-400/30 bg-kelp-300 dark:bg-emerald-800"
+							aria-hidden="true"
+						></span>
+						<span
+							class="size-3 rounded-[3px] border border-kelp-600/20 bg-kelp-500 dark:bg-emerald-600"
+							aria-hidden="true"
+						></span>
+						<span
+							class="size-3 rounded-[3px] border border-kelp-800/20 bg-kelp-700 dark:bg-emerald-500"
+							aria-hidden="true"
+						></span>
+						<span
+							class="size-3 rounded-[3px] border border-kelp-950/20 bg-kelp-900 dark:bg-emerald-400"
+							aria-hidden="true"
+						></span>
 						<span>Banyak</span>
 					</div>
-					<div class="flex items-center gap-1">
-						<span class="size-3 rounded-[2.5px] border bg-sky-400 border-sky-500/40 dark:bg-sky-500" aria-hidden="true"></span>
+					<div class="flex items-center gap-1.5">
+						<span
+							class="size-3 rounded-[3px] border border-sky-600/30 bg-sky-500 dark:bg-sky-400"
+							aria-hidden="true"
+						></span>
 						<span>Streak Freeze</span>
 					</div>
 				</div>
 			</div>
-		{/if}
-	</Card.Content>
+		</Card.Footer>
+	{/if}
 </Card.Root>

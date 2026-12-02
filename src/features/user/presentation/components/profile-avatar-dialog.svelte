@@ -98,22 +98,22 @@
 				{@const isSelected = selectedUrl === preset.url}
 				<button
 					type="button"
-					class="relative flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition-all hover:bg-neutral-50 dark:hover:bg-neutral-800/50 {isSelected
+					class="relative flex flex-col items-center gap-2 rounded-lg border-2 p-3 text-center transition-all hover:bg-kelp-50 dark:hover:bg-kelp-800/50 {isSelected
 						? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-						: 'border-transparent bg-neutral-100/70 dark:bg-neutral-800/20'}"
+						: 'border-transparent bg-kelp-100/60 dark:bg-kelp-800/20'}"
 					onclick={() => (selectedUrl = preset.url)}
 				>
 					<Avatar.Root
-						class="size-16 rounded-full border border-neutral-200 dark:border-neutral-700"
+						class="size-16 rounded-full border border-kelp-200 dark:border-kelp-700"
 					>
 						<Avatar.Image src={preset.url} alt={preset.name} />
 						<Avatar.Fallback>{preset.name.charAt(0)}</Avatar.Fallback>
 					</Avatar.Root>
 					<div class="min-w-0">
-						<p class="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+						<p class="text-xs font-semibold text-kelp-900 dark:text-kelp-100">
 							{preset.name}
 						</p>
-						<p class="truncate text-[10px] text-neutral-500">{preset.description}</p>
+						<p class="truncate text-[10px] text-kelp-500 dark:text-kelp-300">{preset.description}</p>
 					</div>
 					{#if isSelected}
 						<div

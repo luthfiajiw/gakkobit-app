@@ -6,13 +6,13 @@
 	import type { Pathname } from '$app/types';
 
 	export const buttonVariants = tv({
-		base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-transparent bg-clip-padding text-sm font-semibold outline-none transition-[translate,box-shadow,background-color,color,border-color] duration-150 ease-out select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-2 border-transparent bg-clip-padding text-sm font-semibold outline-none transition-[translate,box-shadow,background-color,color,border-color] duration-150 ease-out select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 		variants: {
 			variant: {
 				default:
 					'border-[color-mix(in_oklch,var(--color-primary),black_25%)] bg-primary text-primary-foreground [--button-shadow:color-mix(in_oklch,var(--color-primary),black_35%)] hover:bg-[color-mix(in_oklch,var(--color-primary),var(--color-primary-foreground)_10%)] aria-expanded:bg-primary/90',
 				outline:
-					'border-taupe-400 bg-background text-foreground [--button-shadow:var(--color-taupe-400)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-taupe-500 dark:[--button-shadow:var(--color-taupe-600)]',
+					'border-kelp-400 bg-background text-foreground [--button-shadow:var(--color-kelp-400)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-kelp-500 dark:[--button-shadow:var(--color-kelp-600)]',
 				secondary:
 					'border-border bg-secondary text-secondary-foreground [--button-shadow:color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_25%)] hover:bg-[color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
 				ghost:
@@ -23,14 +23,14 @@
 			},
 			size: {
 				default: 'h-10 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
-				xs: "h-6 gap-1 rounded-lg px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-				sm: "h-8 gap-1.5 rounded-lg px-3 text-[0.8rem] in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
-				lg: 'h-12 rounded-2xl px-5 text-base font-bold has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4',
+				xs: "h-6 gap-1 rounded-md px-2 text-xs in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+				sm: "h-8 gap-1.5 rounded-md px-3 text-[0.8rem] in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3.5",
+				lg: 'h-12 rounded-xl px-5 text-base font-bold has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4',
 				icon: 'size-10 rounded-full',
 				'icon-xs':
-					"size-6 rounded-lg in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-				'icon-sm': 'size-8 rounded-lg in-data-[slot=button-group]:rounded-md',
-				'icon-lg': 'size-12 rounded-2xl'
+					"size-6 rounded-md in-data-[slot=button-group]:rounded-sm [&_svg:not([class*='size-'])]:size-3",
+				'icon-sm': 'size-8 rounded-md in-data-[slot=button-group]:rounded-sm',
+				'icon-lg': 'size-12 rounded-xl'
 			}
 		},
 		compoundVariants: [

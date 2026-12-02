@@ -5,6 +5,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+	--font-sans: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-display: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+	--font-mono:
+		ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace;
+	--font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 
@@ -42,6 +48,18 @@
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-ring: var(--sidebar-ring);
 
+	--color-kelp-50: #f8f5eb;
+	--color-kelp-100: #f0ead1;
+	--color-kelp-200: #e3d7a4;
+	--color-kelp-300: #c6be88;
+	--color-kelp-400: #a5a36e;
+	--color-kelp-500: #51664d;
+	--color-kelp-600: #3e5442;
+	--color-kelp-700: #2b443a;
+	--color-kelp-800: #1d3b34;
+	--color-kelp-900: #15332f;
+	--color-kelp-950: #08130f;
+
 	--radius-lg: var(--radius);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 4px);
@@ -70,31 +88,31 @@
 
 @layer base {
 	:root {
-		font-family: 'Inter Variable', sans-serif;
+		font-family: var(--font-sans);
 
 		--background: #fff;
-		--foreground: var(--color-taupe-950);
+		--foreground: var(--color-kelp-950);
 
-		--muted: var(--color-taupe-100);
-		--muted-foreground: var(--color-taupe-500);
+		--muted: var(--color-kelp-100);
+		--muted-foreground: var(--color-kelp-500);
 
 		--popover: #fff;
-		--popover-foreground: var(--color-taupe-950);
+		--popover-foreground: var(--color-kelp-950);
 
 		--card: #fff;
-		--card-foreground: var(--color-taupe-950);
+		--card-foreground: var(--color-kelp-950);
 
-		--border: var(--color-taupe-200);
-		--input: var(--color-taupe-200);
+		--border: var(--color-kelp-200);
+		--input: var(--color-kelp-200);
 
-		--primary: var(--color-taupe-500);
+		--primary: var(--color-kelp-500);
 		--primary-foreground: #fff;
 
-		--secondary: var(--color-taupe-100);
-		--secondary-foreground: var(--color-taupe-900);
+		--secondary: var(--color-kelp-100);
+		--secondary-foreground: var(--color-kelp-900);
 
-		--accent: var(--color-taupe-100);
-		--accent-foreground: var(--color-taupe-900);
+		--accent: var(--color-kelp-100);
+		--accent-foreground: var(--color-kelp-900);
 
 		--destructive: hsl(0 84.2% 60.2%);
 		--destructive-foreground: #fff;
@@ -104,12 +122,12 @@
 		--radius: 0.5rem;
 
 		--sidebar: #fff;
-		--sidebar-foreground: oklch(0.145 0 0);
+		--sidebar-foreground: var(--color-kelp-950);
 		--sidebar-primary: var(--primary);
 		--sidebar-primary-foreground: var(--primary-foreground);
-		--sidebar-accent: oklch(0.97 0 0);
-		--sidebar-accent-foreground: oklch(0.205 0 0);
-		--sidebar-border: oklch(0.922 0 0);
+		--sidebar-accent: var(--color-kelp-50);
+		--sidebar-accent-foreground: var(--color-kelp-900);
+		--sidebar-border: var(--color-kelp-200);
 		--sidebar-ring: var(--primary);
 	}
 
@@ -118,42 +136,42 @@
 	}
 
 	.dark {
-		--background: var(--color-taupe-950);
-		--foreground: var(--color-taupe-50);
+		--background: var(--color-kelp-950);
+		--foreground: var(--color-kelp-50);
 
-		--muted: var(--color-taupe-800);
-		--muted-foreground: var(--color-taupe-400);
+		--muted: var(--color-kelp-800);
+		--muted-foreground: var(--color-kelp-300);
 
-		--popover: var(--color-taupe-950);
-		--popover-foreground: var(--color-taupe-50);
+		--popover: var(--color-kelp-950);
+		--popover-foreground: var(--color-kelp-50);
 
-		--card: var(--color-taupe-900);
-		--card-foreground: var(--color-taupe-50);
+		--card: var(--color-kelp-900);
+		--card-foreground: var(--color-kelp-50);
 
-		--border: var(--color-taupe-700);
-		--input: var(--color-taupe-700);
+		--border: var(--color-kelp-700);
+		--input: var(--color-kelp-700);
 
-		--primary: var(--color-taupe-500);
+		--primary: var(--color-kelp-500);
 		--primary-foreground: #fff;
 
-		--secondary: var(--color-taupe-800);
-		--secondary-foreground: var(--color-taupe-50);
+		--secondary: var(--color-kelp-800);
+		--secondary-foreground: var(--color-kelp-50);
 
-		--accent: var(--color-taupe-800);
-		--accent-foreground: var(--color-taupe-50);
+		--accent: var(--color-kelp-800);
+		--accent-foreground: var(--color-kelp-50);
 
 		--destructive: hsl(0 62.8% 30.6%);
 		--destructive-foreground: #fff;
 
 		--ring: var(--primary);
 
-		--sidebar: oklch(0.205 0 0);
-		--sidebar-foreground: oklch(0.985 0 0);
+		--sidebar: var(--color-kelp-900);
+		--sidebar-foreground: var(--color-kelp-50);
 		--sidebar-primary: var(--primary);
 		--sidebar-primary-foreground: var(--primary-foreground);
-		--sidebar-accent: oklch(0.269 0 0);
-		--sidebar-accent-foreground: oklch(0.985 0 0);
-		--sidebar-border: oklch(1 0 0 / 10%);
+		--sidebar-accent: var(--color-kelp-800);
+		--sidebar-accent-foreground: var(--color-kelp-50);
+		--sidebar-border: oklch(1 0 0 / 12%);
 		--sidebar-ring: var(--primary);
 	}
 }

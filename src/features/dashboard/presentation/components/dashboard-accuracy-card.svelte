@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import { Separator } from '$lib/components/ui/separator/index.js';
 	import type { SrsAccuracy30d } from '$features/srs/domain/entities/srs.entity';
-	import { CheckCircle2, Target, TrendingUp } from 'lucide-svelte';
+	import { cn } from '$lib/utils.js';
+	import { CheckCircle2, TrendingUp } from 'lucide-svelte';
 
 	interface Props {
 		accuracy: SrsAccuracy30d | null;
@@ -24,65 +26,78 @@
 			return {
 				label: 'Sangat Baik',
 				badgeClass:
-					'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-				barClass: 'bg-emerald-500'
+					'border-emerald-300 bg-emerald-100/80 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
+				valueClass: 'text-emerald-700 dark:text-emerald-400',
+				trackClass: 'bg-emerald-100/80 dark:bg-emerald-950/50',
+				barClass: 'bg-emerald-600 dark:bg-emerald-500'
 			};
 		}
 		if (accuracyPercent >= 70) {
 			return {
 				label: 'Baik',
 				badgeClass:
-					'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
-				barClass: 'bg-sky-500'
+					'border-sky-300 bg-sky-100/80 text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200',
+				valueClass: 'text-sky-700 dark:text-sky-400',
+				trackClass: 'bg-sky-100/80 dark:bg-sky-950/50',
+				barClass: 'bg-sky-600 dark:bg-sky-500'
 			};
 		}
 		return {
 			label: 'Perlu Latihan',
 			badgeClass:
-				'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-			barClass: 'bg-amber-500'
+				'border-amber-300 bg-amber-100/80 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
+			valueClass: 'text-amber-700 dark:text-amber-400',
+			trackClass: 'bg-amber-100/80 dark:bg-amber-950/50',
+			barClass: 'bg-amber-500 dark:bg-amber-400'
 		};
 	});
 </script>
 
-<Card.Root class="h-full justify-between">
-	<Card.Header class="pb-3">
-		<div class="flex items-center justify-between gap-2">
-			<div class="flex items-center gap-2">
-				<Target class="size-5 text-primary" />
-				<Card.Title class="text-base font-bold">Akurasi Review 30 Hari</Card.Title>
+<Card.Root>
+	<Card.Header>
+		<div class="flex items-start justify-between gap-2">
+			<div class="flex flex-col gap-0.5">
+				<Card.Title class="text-base font-bold sm:text-lg">Akurasi Review 30 Hari</Card.Title>
+				<Card.Description class="text-xs">Sulit, Bagus, atau Mudah</Card.Description>
 			</div>
 			{#if tier}
-				<Badge variant="outline" class={`text-[11px] font-semibold ${tier.badgeClass}`}>
+				<Badge
+					variant="outline"
+					class={cn('h-auto shrink-0 px-2.5 py-1 text-[11px] font-semibold', tier.badgeClass)}
+				>
 					{tier.label}
 				</Badge>
 			{/if}
 		</div>
-		<Card.Description class="text-xs">
-			Persentase jawaban benar (Sulit, Bagus, atau Mudah) dalam 30 hari terakhir.
-		</Card.Description>
 	</Card.Header>
 
-	<Card.Content class="flex flex-1 flex-col justify-between gap-5">
+	<Card.Content class="flex flex-col gap-5">
 		{#if totalReviews === 0}
-			<div class="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center">
-				<TrendingUp class="mb-2.5 size-8 text-muted-foreground/60" />
+			<div
+				class="flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed px-4 py-8 text-center"
+			>
+				<TrendingUp class="mb-1.5 size-8 text-muted-foreground/60" aria-hidden="true" />
 				<p class="text-sm font-semibold text-foreground">Belum ada riwayat review</p>
-				<p class="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+				<p class="max-w-xs text-xs leading-relaxed text-muted-foreground">
 					Selesaikan sesi review SRS pertama Anda untuk mulai melihat tren akurasi 30 hari terakhir.
 				</p>
 			</div>
 		{:else}
-			<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-2">
 				<div class="flex items-baseline gap-2">
-					<span class="text-4xl font-extrabold tracking-tight text-foreground">
+					<span
+						class={cn(
+							'font-mono text-3xl font-bold tabular-nums',
+							tier?.valueClass ?? 'text-foreground'
+						)}
+					>
 						{formattedPercent}
 					</span>
 					<span class="text-xs font-medium text-muted-foreground">jawaban benar</span>
 				</div>
 
 				<div
-					class="h-3 w-full overflow-hidden rounded-full bg-muted"
+					class={cn('h-2.5 w-full overflow-hidden rounded-full', tier?.trackClass ?? 'bg-muted')}
 					role="progressbar"
 					aria-label={`Akurasi review 30 hari ${formattedPercent}`}
 					aria-valuenow={Math.round(clampedPercent)}
@@ -90,29 +105,40 @@
 					aria-valuemax={100}
 				>
 					<div
-						class={`h-full rounded-full transition-[width] duration-500 ${tier?.barClass ?? 'bg-primary'}`}
+						class={cn('h-full rounded-full transition-[width] duration-500', tier?.barClass ?? 'bg-primary')}
 						style:width={`${clampedPercent}%`}
 					></div>
 				</div>
-
-				<div class="grid grid-cols-2 gap-3 pt-1">
-					<div class="rounded-xl border bg-muted/40 px-3.5 py-2.5">
-						<p class="text-xs text-muted-foreground">Jawaban Benar</p>
-						<p class="mt-0.5 inline-flex items-center gap-1.5 text-xl font-bold text-foreground">
-							<CheckCircle2 class="size-4 text-emerald-500" />
-							{correctReviews}
-						</p>
-					</div>
-					<div class="rounded-xl border bg-muted/40 px-3.5 py-2.5">
-						<p class="text-xs text-muted-foreground">Total Review</p>
-						<p class="mt-0.5 text-xl font-bold text-foreground">{totalReviews}</p>
-					</div>
-				</div>
 			</div>
 
-			<p class="border-t pt-3 text-xs text-muted-foreground">
-				Target ideal FSRS berada di kisaran <strong class="font-semibold text-foreground">85%–90%</strong>.
-			</p>
+			<div class="grid grid-cols-2 gap-3">
+				<div class="flex flex-col gap-1 rounded-2xl border border-border/50 bg-muted/60 p-3.5">
+					<span class="text-xs text-muted-foreground">Jawaban Benar</span>
+					<div class="flex items-center gap-1.5">
+						<CheckCircle2 class="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+						<span class="font-mono text-base font-bold text-foreground tabular-nums">
+							{correctReviews}
+						</span>
+					</div>
+				</div>
+				<div class="flex flex-col gap-1 rounded-2xl border border-border/50 bg-muted/60 p-3.5">
+					<span class="text-xs text-muted-foreground">Total Review</span>
+					<span class="font-mono text-base font-bold text-foreground tabular-nums">
+						{totalReviews}
+					</span>
+				</div>
+			</div>
 		{/if}
 	</Card.Content>
+
+	{#if totalReviews > 0}
+		<Card.Footer class="flex-col items-stretch gap-3">
+			<Separator />
+			<p class="text-xs text-muted-foreground tabular-nums">
+				Target ideal FSRS berada di kisaran <strong class="font-semibold text-foreground"
+					>85%–90%</strong
+				>.
+			</p>
+		</Card.Footer>
+	{/if}
 </Card.Root>

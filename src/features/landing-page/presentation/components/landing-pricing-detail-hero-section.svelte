@@ -25,7 +25,7 @@
 
 <!-- Hero Overview Banner Section -->
 <section
-	class="relative mb-space-lg overflow-hidden rounded-2xl border border-outline-variant/20 bg-surface-container-low p-6 shadow-md sm:p-8 lg:p-10"
+	class="relative mb-space-lg overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-low p-6 shadow-md sm:p-8 lg:p-10"
 	use:viewportReveal={{ direction: 'up', delay: 100 }}
 >
 	<!-- Ambient Japanese aesthetic background accent -->

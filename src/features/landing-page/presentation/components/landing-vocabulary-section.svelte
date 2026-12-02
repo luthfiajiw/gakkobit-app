@@ -66,7 +66,7 @@
 		<!-- Grid of Flashcard Items -->
 		<div class="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-3">
 			<!-- Card 1 -->
-			<div class="rounded-3xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 100 }}>
+			<div class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 100 }}>
 				<div class="mb-3 flex items-start justify-between">
 					<div class="flex items-baseline gap-3">
 						<span class="flex size-6 items-center justify-center rounded-full bg-surface-container font-bold text-label-sm text-outline">1</span>
@@ -103,7 +103,7 @@
 			</div>
 
 			<!-- Card 2 -->
-			<div class="rounded-3xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 200 }}>
+			<div class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 200 }}>
 				<div class="mb-3 flex items-start justify-between">
 					<div class="flex items-baseline gap-3">
 						<span class="flex size-6 items-center justify-center rounded-full bg-surface-container font-bold text-label-sm text-outline">2</span>
@@ -140,7 +140,7 @@
 			</div>
 
 			<!-- Card 3 -->
-			<div class="rounded-3xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 300 }}>
+			<div class="rounded-2xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200 hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 300 }}>
 				<div class="mb-3 flex items-start justify-between">
 					<div class="flex items-baseline gap-3">
 						<span class="flex size-6 items-center justify-center rounded-full bg-surface-container font-bold text-label-sm text-outline">3</span>

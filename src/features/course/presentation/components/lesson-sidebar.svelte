@@ -94,7 +94,7 @@
 			{#snippet child({ props })}
 				<button
 					type="button"
-					class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+					class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border/60 bg-background text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
 					title="Buka daftar materi"
 					aria-label="Buka daftar materi"
 					{...props}
@@ -125,7 +125,7 @@
 	<div class={`absolute top-14 ${isOpen ? 'right-77' : 'right-5'}`}>
 		<button
 			type="button"
-			class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+			class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border/60 bg-background text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
 			onclick={onToggle}
 			title={isOpen ? 'Tutup sidebar' : 'Buka sidebar'}
 			aria-label={isOpen ? 'Tutup sidebar' : 'Buka sidebar'}

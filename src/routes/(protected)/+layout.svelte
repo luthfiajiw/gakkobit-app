@@ -344,7 +344,7 @@
 			</header>
 			<section
 				aria-busy={Boolean(navigating.to)}
-				class="h-[calc(100svh-4rem)] min-h-0 flex-1 overflow-y-auto bg-neutral-100 group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-3rem)] dark:bg-muted"
+				class="h-[calc(100svh-4rem)] min-h-0 flex-1 overflow-y-auto bg-kelp-50 group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-3rem)] dark:bg-muted"
 			>
 				{#if showAdminPageSkeleton}
 					<div class="mx-auto max-w-341.5 space-y-8 p-6 md:p-8" role="status" aria-live="polite">

@@ -52,7 +52,7 @@
 				{#each plans as plan, index (plan.id)}
 					{@const { amount, subtitle } = formatPrice(plan.price)}
 					<div
-						class="flex flex-col justify-between rounded-3xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md"
+						class="flex flex-col justify-between rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md"
 						use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
 					>
 						<div class="flex flex-col">

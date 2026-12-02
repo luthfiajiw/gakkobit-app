@@ -59,9 +59,9 @@
 					<span class="text-xs text-muted-foreground/70">{mod.completedCount}</span>
 				</div>
 				{#if isExpanded}
-					<ChevronDownIcon class="size-4 shrink-0 text-taupe-400" />
+					<ChevronDownIcon class="size-4 shrink-0 text-kelp-400" />
 				{:else}
-					<ChevronRightIcon class="size-4 shrink-0 text-taupe-400" />
+					<ChevronRightIcon class="size-4 shrink-0 text-kelp-400" />
 				{/if}
 			</button>
 
@@ -77,7 +77,7 @@
 							class="flex w-full items-start gap-2.5 bg-transparent py-2.5 text-left transition-colors {isLocked
 								? 'cursor-not-allowed opacity-50'
 								: 'cursor-pointer hover:bg-accent'} {isActive
-								? 'border-l-[3px] border-solid border-y-transparent border-r-transparent border-l-taupe-500 bg-accent! pr-4 pl-[17px] dark:bg-taupe-900/40'
+								? 'border-l-[3px] border-solid border-y-transparent border-r-transparent border-l-kelp-500 bg-accent! pr-4 pl-[17px] dark:bg-kelp-900/40'
 								: 'border-none px-4'}"
 							onclick={() => !isLocked && onLessonSelect?.(lesson.id)}
 						>
@@ -85,16 +85,16 @@
 								{#if lesson.status === 'completed'}
 									<CheckCircle2Icon class="size-4 text-emerald-500" />
 								{:else if lesson.status === 'in_progress'}
-									<CircleIcon class="size-4 text-taupe-500" />
+									<CircleIcon class="size-4 text-kelp-500" />
 								{:else}
-									<CircleIcon class="size-4 text-taupe-300 dark:text-taupe-600" />
+									<CircleIcon class="size-4 text-kelp-300 dark:text-kelp-600" />
 								{/if}
 							</span>
 
 							<div class="flex min-w-0 flex-col gap-0.5">
 								<span
 									class="text-sm leading-snug {isActive
-										? 'font-semibold text-taupe-700 dark:text-taupe-400'
+										? 'font-semibold text-kelp-700 dark:text-kelp-400'
 										: 'font-normal text-foreground'}"
 								>
 									{lesson.title}
@@ -103,7 +103,7 @@
 									{lesson.order}
 									{#if lesson.isFree}
 										<span
-											class="rounded bg-taupe-100 px-1.5 py-0.5 text-xs font-semibold text-taupe-700 dark:bg-taupe-950/60 dark:text-taupe-400"
+											class="rounded bg-kelp-100 px-1.5 py-0.5 text-xs font-semibold text-kelp-700 dark:bg-kelp-950/60 dark:text-kelp-400"
 										>
 											Gratis
 										</span>

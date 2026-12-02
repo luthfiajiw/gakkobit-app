@@ -48,11 +48,11 @@
 </script>
 
 <Card.Root
-	class="flex w-full flex-col justify-between gap-8 rounded-none border-0 px-8 pt-28 pb-10 shadow-2xl backdrop-blur-sm md:m-8 md:rounded-3xl lg:w-115 lg:py-12"
+	class="flex w-full flex-col justify-between gap-8 rounded-none border-0 px-8 pt-28 pb-10 shadow-2xl backdrop-blur-sm md:m-8 md:rounded-2xl lg:w-115 lg:py-12"
 >
 	<Card.Header class="w-full gap-3 px-0 text-center">
 		<!-- <img src={logo} alt="Logo Gakkobit" class="mx-auto h-12 object-contain" /> -->
-		<Card.Title class="w-full! text-center text-3xl font-semibold tracking-tight text-taupe-600">
+		<Card.Title class="w-full! text-center text-3xl font-semibold tracking-tight text-kelp-600">
 			<p class="hidden md:block">Selamat Datang</p>
 			<img src={logo} alt="Logo Gakkobit" class="mx-auto block h-12 object-contain md:hidden" />
 		</Card.Title>

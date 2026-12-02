@@ -8,7 +8,7 @@
 <section class="w-full bg-surface py-space-xl">
 	<div class="mx-auto max-w-7xl px-gutter">
 		<div
-			class="relative flex flex-col items-center overflow-hidden rounded-3xl bg-primary-container p-8 text-center text-white shadow-lg sm:p-14"
+			class="relative flex flex-col items-center overflow-hidden rounded-2xl bg-primary-container p-8 text-center text-white shadow-lg sm:p-14"
 			use:viewportReveal={{ direction: 'up', delay: 100 }}
 			style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuArRGFkPO_5sX0e1bem_FX5vueYQIm8Wxq6-Mlh7-mo3oeV6HITx4aJW9saJjRL8y9N6qJvButA78GNmqIu1cAy5DjLIcyJOim3fcgU7EnQC0Uxzb4L4u47evqdsKxFDu2VLI8EyYv5f2QiRjmaXlij1PmT8qYoL3R7gjCg4PssTLRKDqQpjUTDbuSPUaoHAdP--0MUHE1dtm95LRMHbc3GT_VM93jnmQiRtft8-cuv'); background-size: cover; background-position: center center;"
 		>

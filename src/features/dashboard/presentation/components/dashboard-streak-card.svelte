@@ -3,7 +3,9 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { ActivityTodaySummary } from '$features/activity/domain/entities/activity.entity';
 	import { cn } from '$lib/utils.js';
-	import { AlertTriangle, CheckCircle2, Flame, Snowflake, Trophy } from 'lucide-svelte';
+	import streakOffImg from '$lib/assets/images/streak-off.png';
+	import streakOnImg from '$lib/assets/images/streak-on.png';
+	import { AlertTriangle, CheckCircle2, Snowflake, Trophy } from 'lucide-svelte';
 
 	interface Props {
 		activity: ActivityTodaySummary | null;
@@ -21,87 +23,106 @@
 	const freezeSlots = $derived(Array.from({ length: maxFreezes }, (_, i) => i < freezesAvailable));
 </script>
 
-<Card.Root class="h-full justify-between">
-	<Card.Header class="pb-3">
+<Card.Root>
+	<Card.Header>
 		<div class="flex items-center justify-between gap-2">
-			<Card.Title class="text-base font-bold">Streak Belajar</Card.Title>
+			<Card.Title class="text-base font-bold sm:text-lg">Streak Belajar</Card.Title>
 			{#if activeToday}
 				<Badge
 					variant="outline"
-					class="gap-1 border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+					class="h-auto gap-1 border-emerald-300 bg-emerald-100/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
 				>
-					<CheckCircle2 class="size-3" />
-					Sudah aktif hari ini
+					<CheckCircle2 class="size-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+					Aktif hari ini
 				</Badge>
 			{:else if streakAtRisk}
 				<Badge
 					variant="outline"
-					class="gap-1 border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+					class="h-auto gap-1 border-amber-300 bg-amber-100/80 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
 				>
-					<AlertTriangle class="size-3" />
+					<AlertTriangle class="size-3" aria-hidden="true" />
 					Streak terancam
 				</Badge>
 			{:else}
-				<Badge variant="secondary" class="text-[11px] font-medium">Belum belajar hari ini</Badge>
+				<Badge variant="secondary" class="h-auto px-2.5 py-1 text-[11px] font-medium">
+					Belum aktif
+				</Badge>
 			{/if}
 		</div>
 	</Card.Header>
 
-	<Card.Content class="flex flex-1 flex-col justify-between gap-5">
+	<Card.Content class="flex flex-col gap-5">
 		<div class="flex items-center gap-4">
 			<div
 				class={cn(
-					'flex size-14 shrink-0 items-center justify-center rounded-2xl border',
+					'flex size-16 shrink-0 items-center justify-center rounded-2xl border',
 					currentStreak > 0
-						? 'border-orange-200 bg-orange-50 text-orange-500 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-400'
-						: 'border-border bg-muted text-muted-foreground'
+						? 'border-amber-200/80 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40'
+						: 'border-border bg-muted'
 				)}
 			>
-				<Flame class="size-7" />
+				<img
+					src={currentStreak > 0 ? streakOnImg : streakOffImg}
+					alt=""
+					class="size-11 object-contain"
+					aria-hidden="true"
+				/>
 			</div>
-			<div>
+			<div class="flex flex-col gap-0.5">
 				<div class="flex items-baseline gap-1.5">
-					<span class="text-3xl font-extrabold tracking-tight text-foreground">{currentStreak}</span>
-					<span class="text-sm font-medium text-muted-foreground">hari berturut-turut</span>
+					<span class="font-mono text-3xl font-bold text-primary tabular-nums">
+						{currentStreak}
+					</span>
+					<span class="text-sm font-semibold text-foreground">hari berturut-turut</span>
 				</div>
-				<p class="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
-					<Trophy class="size-3.5 text-amber-500" />
-					Rekor terpanjang: <strong class="font-semibold text-foreground">{longestStreak} hari</strong>
-				</p>
+				<div class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+					<Trophy class="size-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+					<span>
+						Rekor terpanjang: <strong class="font-semibold text-foreground">
+							{longestStreak} hari
+						</strong>
+					</span>
+				</div>
 			</div>
 		</div>
 
-		<div class="rounded-xl border bg-sky-50/70 p-3.5 dark:bg-sky-950/20">
+		<div
+			class="flex flex-col gap-2 rounded-2xl border border-sky-200/70 bg-sky-50/80 p-4 dark:border-sky-900/50 dark:bg-sky-950/25"
+		>
 			<div class="flex items-center justify-between gap-2">
-				<div class="flex items-center gap-2">
-					<Snowflake class="size-4 text-sky-600 dark:text-sky-400" />
-					<span class="text-xs font-semibold text-foreground">Streak Freeze</span>
+				<div class="flex items-center gap-1.5 text-sky-900 dark:text-sky-200">
+					<Snowflake class="size-4 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+					<span class="text-xs font-semibold">Streak Freeze</span>
 				</div>
 				<div class="flex items-center gap-1.5">
 					{#each freezeSlots as filled, index (index)}
 						<span
 							class={cn(
-								'flex size-6 items-center justify-center rounded-full border text-xs transition',
+								'inline-flex size-6 items-center justify-center rounded-full border transition-colors',
 								filled
-									? 'border-sky-300 bg-sky-500 text-white dark:border-sky-700'
-									: 'border-dashed border-sky-300/80 bg-background text-muted-foreground/40 dark:border-sky-800'
+									? 'border-sky-500 bg-sky-500 text-white dark:border-sky-400 dark:bg-sky-500'
+									: 'border-sky-200 bg-card text-sky-600/70 dark:border-sky-800 dark:text-sky-400/60'
 							)}
 							aria-hidden="true"
 						>
 							<Snowflake class="size-3.5" />
 						</span>
 					{/each}
-					<span class="ml-1 text-xs font-bold text-sky-700 dark:text-sky-300">
+					<span
+						class="ml-0.5 font-mono text-sm font-bold text-sky-900 tabular-nums dark:text-sky-200"
+					>
 						{freezesAvailable}/{maxFreezes}
 					</span>
 				</div>
 			</div>
-			<p class="mt-2 text-xs text-muted-foreground">
+			<p class="text-xs leading-relaxed text-sky-900/80 tabular-nums dark:text-sky-200/80">
 				{#if freezesAvailable >= maxFreezes}
 					Slot freeze penuh. Freeze otomatis melindungi streak saat Anda berhalangan 1 hari.
 				{:else}
-					<strong class="font-semibold text-foreground">{nextFreezeInDays} hari lagi</strong> menuju
-					freeze berikutnya (1 freeze tiap kelipatan 7 hari).
+					<strong class="font-semibold text-sky-950 dark:text-sky-100">
+						{nextFreezeInDays} hari lagi
+					</strong>
+					menuju freeze berikutnya (1 freeze tiap kelipatan 7 hari).
 				{/if}
 			</p>
 		</div>

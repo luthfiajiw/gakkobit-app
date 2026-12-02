@@ -132,7 +132,7 @@
 
 			<div
 				bind:this={container}
-				class="absolute inset-0 z-10 flex cursor-pointer items-center justify-center overflow-hidden rounded-xl [&_iframe]:scale-125 [&>div]:scale-125"
+				class="absolute inset-0 z-10 flex cursor-pointer items-center justify-center overflow-hidden rounded-lg [&_iframe]:scale-125 [&>div]:scale-125"
 				style="opacity: 0.0001;"
 				class:pointer-events-none={isLoading}
 				aria-hidden="true"

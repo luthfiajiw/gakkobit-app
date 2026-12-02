@@ -31,7 +31,7 @@
 		<Tabs.List class="flex w-full flex-col gap-1.5 bg-transparent p-0">
 			<Tabs.Trigger
 				value="profile"
-				class="group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
+				class="group flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
 			>
 				<div class="flex items-center gap-3">
 					<span
@@ -48,7 +48,7 @@
 
 			<Tabs.Trigger
 				value="learning"
-				class="group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
+				class="group flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
 			>
 				<div class="flex items-center gap-3">
 					<span
@@ -65,7 +65,7 @@
 
 			<Tabs.Trigger
 				value="security"
-				class="group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
+				class="group flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
 			>
 				<div class="flex items-center gap-3">
 					<span
@@ -90,7 +90,7 @@
 			type="button"
 			disabled={isSigningOut}
 			onclick={handleSignOut}
-			class="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/10 disabled:opacity-50"
+			class="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-sm font-semibold text-destructive transition hover:bg-destructive/10 disabled:opacity-50"
 		>
 			<span
 				class="flex size-7 items-center justify-center rounded-lg bg-destructive/10 text-destructive"

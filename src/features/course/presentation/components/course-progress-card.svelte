@@ -14,8 +14,8 @@
 <Card.Root class={`h-full w-full justify-between ${className}`}>
 	<Card.Header>
 		<Card.Title class="flex items-center gap-3">
-			<div class="rounded-full bg-taupe-100 p-2">
-				<TrendingUpIcon class="size-4 text-taupe-500" />
+			<div class="rounded-full bg-kelp-100 p-2">
+				<TrendingUpIcon class="size-4 text-kelp-500" />
 			</div>
 			Progress Belajarmu
 		</Card.Title>
@@ -32,7 +32,7 @@
 		<div class="group flex justify-end pt-4 pb-1">
 			<Button type="button">
 				Lanjut Belajar <ArrowRightIcon
-					class="group-hover:trantaupe-x-1 size-4 transition-transform"
+					class="group-hover:translate-x-1 size-4 transition-transform"
 				/>
 			</Button>
 		</div>

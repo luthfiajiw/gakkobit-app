@@ -18,7 +18,7 @@
 
 <aside class="sticky top-24 w-full space-y-6 lg:col-span-4">
 	<div
-		class="relative overflow-hidden rounded-2xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-7"
+		class="relative overflow-hidden rounded-xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-7"
 		use:viewportReveal={{ direction: 'right', delay: 150 }}
 	>
 		<!-- Card Header & Pricing -->

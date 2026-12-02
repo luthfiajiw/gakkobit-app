@@ -104,7 +104,7 @@
 	{#if form?.message}
 		<p
 			role="status"
-			class="rounded-lg border border-taupe-200 bg-taupe-50 p-4 text-sm text-taupe-800 dark:border-taupe-800 dark:bg-taupe-950 dark:text-taupe-200"
+			class="rounded-lg border border-kelp-200 bg-kelp-50 p-4 text-sm text-kelp-800 dark:border-kelp-800 dark:bg-kelp-950 dark:text-kelp-200"
 		>
 			{form.message}
 		</p>

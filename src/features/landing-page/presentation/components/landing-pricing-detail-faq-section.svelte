@@ -40,7 +40,7 @@
 
 <!-- FAQ Calon Pembeli -->
 <section
-	class="rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
+	class="rounded-xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<div class="mb-6">

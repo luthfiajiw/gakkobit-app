@@ -1,8 +1,7 @@
 .course-lesson-html {
-	color: #292524;
+	color: var(--color-kelp-950);
 	font:
-		16px/1.65 system-ui,
-		sans-serif;
+		16px/1.65 var(--font-sans);
 }
 
 .course-lesson-html h1,
@@ -76,6 +75,6 @@
 
 .course-lesson-html td,
 .course-lesson-html th {
-	border: 1px solid #ccc;
+	border: 1px solid var(--color-kelp-200);
 	padding: 8px;
 }
