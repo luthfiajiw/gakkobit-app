@@ -1,10 +1,18 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { ClockIcon, BookOpenIcon, ArrowRightIcon } from 'lucide-svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { Separator } from '$lib/components/ui/separator';
+	import { cn } from '$lib/utils';
+	import {
+		ArrowRightIcon,
+		BookOpenIcon,
+		BookOpenTextIcon,
+		CheckCircle2Icon,
+		ClockIcon,
+		LanguagesIcon,
+		LockIcon
+	} from 'lucide-svelte';
 	import type { Course } from '../../domain/entities/course.entity';
 
 	type Props = Course & {
@@ -26,90 +34,125 @@
 		class: className = ''
 	}: Props = $props();
 
-	// Format display values for hours & materials
-	const formattedHours = $derived(`${totalMinutes / 60} Jam`);
+	const isUnavailable = $derived(!slug);
+	const formattedHours = $derived.by(() => {
+		if (totalMinutes > 0 && totalMinutes < 60) return `${totalMinutes} Menit`;
+		const hours = Math.round((totalMinutes / 60) * 10) / 10;
+		return `${hours} Jam`;
+	});
 	const formattedLessons = $derived(
 		typeof totalLessons === 'number' ? `${totalLessons} Materi` : totalLessons
 	);
 </script>
 
-<Card.Root class={`group h-full justify-between ${className}`}>
-	<!-- Header / Top Section -->
-	<Card.Content>
-		<!-- Top Meta: Level Tag & Category -->
-		<div class="mb-3.5 flex items-center justify-between gap-2">
-			<!-- Level Badge (N5) -->
-			<span
-				class="flex items-center justify-center rounded-lg bg-kelp-500 px-3 py-1 text-xs font-bold tracking-wide text-white shadow-xs shadow-kelp-500/30"
+<Card.Root class={cn('h-full justify-between', className)}>
+	<Card.Content class="flex flex-col gap-4">
+		{#if coverImage}
+			<div class="w-full overflow-hidden rounded-xl border border-border/60 bg-secondary/60 p-1.5">
+				<img
+					src={coverImage}
+					alt={title}
+					class="h-48 w-full rounded-lg object-cover transition-transform duration-500 group-hover/card:scale-105"
+				/>
+			</div>
+		{:else}
+			<div
+				class="course-tile-placeholder flex h-48 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/70 p-4"
+			>
+				<span
+					class="inline-flex size-12 items-center justify-center rounded-full bg-background text-primary shadow-xs"
+				>
+					<LanguagesIcon class="size-6" aria-hidden="true" />
+				</span>
+				<span class="text-xs font-semibold text-primary">
+					{level.name || `Level ${level.code}`}
+				</span>
+			</div>
+		{/if}
+
+		<div class="flex items-center justify-between gap-2">
+			<Badge
+				variant={isUnavailable ? 'secondary' : 'default'}
+				class="h-auto px-3 py-1 text-xs font-bold"
 			>
 				{level.code}
-			</span>
+			</Badge>
 
-			<!-- Category Tag -->
-			{#if level.name}
+			{#if isEnrolled}
 				<Badge
 					variant="outline"
-					class="border-kelp-200 bg-kelp-50/50 text-kelp-700 dark:border-kelp-900/50 dark:bg-kelp-950/30 dark:text-kelp-300"
+					class="h-auto gap-1 border-emerald-300 bg-emerald-100/80 px-2.5 py-1 text-xs font-semibold text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
 				>
-					{level.name}
+					<CheckCircle2Icon
+						class="size-3.5 text-emerald-700 dark:text-emerald-400"
+						aria-hidden="true"
+					/>
+					Sedang Dipelajari
+				</Badge>
+			{:else if isUnavailable}
+				<Badge
+					variant="secondary"
+					class="h-auto gap-1 px-2.5 py-1 text-xs font-semibold text-muted-foreground"
+				>
+					<LockIcon class="size-3.5" aria-hidden="true" />
+					Segera Hadir
 				</Badge>
 			{/if}
 		</div>
 
-		<!-- Optional Cover Image -->
-		{#if coverImage}
-			<div class="mb-4 aspect-video overflow-hidden rounded-xl bg-kelp-100">
-				<img
-					src={coverImage}
-					alt={title}
-					class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-				/>
-			</div>
-		{/if}
-
-		<!-- Course Title -->
-		<Card.Title role="heading" aria-level={3} class="mb-2 text-xl tracking-tight">
-			{title}
-		</Card.Title>
-
-		<!-- Course Description -->
-		<Card.Description class="line-clamp-3">
-			{description}
-		</Card.Description>
+		<header class="flex flex-col gap-1.5">
+			<Card.Title role="heading" aria-level={3} class="text-lg font-bold tracking-tight">
+				{title}
+			</Card.Title>
+			<Card.Description class="line-clamp-3 text-pretty">
+				{description}
+			</Card.Description>
+		</header>
 	</Card.Content>
 
-	<!-- Bottom Section: Stats & Action Button -->
-	<Card.Footer class="flex-wrap justify-between gap-4 pb-7">
-		<!-- Course Meta Info: Jam Belajar & Jumlah Materi -->
-		<div class="flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
-			<!-- Total Jam Belajar -->
-			<div class="flex items-center gap-1.5">
-				<ClockIcon class="size-4" />
-				<span>{formattedHours}</span>
-			</div>
+	<Card.Footer class="flex-col items-stretch gap-4">
+		<Separator class="h-px w-full" orientation="horizontal" />
 
-			<!-- Jumlah Materi -->
+		<div class="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
 			<div class="flex items-center gap-1.5">
-				<BookOpenIcon class="size-4" />
-				<span>{formattedLessons}</span>
+				<ClockIcon class="size-4 text-primary" aria-hidden="true" />
+				<span class="tabular-nums">{formattedHours}</span>
+			</div>
+			<div class="flex items-center gap-1.5">
+				<BookOpenIcon class="size-4 text-primary" aria-hidden="true" />
+				<span class="tabular-nums">{formattedLessons}</span>
 			</div>
 		</div>
 
-		<!-- Enroll Button -->
-		<Button
-			type="button"
-			variant={isEnrolled ? 'secondary' : 'default'}
-			onclick={() => goto(resolve(`/courses/${id}`))}
-			disabled={!slug}
-			class="ml-auto"
-		>
-			{#if isEnrolled}
-				Terdaftar
-				<ArrowRightIcon class="group-hover:translate-x-1 size-4 transition-transform" />
-			{:else}
-				Lihat Detail
-				<ArrowRightIcon class="group-hover:translate-x-1 size-4 transition-transform" />
-			{/if}
-		</Button>
+		{#if isUnavailable}
+			<Button type="button" variant="secondary" disabled class="w-full">Segera Hadir</Button>
+		{:else}
+			<Button href={`/courses/${id}`} variant={isEnrolled ? 'secondary' : 'default'} class="w-full">
+				{isEnrolled ? 'Terdaftar' : 'Lihat Detail'}
+				<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+			</Button>
+		{/if}
 	</Card.Footer>
 </Card.Root>
+
+<style>
+	.course-tile-placeholder {
+		background-image:
+			radial-gradient(
+				circle at 100% 150%,
+				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
+				transparent 25%
+			),
+			radial-gradient(
+				circle at 0% 150%,
+				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
+				transparent 25%
+			),
+			radial-gradient(
+				circle at 50% 100%,
+				color-mix(in oklch, var(--color-primary), transparent 95%) 34%,
+				transparent 35%
+			);
+		background-size: 32px 16px;
+	}
+</style>
