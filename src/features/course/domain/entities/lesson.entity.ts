@@ -1,3 +1,4 @@
+import type { ActivityAwardSummary } from '$features/activity/domain/entities/activity.entity';
 import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 import type { Module, Status } from './course.entity';
 
@@ -39,6 +40,7 @@ export interface LessonProgress {
 	module_status: Status;
 	completed_at: string | null;
 	updated_at: string;
+	activity?: ActivityAwardSummary;
 }
 
 export interface UpdateLessonProgressResponse {

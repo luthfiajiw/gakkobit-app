@@ -26,3 +26,10 @@ export interface ActivityHeatmap {
 	days: number;
 	entries: ActivityHeatmapEntry[];
 }
+
+export interface ActivityAwardSummary {
+	xp_awarded: number;
+	today_xp: number;
+	daily_xp_goal: number;
+	current_streak: number;
+}

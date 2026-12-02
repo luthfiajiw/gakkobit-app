@@ -15,6 +15,7 @@
 	import LessonContentSkeleton from '../components/lesson-content-skeleton.svelte';
 	import LessonSidebar from '../components/lesson-sidebar.svelte';
 	import { getCourseLearningContext } from '../contexts/course-learning-context';
+	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import {
 		getLessonDetailUseCase,
 		updateLessonProgressUseCase
@@ -319,6 +320,8 @@
 			});
 
 			if (!response.success) return;
+
+			showXpToast(response.data?.activity, 'Materi selesai');
 
 			const shouldNavigate = activeLessonId === currentLessonId;
 			updateLessonStatus(currentLessonId, 'completed');

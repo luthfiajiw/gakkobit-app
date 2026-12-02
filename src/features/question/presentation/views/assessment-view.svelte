@@ -15,6 +15,7 @@
 	import AssessmentStatusCard from '../components/assessment-status-card.svelte';
 	import AssessmentSubmitDialog from '../components/assessment-submit-dialog.svelte';
 	import { getAssessmentContext } from '../contexts/assessment-context';
+	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import { submitQuestionSetAttemptUseCase } from '$dependencies/question.dependency';
 	import {
 		isMultipleChoiceAnswerLocked,
@@ -184,6 +185,9 @@
 
 			submitResult = response.data;
 			isSubmitDialogOpen = false;
+			const toastLabel =
+				response.data.lesson_status === 'completed' ? 'Materi selesai' : assessmentLabel;
+			showXpToast(response.data.activity, toastLabel);
 		} catch (error) {
 			submitError = error instanceof Error ? error.message : 'Gagal mengirim jawaban.';
 		} finally {

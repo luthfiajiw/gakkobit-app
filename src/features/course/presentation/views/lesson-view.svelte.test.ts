@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import type { ActivityAwardSummary } from '$features/activity/domain/entities/activity.entity';
 import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 import type { Course, Module, Status } from '../../domain/entities/course.entity';
 import type { Lesson, ModuleLesson } from '../../domain/entities/lesson.entity';
@@ -10,7 +11,14 @@ import '../../../../routes/layout.css';
 const mock = vi.hoisted(() => ({
 	getLessonDetail: vi.fn(),
 	updateProgress: vi.fn(),
-	goto: vi.fn()
+	goto: vi.fn(),
+	toastSuccess: vi.fn()
+}));
+
+vi.mock('svelte-sonner', () => ({
+	toast: {
+		success: mock.toastSuccess
+	}
 }));
 
 vi.mock('$dependencies/course.dependency', () => ({
@@ -123,7 +131,12 @@ async function click(label: string) {
 	flushSync();
 }
 
-function progress(moduleId: string, status: Status, moduleStatus: Status) {
+function progress(
+	moduleId: string,
+	status: Status,
+	moduleStatus: Status,
+	activity?: ActivityAwardSummary
+) {
 	return {
 		success: true,
 		message: 'ok',
@@ -134,7 +147,8 @@ function progress(moduleId: string, status: Status, moduleStatus: Status) {
 			status,
 			module_status: moduleStatus,
 			completed_at: null,
-			updated_at: '2026-01-01T00:00:00Z'
+			updated_at: '2026-01-01T00:00:00Z',
+			...(activity ? { activity } : {})
 		}
 	};
 }
@@ -254,5 +268,76 @@ describe('LessonView module progress synchronization', () => {
 
 		await vi.waitFor(() => expect(mock.getLessonDetail).toHaveBeenCalledWith('l1'));
 		expect(mock.getLessonDetail).not.toHaveBeenCalledWith('l3');
+	});
+
+	it('triggers XP toast when completing a lesson awards XP and advances without blocking navigation', async () => {
+		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
+			body.status === 'completed'
+				? progress('m1', 'completed', 'in_progress', {
+						xp_awarded: 10,
+						today_xp: 30,
+						daily_xp_goal: 50,
+						current_streak: 3
+					})
+				: progress('m1', 'in_progress', 'in_progress')
+		);
+		const learning = render(
+			[moduleLesson('m1', 'in_progress', [lesson('l1', 'in_progress'), lesson('l2', 'locked')])],
+			'l1'
+		);
+
+		await click('Materi l2');
+
+		await vi.waitFor(() => expect(learning.selectLesson).toHaveBeenCalledWith('l2'));
+		expect(mock.toastSuccess).toHaveBeenCalledTimes(1);
+		expect(mock.toastSuccess).toHaveBeenCalledWith('+10 XP · Materi selesai', {
+			description: 'Hari ini 30/50 XP',
+			duration: 3000
+		});
+	});
+
+	it('does not trigger XP toast when completing a lesson returns xp_awarded 0 or no activity', async () => {
+		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
+			body.status === 'completed'
+				? progress('m1', 'completed', 'in_progress', {
+						xp_awarded: 0,
+						today_xp: 30,
+						daily_xp_goal: 50,
+						current_streak: 3
+					})
+				: progress('m1', 'in_progress', 'in_progress')
+		);
+		const learning = render(
+			[moduleLesson('m1', 'in_progress', [lesson('l1', 'in_progress'), lesson('l2', 'locked')])],
+			'l1'
+		);
+
+		await click('Materi l2');
+
+		await vi.waitFor(() => expect(learning.selectLesson).toHaveBeenCalledWith('l2'));
+		expect(mock.toastSuccess).not.toHaveBeenCalled();
+
+		vi.clearAllMocks();
+		mock.getLessonDetail.mockImplementation(async (id: string) => ({
+			success: true,
+			message: 'ok',
+			data: { ...lesson(id, 'in_progress'), content: '<p>Isi materi</p>' }
+		}));
+		if (component) void unmount(component);
+
+		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
+			body.status === 'completed'
+				? progress('m1', 'completed', 'in_progress')
+				: progress('m1', 'in_progress', 'in_progress')
+		);
+		const learningNoActivity = render(
+			[moduleLesson('m1', 'in_progress', [lesson('l1', 'in_progress'), lesson('l2', 'locked')])],
+			'l1'
+		);
+
+		await click('Materi l2');
+
+		await vi.waitFor(() => expect(learningNoActivity.selectLesson).toHaveBeenCalledWith('l2'));
+		expect(mock.toastSuccess).not.toHaveBeenCalled();
 	});
 });

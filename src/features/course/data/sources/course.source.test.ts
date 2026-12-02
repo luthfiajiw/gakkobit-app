@@ -261,6 +261,39 @@ describe('CourseSource', () => {
 		});
 	});
 
+	it('forwards activity summary from updateLessonProgress response', async () => {
+		const activity = {
+			xp_awarded: 10,
+			today_xp: 30,
+			daily_xp_goal: 50,
+			current_streak: 3
+		};
+		const responseData = {
+			success: true,
+			message: 'Progres materi berhasil diperbarui.',
+			data: {
+				user_id: 'user-1',
+				lesson_id: 'lesson-1',
+				module_id: 'module-1',
+				status: 'completed',
+				module_status: 'in_progress',
+				completed_at: '2026-01-01T00:00:00Z',
+				updated_at: '2026-01-01T00:00:00Z',
+				activity
+			}
+		};
+		const mockFetch = vi.fn().mockResolvedValue(
+			new Response(JSON.stringify(responseData), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			})
+		);
+		const source = new CourseSource(mockFetch);
+
+		const result = await source.updateLessonProgress('lesson-1', { status: 'completed' });
+		expect(result.data?.activity).toEqual(activity);
+	});
+
 	it('throws the API message when updating lesson progress fails', async () => {
 		const mockFetch = vi.fn().mockResolvedValue(
 			new Response(JSON.stringify({ success: false, message: 'Progres gagal diperbarui.' }), {

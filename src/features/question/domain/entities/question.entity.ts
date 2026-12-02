@@ -1,3 +1,5 @@
+import type { ActivityAwardSummary } from '$features/activity/domain/entities/activity.entity';
+
 export type QuestionSkill = 'reading' | 'writing' | 'listening' | 'speaking';
 
 export type QuestionKind = 'practice' | 'final_exam';
@@ -134,6 +136,7 @@ export interface AttemptResult {
 	submitted_at: string;
 	skills: SkillResult[];
 	answers: AnswerResult[];
+	activity?: ActivityAwardSummary;
 }
 
 export interface SubmitAttemptResponse {

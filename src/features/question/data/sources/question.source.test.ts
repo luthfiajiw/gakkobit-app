@@ -134,6 +134,42 @@ describe('QuestionSource', () => {
 		);
 	});
 
+	it('forwards activity summary from submitAttempt response', async () => {
+		const activity = {
+			xp_awarded: 20,
+			today_xp: 40,
+			daily_xp_goal: 50,
+			current_streak: 2
+		};
+		const responseData = {
+			success: true,
+			message: 'Jawaban berhasil dikirim.',
+			data: {
+				attempt_id: 'attempt-1',
+				score: 100,
+				earned_points: 10,
+				total_points: 10,
+				passing_score: 80,
+				is_passed: true,
+				lesson_status: 'completed',
+				submitted_at: '2026-10-07T12:00:00.000Z',
+				skills: [],
+				answers: [],
+				activity
+			}
+		};
+		const mockFetch = vi.fn().mockResolvedValue(
+			new Response(JSON.stringify(responseData), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' }
+			})
+		);
+		const source = new QuestionSource(mockFetch);
+
+		const result = await source.submitAttempt('set-1', 'attempt-1', { answers: [] });
+		expect(result.data.activity).toEqual(activity);
+	});
+
 	it('abandons an attempt without a request body', async () => {
 		const mockFetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
 		const source = new QuestionSource(mockFetch);

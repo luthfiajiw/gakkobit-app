@@ -21,6 +21,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import AppSidebar from '$lib/components/app-sidebar.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { Toaster } from '$lib/components/ui/sonner/index.js';
 	import { BellIcon, LoaderCircle, LogOut, User } from 'lucide-svelte';
 	import type { LayoutProps } from './$types';
 
@@ -248,6 +249,8 @@
 		}
 	}
 </script>
+
+<Toaster position="bottom-right" />
 
 {#if isAssessmentRoute}
 	{#if navigating.to}
