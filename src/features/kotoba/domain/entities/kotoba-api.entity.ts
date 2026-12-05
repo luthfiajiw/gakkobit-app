@@ -1,18 +1,18 @@
 import type { KotobaCategory, KotobaLevel } from '../../data/kotoba-topics';
 import type { KotobaVocabulary } from '../../data/kotoba-topic-detail';
 
+export type KotobaMediaKind = 'cover';
+
 export interface KotobaMediaRecord {
 	id: string;
-	kind: 'cover' | 'audio';
+	kind: KotobaMediaKind;
 	url: string;
 	url_expires_at?: string | null;
 	mime_type: string;
 	size_bytes: number;
 }
-export interface KotobaWordRecord extends Omit<KotobaVocabulary, 'audioUrl'> {
+export interface KotobaWordRecord extends KotobaVocabulary {
 	order_index: number;
-	audio_media_id?: string | null;
-	audio_url: string | null;
 }
 export interface KotobaTopicRecord {
 	id: string;
@@ -43,7 +43,7 @@ export interface KotobaTopicInput {
 	is_visible: boolean;
 	cover_media_id: string;
 	version?: number;
-	vocabulary: (Omit<KotobaWordRecord, 'id' | 'order_index' | 'audio_url'> & { id?: string })[];
+	vocabulary: (Omit<KotobaWordRecord, 'id' | 'order_index'> & { id?: string })[];
 }
 export class KotobaError extends Error {
 	constructor(

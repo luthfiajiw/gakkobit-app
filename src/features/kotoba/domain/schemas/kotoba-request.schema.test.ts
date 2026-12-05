@@ -8,8 +8,7 @@ const word = {
 	romaji: 'gakkou',
 	translation: 'sekolah',
 	furigana: [],
-	example: { japanese: '学校へ行きます。', indonesian: 'Saya pergi ke sekolah.' },
-	audio_media_id: null
+	example: { japanese: '学校へ行きます。', indonesian: 'Saya pergi ke sekolah.' }
 };
 const topic = (vocabulary: Record<string, unknown>[]) => ({
 	title: 'Sekolah',
@@ -36,5 +35,13 @@ describe('kotoba vocabulary type', () => {
 
 	it.each(['Kata Benda', 'Lainnya', 'unknown'])('rejects legacy or unknown type %s', (type) => {
 		expect(createKotobaTopicSchema.safeParse(topic([{ ...word, type }])).success).toBe(false);
+	});
+
+	it('rejects deprecated audio_media_id field on vocabulary items', () => {
+		expect(
+			createKotobaTopicSchema.safeParse(
+				topic([{ ...word, audio_media_id: '22222222-2222-4222-8222-222222222222' }])
+			).success
+		).toBe(false);
 	});
 });

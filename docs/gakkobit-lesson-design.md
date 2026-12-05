@@ -145,94 +145,105 @@ Setiap kata Hiragana, Kanji, maupun Katakana di dalam kartu **wajib menggunakan 
 
 ### C. Contoh Penerapan
 
-Komponen ini ditempatkan di dalam `<section>` untuk memvisualisasikan cara menggabungkan unsur kata/pola menjadi bentuk akhir. Kontainer luar menggunakan permukaan hangat `#FAF8F6` berisi blok header contoh (arti, kata/frasa target, dan _pill_ cara baca) serta kotak pecahan rumus `#EFEBE8` dengan sub-kartu `#FAF8F6`, simbol operator (`+`, `=`), dan kartu hasil akhir `#72655E`.
+Komponen ini ditempatkan di dalam `<section>` untuk memvisualisasikan cara menggabungkan unsur kata/pola menjadi bentuk akhir. Kontainer luar menggunakan permukaan hangat `#FAF8F6` berisi blok header contoh (arti, kata/frasa target, dan _pill_ cara baca) serta kotak pecahan rumus `#EFEBE8` dengan sub-kartu `#FAF8F6`, simbol operator (`+`, `=`), dan kartu dengan penekanan khusus `#72655E`. Untuk kata yang menggunakan kanji selalu tambahkan furigana.
 
 ```html
-<div
-	style="background-color: #FAF8F6; padding: 1.5rem 1.5rem; border-radius: 12px; text-align: center; margin-bottom: 1rem"
->
-	<div style="margin-bottom: 1.75rem">
-		<p
-			style="color: #8F7365; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.5rem 0; line-height: 1.2"
-		>
-			17 Agustus
-		</p>
-		<p
-			style="color: #2B2521; font-size: 32px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.5rem 0; line-height: 1.2"
-		>
-			8月17日
-		</p>
-		<span
-			style="display: inline-block; background-color: #EFEBE8; color: #8F7365; font-size: 15px; font-weight: 600; padding: 6px 20px; border-radius: 999px"
-		>
-			はちがつ じゅうしちにち
-		</span>
-	</div>
-
-	<div
-		style="background-color: #EFEBE8; border: 1px solid #D4C9C2; border-radius: 12px; padding: 1.125rem 1.25rem; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap"
+  <div
+		style="background-color: #FAF8F6; padding: 1.5rem 1.5rem; border-radius: 12px; text-align: center"
 	>
-		<div
-			style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #FAF8F6; border: 1px solid #E3DCD7; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
-		>
-			<span style="display: block; color: #615752; font-size: 12px; margin-bottom: 4px">
-				Bulan 8 (Agustus)
-			</span>
-			<p style="margin:0">
-				<strong style="display: block; color: #2B2521; font-size: 20px; margin-bottom: 2px">
-					8月
-				</strong>
+		<div style="margin-bottom: 1.75rem">
+			<p
+				style="color: #8F7365; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.5rem 0; line-height: 1.2"
+			>
+				Saya membaca buku di perpustakaan.
 			</p>
-			<span style="display: block; color: #8F7365; font-size: 12px">
-				はちがつ
+			<p
+				style="color: #2B2521; font-size: 32px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.5rem 0; line-height: 1.2"
+			>
+				<ruby>私<rt style="color: #8F7365; font-size: 16px; font-weight: 600">わたし</rt></ruby>は <ruby>図書館<rt style="color: #8F7365; font-size: 16px; font-weight: 600">としょかん</rt></ruby> で <ruby>本<rt style="color: #8F7365; font-size: 16px; font-weight: 600">ほん</rt></ruby> を <ruby>読<rt style="color: #8F7365; font-size: 16px; font-weight: 600">よ</rt></ruby>みます。
+			</p>
+			<span
+				style="display: inline-block; background-color: #EFEBE8; color: #8F7365; font-size: 15px; font-weight: 600; padding: 6px 20px; border-radius: 999px"
+			>
+				watashi wa toshokan de hon o yomimasu
 			</span>
 		</div>
 
-		<span
-			style="text-align: center; color: #615752; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 4px"
-		>
-			+
-		</span>
-
 		<div
-			style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #FAF8F6; border: 1px solid #E3DCD7; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
+			style="background-color: #EFEBE8; border: 1px solid #D4C9C2; border-radius: 12px; padding: 1.125rem 1.25rem; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap"
 		>
-			<span style="display: block; color: #615752; font-size: 12px; margin-bottom: 4px">
-				Tanggal 17
-			</span>
-			<p style="margin:0">
-				<strong style="display: block; color: #2B2521; font-size: 20px; margin-bottom: 2px">
-					17日
-				</strong>
-			</p>
-			<span style="display: block; color: #8F7365; font-size: 12px">
-				じゅうしちにち
-			</span>
-		</div>
+			<div
+				style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #FAF8F6; border: 1px solid #E3DCD7; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
+			>
+				<span style="display: block; color: #615752; font-size: 12px; margin-bottom: 4px"
+					>Subjek (Saya)</span
+				>
+				<p style="margin: 0">
+					<strong style="display: block; color: #2B2521; font-size: 20px; margin-bottom: 2px"
+						><ruby>私<rt style="color: #8F7365; font-size: 11px; font-weight: 600">わたし</rt></ruby>は</strong
+					>
+				</p>
+				<span style="display: block; color: #8F7365; font-size: 12px">watashi wa</span>
+			</div>
 
-		<span
-			style="text-align: center; color: #615752; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 4px"
-		>
-			=
-		</span>
+			<span
+				style="text-align: center; color: #615752; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 4px"
+				>+</span
+			>
 
-		<div
-			style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #72655E; border: 1px solid #615752; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
-		>
-			<span style="display: block; color: #EFEBE8; font-size: 12px; margin-bottom: 4px">
-				Hasil
-			</span>
-			<p style="margin:0">
-				<strong style="display: block; color: #FAF8F6; font-size: 20px; margin-bottom: 2px">
-					8月17日
-				</strong>
-			</p>
-			<span style="display: block; color: #D4C9C2; font-size: 12px">
-				17 Agustus
-			</span>
+			<div
+				style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #FAF8F6; border: 1px solid #E3DCD7; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
+			>
+				<span style="display: block; color: #615752; font-size: 12px; margin-bottom: 4px"
+					>Lokasi (Perpustakaan)</span
+				>
+				<p style="margin: 0">
+					<strong style="display: block; color: #2B2521; font-size: 20px; margin-bottom: 2px"
+						><ruby>図書館<rt style="color: #8F7365; font-size: 11px; font-weight: 600">としょかん</rt></ruby></strong
+					>
+				</p>
+				<span style="display: block; color: #8F7365; font-size: 12px">toshokan</span>
+			</div>
+
+			<span
+				style="text-align: center; color: #615752; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 4px"
+				>+</span
+			>
+
+			<div
+				style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #72655E; border: 1px solid #615752; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
+			>
+				<span style="display: block; color: #EFEBE8; font-size: 12px; margin-bottom: 4px"
+					>Partikel Lokasi</span
+				>
+				<p style="margin: 0">
+					<strong style="display: block; color: #FAF8F6; font-size: 20px; margin-bottom: 2px"
+						>で</strong
+					>
+				</p>
+				<span style="display: block; color: #D4C9C2; font-size: 12px">de (di)</span>
+			</div>
+
+			<span
+				style="text-align: center; color: #615752; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 4px"
+				>+</span
+			>
+
+			<div
+				style="flex: 1 1 calc((450px - 100%) * 999); min-width: 0; box-sizing: border-box; background-color: #FAF8F6; border: 1px solid #E3DCD7; border-radius: 10px; padding: 0.875rem 0.75rem; text-align: center"
+			>
+				<span style="display: block; color: #615752; font-size: 12px; margin-bottom: 4px"
+					>Aktivitas (Membaca Buku)</span
+				>
+				<p style="margin: 0">
+					<strong style="display: block; color: #2B2521; font-size: 20px; margin-bottom: 2px"
+						><ruby>本<rt style="color: #8F7365; font-size: 11px; font-weight: 600">ほん</rt></ruby>を<ruby>読<rt style="color: #8F7365; font-size: 11px; font-weight: 600">よ</rt></ruby>みます</strong
+					>
+				</p>
+				<span style="display: block; color: #8F7365; font-size: 12px">hon o yomimasu</span>
+			</div>
 		</div>
 	</div>
-</div>
 ```
 
 ### D. Kotak Rumus Utama

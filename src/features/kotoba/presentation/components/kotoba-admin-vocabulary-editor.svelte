@@ -6,7 +6,6 @@
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { kotobaTypeLabels, kotobaTypes } from '$features/kotoba/data/kotoba-topic-detail';
 	import ManagementSelect from '$lib/components/management-select.svelte';
-	import MediaInput from '$features/kotoba/presentation/components/kotoba-admin-media-input.svelte';
 	import {
 		kotobaAdminWholeWordFurigana,
 		type KotobaAdminVocabulary,
@@ -20,7 +19,6 @@
 		errors,
 		onDuplicate,
 		onRemove,
-		onPlay,
 		dragDisabled = false
 	}: {
 		word: KotobaAdminVocabulary;
@@ -29,7 +27,6 @@
 		errors: KotobaAdminErrors;
 		onDuplicate: () => void;
 		onRemove: () => void;
-		onPlay: (audio: HTMLAudioElement) => void;
 		dragDisabled?: boolean;
 	} = $props();
 	const uid = $props.id();
@@ -115,10 +112,9 @@
 			</Button>
 		</div>
 	</div>
-	<!-- Keep media mounted while collapsed, so playback and selected files stay stable. -->
 	<div id={`${uid}-body`} hidden={!open} class="space-y-4 p-4">
 		<div class="grid min-w-0 gap-4 sm:grid-cols-2">
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-kanji`} class="block text-sm font-medium">
 					Kata Jepang (Kanji / Kana) <span class="text-destructive">*</span>
 				</label>
@@ -134,7 +130,7 @@
 				/>
 				{@render fieldError('kanji')}
 			</div>
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-hiragana`} class="block text-sm font-medium">
 					Hiragana / Kana <span class="text-destructive">*</span>
 				</label>
@@ -150,7 +146,7 @@
 				/>
 				{@render fieldError('hiragana')}
 			</div>
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-romaji`} class="block text-sm font-medium">
 					Romaji <span class="text-destructive">*</span>
 				</label>
@@ -164,7 +160,7 @@
 				/>
 				{@render fieldError('romaji')}
 			</div>
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-translation`} class="block text-sm font-medium">
 					Arti Indonesia <span class="text-destructive">*</span>
 				</label>
@@ -190,7 +186,7 @@
 			/>
 		</div>
 		<div class="grid min-w-0 gap-4 sm:grid-cols-2">
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-japanese`} class="block text-sm font-medium">
 					Contoh Kalimat Jepang <span class="text-destructive">*</span>
 				</label>
@@ -205,7 +201,7 @@
 				/>
 				{@render fieldError('japanese')}
 			</div>
-			<div class="min-w-0 flex flex-col gap-2">
+			<div class="flex min-w-0 flex-col gap-2">
 				<label for={`${uid}-indonesian`} class="block text-sm font-medium">
 					Terjemahan Indonesia <span class="text-destructive">*</span>
 				</label>
@@ -220,13 +216,6 @@
 				{@render fieldError('indonesian')}
 			</div>
 		</div>
-		<MediaInput
-			kind="audio"
-			id={`${uid}-audio`}
-			label={`Audio kosakata ${number}`}
-			bind:value={word.audio}
-			{onPlay}
-		/>
 		<div class="space-y-3 rounded-xl border border-dashed p-3">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="min-w-0">
@@ -266,13 +255,13 @@
 					</p>
 					{#each word.furigana as part, index (index)}
 						<div class="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
-							<div class="min-w-0 flex flex-col gap-2">
+							<div class="flex min-w-0 flex-col gap-2">
 								<label for={`${uid}-segment-${index}`} class="block text-xs font-medium">
 									Teks {index + 1}
 								</label>
 								<Input id={`${uid}-segment-${index}`} bind:value={part.text} lang="ja" />
 							</div>
-							<div class="min-w-0 flex flex-col gap-2">
+							<div class="flex min-w-0 flex-col gap-2">
 								<label for={`${uid}-reading-${index}`} class="block text-xs font-medium">
 									Bacaan {index + 1}
 								</label>

@@ -250,7 +250,7 @@
 	}
 </script>
 
-<Toaster position="bottom-right" />
+<Toaster position="top-right" />
 
 {#if isAssessmentRoute}
 	{#if navigating.to}

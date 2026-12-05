@@ -1,7 +1,24 @@
 import type { KotobaVocabulary } from '../data/kotoba-topic-detail';
+import {
+	awaitAudioContextResume,
+	buildJapaneseSpeechCacheKey,
+	createDefaultAudioContext,
+	isAbortError,
+	japaneseSpeechPreferences,
+	playAudioBuffer,
+	resolveJapaneseSpeechText,
+	sharedJapaneseSpeech,
+	sharedJapaneseSpeechCache,
+	startAudioContextResume,
+	type JapaneseSpeechCache,
+	type JapaneseSpeechPreferences,
+	type SynthesizeJapaneseSpeech
+} from '$lib/japanese-speech';
+import { claimLessonMedia } from '$lib/lesson-media';
 
 export type PlaybackState = {
 	playingId: string | null;
+	loadingId: string | null;
 	playingAll: boolean;
 	message: string;
 };
@@ -9,161 +26,224 @@ export type PlaybackState = {
 export type PlayResult = 'ok' | 'blocked' | 'error';
 export type SequenceResult = 'completed' | 'cancelled' | 'blocked' | 'failed';
 
+export interface KotobaPlayerOptions {
+	synthesize?: SynthesizeJapaneseSpeech;
+	cache?: JapaneseSpeechCache;
+	getPreferences?: () => JapaneseSpeechPreferences;
+	createContext?: () => AudioContext;
+	autoplayResumeTimeoutMs?: number;
+}
+
+type ResolvedWordAudio = {
+	word: KotobaVocabulary;
+	audio: ArrayBuffer;
+};
+
+type PrefetchedEntry = {
+	id: string;
+	voice: JapaneseSpeechPreferences['voice'];
+	rate: JapaneseSpeechPreferences['rate'];
+	promise: Promise<ResolvedWordAudio | null>;
+};
+
 export class KotobaPlayer {
 	private version = 0;
-	private audio: HTMLAudioElement | null = null;
-	private cancelPending: (() => void) | null = null;
+	private context?: AudioContext;
+	private abort?: AbortController;
+	private source?: AudioBufferSourceNode;
+	private release?: () => void;
+
+	private readonly synthesize: SynthesizeJapaneseSpeech;
+	private readonly cache: JapaneseSpeechCache;
+	private readonly getPreferences: () => JapaneseSpeechPreferences;
+	private readonly createContext: () => AudioContext;
+	private readonly autoplayResumeTimeoutMs: number;
 
 	constructor(
 		private readonly changed: (state: PlaybackState) => void,
-		private readonly resolveWord: (id: string) => Promise<KotobaVocabulary | undefined>,
-		private readonly createAudio = () => new Audio(),
-		private readonly speech = () =>
-			typeof window !== 'undefined' ? window.speechSynthesis : undefined
-	) {}
+		private readonly resolveWord: (
+			id: string
+		) => Promise<KotobaVocabulary | undefined> | KotobaVocabulary | undefined,
+		options: KotobaPlayerOptions = {}
+	) {
+		this.synthesize = options.synthesize ?? sharedJapaneseSpeech.synthesize;
+		this.cache = options.cache ?? sharedJapaneseSpeechCache;
+		this.getPreferences = options.getPreferences ?? (() => japaneseSpeechPreferences.get());
+		this.createContext = options.createContext ?? createDefaultAudioContext;
+		this.autoplayResumeTimeoutMs = options.autoplayResumeTimeoutMs ?? 300;
+	}
 
-	stop() {
+	stop = (): void => {
 		this.version++;
-		this.cancelPending?.();
-		this.cancelPending = null;
-		if (this.audio) {
-			this.audio.pause();
-			this.audio.removeAttribute('src');
-			this.audio.load();
-			this.audio = null;
-		}
-		this.speech()?.cancel();
-		this.changed({ playingId: null, playingAll: false, message: '' });
-	}
-
-	private recorded(url: string): Promise<PlayResult> {
-		return new Promise((resolve) => {
-			const audio = this.createAudio();
-			this.audio = audio;
-			let settled = false;
-
-			const finish = (result: PlayResult) => {
-				if (settled) return;
-				settled = true;
-				audio.onended = null;
-				audio.onerror = null;
-				audio.pause();
-				audio.removeAttribute('src');
-				audio.load();
-				if (this.audio === audio) this.audio = null;
-				this.cancelPending = null;
-				resolve(result);
-			};
-
-			this.cancelPending = () => finish('error');
-			audio.onended = () => finish('ok');
-			audio.onerror = () => finish('error');
-			audio.src = url;
-
-			const playPromise = audio.play();
-			if (playPromise && typeof playPromise.catch === 'function') {
-				playPromise.catch((err: unknown) => {
-					if (err instanceof Error && err.name === 'NotAllowedError') {
-						finish('blocked');
-					} else {
-						finish('error');
-					}
-				});
-			}
-		});
-	}
-
-	private spoken(word: KotobaVocabulary): Promise<PlayResult> {
-		const speech = this.speech();
-		const voice = speech?.getVoices().find((item) => item.lang.startsWith('ja'));
-		if (!speech || !voice || typeof SpeechSynthesisUtterance === 'undefined') {
-			return Promise.resolve('error');
-		}
-
-		return new Promise((resolve) => {
-			const utterance = new SpeechSynthesisUtterance(word.hiragana);
-			let settled = false;
-
-			const finish = (result: PlayResult) => {
-				if (settled) return;
-				settled = true;
-				utterance.onend = null;
-				utterance.onerror = null;
-				this.cancelPending = null;
-				resolve(result);
-			};
-
-			this.cancelPending = () => finish('error');
-			utterance.lang = 'ja-JP';
-			utterance.voice = voice;
-			utterance.rate = 0.8;
-			utterance.onend = () => finish('ok');
-			utterance.onerror = (event) => {
-				if (event.error === 'not-allowed') {
-					finish('blocked');
-				} else {
-					finish('error');
-				}
-			};
-
+		this.abort?.abort();
+		this.abort = undefined;
+		if (this.source) {
+			this.source.onended = null;
 			try {
-				speech.speak(utterance);
+				this.source.stop();
 			} catch {
-				finish('error');
+				// Ignore if already stopped.
 			}
-		});
+			try {
+				this.source.disconnect();
+			} catch {
+				// Ignore disconnect errors.
+			}
+			this.source = undefined;
+		}
+		this.release?.();
+		this.release = undefined;
+		this.changed({ playingId: null, loadingId: null, playingAll: false, message: '' });
+	};
+
+	destroy(): void {
+		this.stop();
+		void this.context?.close().catch(() => {});
+		this.context = undefined;
 	}
 
-	private delay(ms: number): Promise<boolean> {
-		return new Promise((resolve) => {
-			let settled = false;
-			const timer = setTimeout(() => {
-				if (settled) return;
-				settled = true;
-				this.cancelPending = null;
-				resolve(true);
-			}, ms);
+	private async loadWordAudio(
+		id: string,
+		prefs: JapaneseSpeechPreferences,
+		signal: AbortSignal
+	): Promise<ResolvedWordAudio | null> {
+		const word = await this.resolveWord(id);
+		signal.throwIfAborted();
+		if (!word) return null;
 
-			this.cancelPending = () => {
+		const text = resolveJapaneseSpeechText(word);
+		if (!text) {
+			throw new Error('Kosakata ini belum memiliki teks untuk dilafalkan.');
+		}
+
+		const cacheKey = buildJapaneseSpeechCacheKey(text, prefs.voice, prefs.rate);
+		let audio = this.cache.get(cacheKey);
+		if (!audio) {
+			audio = await this.synthesize(text, prefs, signal);
+			signal.throwIfAborted();
+			this.cache.set(cacheKey, audio);
+		}
+
+		return { word, audio };
+	}
+
+	private startPrefetch(
+		id: string | undefined,
+		prefs: JapaneseSpeechPreferences,
+		signal: AbortSignal
+	): PrefetchedEntry | undefined {
+		if (!id) return undefined;
+		const promise = this.loadWordAudio(id, prefs, signal);
+		// Keep a failed prefetch until its turn without an unhandled rejection.
+		void promise.catch(() => {});
+		return { id, voice: prefs.voice, rate: prefs.rate, promise };
+	}
+
+	private delay(ms: number, signal: AbortSignal): Promise<boolean> {
+		return new Promise((resolve) => {
+			if (signal.aborted) {
+				resolve(false);
+				return;
+			}
+			let settled = false;
+			const finish = (ok: boolean) => {
 				if (settled) return;
 				settled = true;
 				clearTimeout(timer);
-				resolve(false);
+				signal.removeEventListener('abort', onAbort);
+				resolve(ok);
 			};
+			const onAbort = () => finish(false);
+			const timer = setTimeout(() => finish(true), ms);
+			signal.addEventListener('abort', onAbort, { once: true });
 		});
 	}
 
 	async play(ids: string[], all = false): Promise<void> {
 		this.stop();
+		if (ids.length === 0) return;
+
 		const version = this.version;
+		const abort = new AbortController();
+		this.abort = abort;
+		const { signal } = abort;
+		this.release = claimLessonMedia(this.stop);
+
 		try {
-			for (const id of ids) {
-				const word = await this.resolveWord(id);
-				if (version !== this.version) return;
-				if (!word) continue;
+			// Resume on the original click stack before awaiting synthesis/network (iOS Safari).
+			this.context ??= this.createContext();
+			const resumeHandle = startAudioContextResume(this.context);
 
-				this.changed({ playingId: word.id, playingAll: all, message: '' });
-				const result = word.audioUrl ? await this.recorded(word.audioUrl) : await this.spoken(word);
-				if (version !== this.version) return;
+			let prefetched: PrefetchedEntry | undefined;
 
-				if (result !== 'ok') {
+			for (let i = 0; i < ids.length; i++) {
+				signal.throwIfAborted();
+				const id = ids[i];
+				const prefs = this.getPreferences();
+
+				this.changed({ playingId: null, loadingId: id, playingAll: all, message: '' });
+
+				const resolved =
+					prefetched &&
+					prefetched.id === id &&
+					prefetched.voice === prefs.voice &&
+					prefetched.rate === prefs.rate
+						? await prefetched.promise
+						: await this.loadWordAudio(id, prefs, signal);
+
+				if (version !== this.version || signal.aborted) return;
+				if (!resolved) {
+					prefetched = undefined;
+					continue;
+				}
+
+				const resumeStatus = await awaitAudioContextResume(this.context, resumeHandle, signal);
+				if (version !== this.version || signal.aborted) return;
+				if (resumeStatus === 'blocked') {
 					throw new Error(
-						result === 'blocked'
-							? 'Pemutaran otomatis diblokir oleh browser. Klik tombol dengarkan untuk memutar.'
-							: word.audioUrl
-								? 'Audio belum dapat diputar. Silakan coba lagi.'
-								: 'Audio belum tersedia dan suara bahasa Jepang belum terpasang di perangkat ini.'
+						'Pemutaran otomatis diblokir oleh browser. Klik tombol dengarkan untuk memutar.'
 					);
 				}
+
+				prefetched = this.startPrefetch(ids[i + 1], prefs, signal);
+
+				const buffer = await this.context.decodeAudioData(resolved.audio.slice(0));
+				if (version !== this.version || signal.aborted) return;
+
+				await playAudioBuffer(
+					this.context,
+					buffer,
+					signal,
+					(source) => {
+						this.source = source;
+					},
+					() => {
+						if (version === this.version) {
+							this.changed({
+								playingId: resolved.word.id,
+								loadingId: null,
+								playingAll: all,
+								message: ''
+							});
+						}
+					}
+				);
+
+				if (version !== this.version || signal.aborted) return;
 			}
+
 			if (version === this.version) this.stop();
 		} catch (cause) {
-			if (version !== this.version) return;
+			if (version !== this.version || signal.aborted || isAbortError(cause)) return;
 			this.stop();
 			this.changed({
 				playingId: null,
+				loadingId: null,
 				playingAll: false,
-				message: cause instanceof Error ? cause.message : 'Pelafalan belum dapat diputar.'
+				message:
+					cause instanceof Error && cause.message
+						? cause.message
+						: 'Pelafalan belum dapat diputar. Silakan coba lagi.'
 			});
 		}
 	}
@@ -173,40 +253,98 @@ export class KotobaPlayer {
 		options?: {
 			delayMs?: number;
 			onStep?: (id: string) => void;
+			autoplay?: boolean;
 		}
 	): Promise<SequenceResult> {
 		this.stop();
+		if (ids.length === 0) return 'completed';
+
 		const version = this.version;
 		const delayMs = options?.delayMs ?? 750;
+		const autoplay = options?.autoplay ?? false;
+		const abort = new AbortController();
+		this.abort = abort;
+		const { signal } = abort;
+		this.release = claimLessonMedia(this.stop);
 
 		try {
-			for (let i = 0; i < ids.length; i++) {
-				const id = ids[i];
-				options?.onStep?.(id);
+			// Resume on the original caller stack (click gesture on iOS Safari).
+			this.context ??= this.createContext();
+			const resumeHandle = startAudioContextResume(this.context);
 
-				const word = await this.resolveWord(id);
-				if (version !== this.version) return 'cancelled';
-				if (!word) continue;
-
-				this.changed({ playingId: word.id, playingAll: true, message: '' });
-				const result = word.audioUrl ? await this.recorded(word.audioUrl) : await this.spoken(word);
-				if (version !== this.version) return 'cancelled';
-
-				if (result === 'blocked') {
+			if (autoplay) {
+				const resumeStatus = await awaitAudioContextResume(this.context, resumeHandle, signal, {
+					autoplay: true,
+					timeoutMs: this.autoplayResumeTimeoutMs
+				});
+				if (version !== this.version || signal.aborted) return 'cancelled';
+				if (resumeStatus === 'blocked') {
 					this.stop();
 					return 'blocked';
 				}
+			}
 
-				if (result !== 'ok') {
-					throw new Error(
-						word.audioUrl
-							? 'Audio belum dapat diputar. Silakan coba lagi.'
-							: 'Audio belum tersedia dan suara bahasa Jepang belum terpasang di perangkat ini.'
-					);
+			let prefetched: PrefetchedEntry | undefined;
+
+			for (let i = 0; i < ids.length; i++) {
+				signal.throwIfAborted();
+				const id = ids[i];
+				options?.onStep?.(id);
+				const prefs = this.getPreferences();
+
+				this.changed({ playingId: null, loadingId: id, playingAll: true, message: '' });
+
+				const resolved =
+					prefetched &&
+					prefetched.id === id &&
+					prefetched.voice === prefs.voice &&
+					prefetched.rate === prefs.rate
+						? await prefetched.promise
+						: await this.loadWordAudio(id, prefs, signal);
+
+				if (version !== this.version || signal.aborted) return 'cancelled';
+				if (!resolved) {
+					prefetched = undefined;
+					continue;
 				}
 
+				if (!autoplay) {
+					const resumeStatus = await awaitAudioContextResume(this.context, resumeHandle, signal);
+					if (version !== this.version || signal.aborted) return 'cancelled';
+					if (resumeStatus === 'blocked') {
+						this.stop();
+						return 'blocked';
+					}
+				}
+
+				prefetched = this.startPrefetch(ids[i + 1], prefs, signal);
+
+				const buffer = await this.context.decodeAudioData(resolved.audio.slice(0));
+				if (version !== this.version || signal.aborted) return 'cancelled';
+
+				await playAudioBuffer(
+					this.context,
+					buffer,
+					signal,
+					(source) => {
+						this.source = source;
+					},
+					() => {
+						if (version === this.version) {
+							this.changed({
+								playingId: resolved.word.id,
+								loadingId: null,
+								playingAll: true,
+								message: ''
+							});
+						}
+					}
+				);
+
+				if (version !== this.version || signal.aborted) return 'cancelled';
+
 				if (i < ids.length - 1 && delayMs > 0) {
-					const ok = await this.delay(delayMs);
+					const ok = await this.delay(delayMs, signal);
 					if (!ok || version !== this.version) return 'cancelled';
 				}
 			}
@@ -217,12 +355,16 @@ export class KotobaPlayer {
 			}
 			return 'cancelled';
 		} catch (cause) {
-			if (version !== this.version) return 'cancelled';
+			if (version !== this.version || signal.aborted || isAbortError(cause)) return 'cancelled';
 			this.stop();
 			this.changed({
 				playingId: null,
+				loadingId: null,
 				playingAll: false,
-				message: cause instanceof Error ? cause.message : 'Pelafalan belum dapat diputar.'
+				message:
+					cause instanceof Error && cause.message
+						? cause.message
+						: 'Pelafalan belum dapat diputar. Silakan coba lagi.'
 			});
 			return 'failed';
 		}

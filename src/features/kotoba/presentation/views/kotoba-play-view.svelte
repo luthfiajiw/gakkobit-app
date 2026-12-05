@@ -4,8 +4,8 @@
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { page } from '$app/state';
-	import { kotobaRepository } from '$dependencies/kotoba.dependency';
-	import { mediaNeedsRefresh, topicDetail } from '../models/kotoba-api.model';
+	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
+	import { resolveJapaneseSpeechText } from '$lib/japanese-speech';
 	import { KotobaPlayer } from '../kotoba-player';
 	import {
 		filterKotobaVocabulary,
@@ -14,6 +14,7 @@
 	} from '../models/kotoba-vocabulary.model';
 	import {
 		ArrowLeftIcon,
+		LoaderCircleIcon,
 		PauseIcon,
 		PlayIcon,
 		SkipBackIcon,
@@ -37,12 +38,11 @@
 
 	let currentIndex = $state(0);
 	let isPlaying = $state(false);
+	let loadingId = $state<string | null>(null);
 	let speechMessage = $state('');
-	let speechAvailable = $state(false);
-	let audioAvailable = $state(false);
 	let player: KotobaPlayer | undefined;
 	let disposed = false;
-	let refreshing: Promise<void> | null = null;
+	let playlistRunId = 0;
 
 	const query = $derived(parseKotobaVocabularyQuery(page.url.searchParams));
 	const items = $derived(filterKotobaVocabulary(topic.vocabulary, query));
@@ -53,35 +53,19 @@
 	const topicWordNumber = $derived(
 		currentWord ? topic.vocabulary.indexOf(currentWord) + 1 : currentIndex + 1
 	);
-
-	function canPlay(word?: KotobaVocabulary): boolean {
-		if (!word) return false;
-		return Boolean(word.audioUrl && audioAvailable) || speechAvailable;
-	}
-
-	async function refreshMedia(): Promise<void> {
-		if (!topic.id || !mediaNeedsRefresh(topic.mediaExpiresAt)) return;
-		if (!refreshing) {
-			refreshing = kotobaRepository
-				.detail(topic.id, false)
-				.then((record) => {
-					if (!disposed) topic = topicDetail(record);
-				})
-				.finally(() => {
-					refreshing = null;
-				});
-		}
-		await refreshing;
-	}
+	const canReplayCurrent = $derived(Boolean(currentWord && resolveJapaneseSpeechText(currentWord)));
+	const isLoadingCurrent = $derived(Boolean(currentWord && loadingId === currentWord.id));
 
 	function stopPlayback(): void {
+		playlistRunId++;
 		player?.stop();
 		isPlaying = false;
 	}
 
-	function startPlaylistFrom(index: number): void {
+	function startPlaylistFrom(index: number, autoplay = false): void {
 		if (!player || items.length === 0) return;
 		const targetIndex = Math.min(Math.max(0, index), items.length - 1);
+		const runId = ++playlistRunId;
 		currentIndex = targetIndex;
 		isPlaying = true;
 
@@ -89,14 +73,20 @@
 		void player
 			.playSequence(remainingIds, {
 				delayMs: 800,
+				autoplay,
 				onStep: (id) => {
 					const idx = items.findIndex((w) => w.id === id);
 					if (idx !== -1) currentIndex = idx;
 				}
 			})
 			.then((result) => {
-				if (disposed) return;
-				if (result === 'completed' || result === 'blocked' || result === 'cancelled') {
+				if (disposed || runId !== playlistRunId) return;
+				if (
+					result === 'completed' ||
+					result === 'blocked' ||
+					result === 'cancelled' ||
+					result === 'failed'
+				) {
 					isPlaying = false;
 				}
 			});
@@ -134,7 +124,7 @@
 	}
 
 	function replayCurrentWord(): void {
-		if (!currentWord || !canPlay(currentWord)) return;
+		if (!currentWord || !canReplayCurrent) return;
 		stopPlayback();
 		void player?.play([currentWord.id]);
 	}
@@ -166,51 +156,30 @@
 
 	onMount(() => {
 		disposed = false;
-		audioAvailable = typeof Audio !== 'undefined';
-		speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-		if (speechAvailable) window.speechSynthesis.getVoices();
 
 		player = new KotobaPlayer(
 			(state) => {
+				loadingId = state.loadingId;
 				speechMessage = state.message;
-				if (!state.playingAll && state.playingId === null) {
-					// Single word or stopped
-				}
 			},
-			async (id) => {
-				await refreshMedia();
-				return topic.vocabulary.find((word) => word.id === id);
-			}
+			(id) => topic.vocabulary.find((word) => word.id === id)
 		);
 
-		async function refresh() {
-			try {
-				await refreshMedia();
-			} catch (cause) {
-				if (!disposed) {
-					stopPlayback();
-					speechMessage = cause instanceof Error ? cause.message : 'Media belum dapat diperbarui.';
-				}
-			}
-		}
-
-		const timer = window.setInterval(() => void refresh(), 60_000);
-		window.addEventListener('focus', refresh);
 		window.addEventListener('keydown', handleKeydown);
 
-		// Autostart continuous playlist on route entry
+		// Autostart continuous playlist on route entry; if browser blocks autoplay without gesture,
+		// KotobaPlayer cleanly returns 'blocked' so the user can press Play.
 		if (items.length > 0) {
-			startPlaylistFrom(0);
+			startPlaylistFrom(0, true);
 		}
 
 		return () => {
 			disposed = true;
-			window.clearInterval(timer);
-			window.removeEventListener('focus', refresh);
 			window.removeEventListener('keydown', handleKeydown);
-			stopPlayback();
+			player?.destroy();
 		};
 	});
+
 	function navigateBack(): void {
 		stopPlayback();
 		if (topic.id) {
@@ -222,7 +191,7 @@
 </script>
 
 <div class="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 p-4 pb-10 sm:p-6 sm:pb-12">
-	<div class="flex items-center justify-between gap-3">
+	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Button
 			variant="outline"
 			size="icon"
@@ -233,7 +202,8 @@
 			<ArrowLeftIcon />
 		</Button>
 
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center justify-end gap-2">
+			<JapaneseSpeechControls onChange={stopPlayback} />
 			<Badge variant="secondary" class="font-medium">
 				{items.length} Kosakata
 			</Badge>
@@ -265,7 +235,7 @@
 			class="flex min-h-[580px] flex-col justify-between overflow-hidden sm:min-h-[640px]"
 			aria-live="polite"
 		>
-			<!-- Top Brand & Progress Header (Reference UI Top Bar) -->
+			<!-- Top Brand & Progress Header -->
 			<Card.Header class="pb-2">
 				<div class="flex items-center justify-between gap-4">
 					<div class="flex items-center gap-2.5">
@@ -306,11 +276,11 @@
 				</div>
 			</Card.Header>
 
-			<!-- Central Vocabulary Stage (Mirrors the Japanese Suki Reference Layout) -->
+			<!-- Central Vocabulary Stage -->
 			<Card.Content
 				class="my-auto flex flex-col items-center justify-center gap-6 px-4 text-center sm:px-8"
 			>
-				<!-- Translation Prompt -->
+				<!-- Romaji Prompt -->
 				<p class="max-w-xl text-lg font-semibold text-primary sm:text-2xl">
 					{currentWord.romaji}
 				</p>
@@ -338,7 +308,7 @@
 					{/each}
 				</h2>
 
-				<!-- Romaji Readings -->
+				<!-- Translation -->
 				<p class="text-xs tracking-wider text-muted-foreground uppercase sm:text-sm">
 					{currentWord.translation}
 				</p>
@@ -361,17 +331,27 @@
 					</div>
 				{/if}
 
-				<!-- Listen Again Single Word Replay Button (Mirrors LISTEN AGAIN in Reference UI) -->
+				<!-- Listen Again Single Word Replay Button -->
 				<Button
 					variant="ghost"
 					size="sm"
 					class="h-8 gap-2 font-bold tracking-wider text-primary uppercase"
-					disabled={!canPlay(currentWord)}
+					disabled={!canReplayCurrent}
+					aria-busy={isLoadingCurrent}
 					onclick={replayCurrentWord}
 					aria-label={`Dengarkan ulang pelafalan ${currentWord.romaji}`}
 				>
-					<Volume2Icon data-icon="inline-start" class="size-4" aria-hidden="true" />
-					Dengarkan Ulang
+					{#if isLoadingCurrent && !isPlaying}
+						<LoaderCircleIcon
+							data-icon="inline-start"
+							class="size-4 animate-spin"
+							aria-hidden="true"
+						/>
+						Memuat Suara…
+					{:else}
+						<Volume2Icon data-icon="inline-start" class="size-4" aria-hidden="true" />
+						Dengarkan Ulang
+					{/if}
 				</Button>
 
 				<!-- Navigation & Transport Controls -->
@@ -425,13 +405,19 @@
 				{/if}
 			</Card.Content>
 
-			<!-- Bottom Progress Footer with Counter (Reference UI Bottom Red Progress Line) -->
+			<!-- Bottom Progress Footer with Counter -->
 			<Card.Footer class="flex-col gap-2 pt-2 pb-6 sm:pb-8">
 				<div
 					class="flex w-full items-center justify-between text-xs font-semibold text-muted-foreground sm:text-sm"
 				>
 					<span>
-						{isPlaying ? 'Memutar otomatis…' : 'Dijeda (Gunakan panah kiri/kanan untuk navigasi)'}
+						{#if isPlaying && isLoadingCurrent}
+							Memuat suara…
+						{:else if isPlaying}
+							Memutar otomatis…
+						{:else}
+							Dijeda (Gunakan panah kiri/kanan untuk navigasi)
+						{/if}
 					</span>
 					<span class="tabular-nums">
 						{paddedCurrent} / {paddedTotal}

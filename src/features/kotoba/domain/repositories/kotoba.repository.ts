@@ -1,5 +1,6 @@
 import type { PaginatedResult, PaginationQueryOptions } from '$lib/models/pagination.model';
 import type {
+	KotobaMediaKind,
 	KotobaMediaRecord,
 	KotobaTopicInput,
 	KotobaTopicRecord
@@ -19,5 +20,5 @@ export interface KotobaRepository {
 	detail(id: string, admin: boolean): Promise<KotobaTopicRecord>;
 	save(id: string | null, input: KotobaTopicInput): Promise<KotobaTopicRecord>;
 	remove(id: string): Promise<void>;
-	upload(kind: 'cover' | 'audio', file: File): Promise<KotobaMediaRecord>;
+	upload(kind: KotobaMediaKind, file: File): Promise<KotobaMediaRecord>;
 }

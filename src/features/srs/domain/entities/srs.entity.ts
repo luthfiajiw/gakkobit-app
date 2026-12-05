@@ -46,7 +46,6 @@ export interface SrsSessionCard {
 	translation: string;
 	example: SrsExample;
 	type: string;
-	audio_url: string | null;
 	due_at: string;
 	preview_intervals: SrsPreviewIntervals;
 }

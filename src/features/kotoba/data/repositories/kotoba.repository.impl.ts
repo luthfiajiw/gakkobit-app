@@ -1,5 +1,6 @@
 import {
 	KotobaError,
+	type KotobaMediaKind,
 	type KotobaMediaRecord,
 	type KotobaTopicInput,
 	type KotobaTopicRecord
@@ -95,12 +96,11 @@ export class KotobaRepositoryImpl implements KotobaRepository {
 	async remove(id: string) {
 		await this.request<void>(`admin/kotoba/topics/${encodeURIComponent(id)}`, { method: 'DELETE' });
 	}
-	upload(kind: 'cover' | 'audio', file: File) {
+	upload(kind: KotobaMediaKind, file: File) {
 		const form = new FormData();
 		form.set('kind', kind);
 		// Browsers may omit MIME on otherwise valid files; the API also validates bytes.
-		const mime =
-			kind === 'audio' ? 'audio/mpeg' : /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
+		const mime = /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg';
 		form.set('file', new File([file], file.name, { type: mime }));
 		return this.request<KotobaMediaRecord>('admin/kotoba/media', { method: 'POST', body: form });
 	}

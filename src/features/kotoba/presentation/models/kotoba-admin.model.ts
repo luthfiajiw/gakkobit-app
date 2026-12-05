@@ -1,3 +1,4 @@
+import type { KotobaMediaKind } from '$features/kotoba/domain/entities/kotoba-api.entity';
 import type { KotobaTopic } from '$features/kotoba/data/kotoba-topics';
 import {
 	defaultKotobaType,
@@ -13,7 +14,6 @@ export interface KotobaAdminMedia {
 
 export interface KotobaAdminVocabulary extends KotobaVocabulary {
 	serverId?: string;
-	audio: KotobaAdminMedia | null;
 }
 
 export interface KotobaAdminTopic extends Omit<KotobaTopic, 'vocabularyCount'> {
@@ -28,7 +28,6 @@ export interface KotobaAdminTopic extends Omit<KotobaTopic, 'vocabularyCount'> {
 
 export type KotobaAdminErrors = Record<string, string>;
 export const KOTOBA_MAX_COVER_BYTES = 2 * 1024 * 1024;
-export const KOTOBA_MAX_AUDIO_BYTES = 1024 * 1024;
 
 export function emptyKotobaAdminVocabulary(id: string): KotobaAdminVocabulary {
 	return {
@@ -39,8 +38,7 @@ export function emptyKotobaAdminVocabulary(id: string): KotobaAdminVocabulary {
 		romaji: '',
 		translation: '',
 		example: { japanese: '', indonesian: '' },
-		type: defaultKotobaType,
-		audio: null
+		type: defaultKotobaType
 	};
 }
 
@@ -67,8 +65,7 @@ export function cloneKotobaAdminVocabulary(word: KotobaAdminVocabulary): KotobaA
 	return {
 		...word,
 		example: { ...word.example },
-		furigana: word.furigana.map((part) => ({ ...part })),
-		audio: word.audio ? { ...word.audio } : null
+		furigana: word.furigana.map((part) => ({ ...part }))
 	};
 }
 
@@ -115,15 +112,16 @@ export function validateKotobaAdminTopic(topic: KotobaAdminTopic): KotobaAdminEr
 	return errors;
 }
 
-export function validateKotobaAdminMedia(file: File, kind: 'cover' | 'audio'): string {
+export function validateKotobaAdminMedia(file: File, kind: KotobaMediaKind = 'cover'): string {
+	if (kind !== 'cover') return 'Jenis media tidak didukung.';
 	if (!file.size) return 'File kosong. Pilih file lain.';
-	if (file.size > (kind === 'cover' ? KOTOBA_MAX_COVER_BYTES : KOTOBA_MAX_AUDIO_BYTES)) {
-		return kind === 'cover' ? 'Ukuran gambar maksimal 2 MiB.' : 'Ukuran audio maksimal 1 MiB.';
+	if (file.size > KOTOBA_MAX_COVER_BYTES) {
+		return 'Ukuran gambar maksimal 2 MiB.';
 	}
-	const allowedTypes = kind === 'cover' ? ['image/png', 'image/jpeg'] : ['audio/mpeg', 'audio/mp3'];
-	const extension = kind === 'cover' ? /\.(png|jpe?g)$/i : /\.mp3$/i;
+	const allowedTypes = ['image/png', 'image/jpeg'];
+	const extension = /\.(png|jpe?g)$/i;
 	if (!extension.test(file.name) || (file.type && !allowedTypes.includes(file.type))) {
-		return kind === 'cover' ? 'Gunakan gambar PNG atau JPG.' : 'Gunakan audio berformat MP3.';
+		return 'Gunakan gambar PNG atau JPG.';
 	}
 	return '';
 }

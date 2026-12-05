@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { srsRepository } from '$dependencies/srs.dependency';
+	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Progress } from '$lib/components/ui/progress/index.js';
 	import { HttpError } from '$lib/http/http-error';
+	import { JapaneseSpeechPlayer, resolveJapaneseSpeechText } from '$lib/japanese-speech';
 	import type { SrsRating, SrsSession, SrsSummary } from '../../domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '../contexts/srs-summary-context';
 	import {
@@ -45,7 +47,7 @@
 	// Audio playback state
 	let isPlayingAudio = $state(false);
 	let audioError = $state<string | null>(null);
-	let activeAudio: HTMLAudioElement | null = null;
+	let speechPlayer: JapaneseSpeechPlayer | undefined;
 
 	const currentCard = $derived(sessionState.queue[0] ?? null);
 	const progress = $derived(calculateSessionProgress(sessionState));
@@ -59,52 +61,12 @@
 	);
 
 	function stopAudio() {
-		if (activeAudio) {
-			activeAudio.onended = null;
-			activeAudio.onerror = null;
-			activeAudio.pause();
-			activeAudio.removeAttribute('src');
-			activeAudio = null;
-		}
-		if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-			window.speechSynthesis.cancel();
-		}
+		speechPlayer?.stop();
 		isPlayingAudio = false;
 	}
 
-	function playWithSpeechSynthesis(text: string): boolean {
-		if (
-			typeof window === 'undefined' ||
-			!('speechSynthesis' in window) ||
-			typeof SpeechSynthesisUtterance === 'undefined'
-		) {
-			return false;
-		}
-		const synth = window.speechSynthesis;
-		const utterance = new SpeechSynthesisUtterance(text);
-		const jaVoice = synth.getVoices().find((voice) => voice.lang.toLowerCase().startsWith('ja'));
-		utterance.lang = 'ja-JP';
-		if (jaVoice) utterance.voice = jaVoice;
-		utterance.rate = 0.85;
-		utterance.onend = () => {
-			isPlayingAudio = false;
-		};
-		utterance.onerror = () => {
-			isPlayingAudio = false;
-			audioError = 'Pelafalan suara belum dapat diputar di browser ini.';
-		};
-		isPlayingAudio = true;
-		try {
-			synth.speak(utterance);
-			return true;
-		} catch {
-			isPlayingAudio = false;
-			return false;
-		}
-	}
-
 	function handlePlayAudio() {
-		if (!currentCard) return;
+		if (!currentCard || !speechPlayer) return;
 		audioError = null;
 
 		if (isPlayingAudio) {
@@ -112,42 +74,17 @@
 			return;
 		}
 
-		stopAudio();
-
-		if (currentCard.audio_url && typeof Audio !== 'undefined') {
-			const audio = new Audio(currentCard.audio_url);
-			activeAudio = audio;
-			isPlayingAudio = true;
-			audio.onended = () => {
-				if (activeAudio === audio) activeAudio = null;
-				isPlayingAudio = false;
-			};
-			audio.onerror = () => {
-				if (activeAudio === audio) activeAudio = null;
-				isPlayingAudio = false;
-				const fallbackText = currentCard.hiragana || currentCard.kanji;
-				if (!playWithSpeechSynthesis(fallbackText)) {
-					audioError = 'Audio tidak dapat diputar dan suara TTS tidak tersedia.';
-				}
-			};
-			const playPromise = audio.play();
-			if (playPromise && typeof playPromise.catch === 'function') {
-				playPromise.catch(() => {
-					if (activeAudio === audio) activeAudio = null;
-					isPlayingAudio = false;
-					const fallbackText = currentCard.hiragana || currentCard.kanji;
-					if (!playWithSpeechSynthesis(fallbackText)) {
-						audioError = 'Pemutaran audio diblokir browser. Coba klik tombol audio lagi.';
-					}
-				});
-			}
+		const text = resolveJapaneseSpeechText(currentCard);
+		if (!text) {
+			audioError = 'Kosakata ini belum memiliki teks untuk dilafalkan.';
 			return;
 		}
 
-		const fallbackText = currentCard.hiragana || currentCard.kanji;
-		if (!playWithSpeechSynthesis(fallbackText)) {
-			audioError = 'Audio belum tersedia dan pelafalan suara tidak didukung browser ini.';
-		}
+		void speechPlayer.play(text).then((outcome) => {
+			if (outcome === 'blocked') {
+				audioError = 'Pemutaran audio diblokir browser. Coba klik tombol audio lagi.';
+			}
+		});
 	}
 
 	function resetForNextCard() {
@@ -233,9 +170,15 @@
 		if (initialSummary) {
 			srsSummaryContext?.setSummary(initialSummary);
 		}
-		if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-			window.speechSynthesis.getVoices();
-		}
+
+		speechPlayer = new JapaneseSpeechPlayer({
+			onStateChange: (state) => {
+				isPlayingAudio = state === 'loading' || state === 'playing';
+			},
+			onError: (message) => {
+				audioError = message;
+			}
+		});
 
 		function handleKeydown(event: KeyboardEvent) {
 			if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -271,7 +214,7 @@
 		window.addEventListener('keydown', handleKeydown);
 		return () => {
 			window.removeEventListener('keydown', handleKeydown);
-			stopAudio();
+			speechPlayer?.destroy();
 		};
 	});
 </script>
@@ -285,14 +228,17 @@
 		</Button>
 
 		{#if !isEmptySession && !isSessionFinished}
-			<div class="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-				<span>
-					Progres: <strong class="text-foreground">{progress.completed}/{progress.total}</strong>
-				</span>
-				<span aria-hidden="true">·</span>
-				<span>
-					Sisa antrean: <strong class="text-foreground">{sessionState.queue.length}</strong>
-				</span>
+			<div class="flex flex-wrap items-center justify-end gap-3">
+				<JapaneseSpeechControls onChange={stopAudio} />
+				<div class="flex items-center gap-3 text-xs font-medium text-muted-foreground">
+					<span>
+						Progres: <strong class="text-foreground">{progress.completed}/{progress.total}</strong>
+					</span>
+					<span aria-hidden="true">·</span>
+					<span>
+						Sisa antrean: <strong class="text-foreground">{sessionState.queue.length}</strong>
+					</span>
+				</div>
 			</div>
 		{/if}
 	</div>

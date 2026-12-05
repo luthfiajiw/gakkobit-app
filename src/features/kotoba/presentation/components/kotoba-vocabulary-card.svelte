@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { SquareIcon, Volume2Icon } from 'lucide-svelte';
+	import { LoaderCircleIcon, SquareIcon, Volume2Icon } from 'lucide-svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
+	import { resolveJapaneseSpeechText } from '$lib/japanese-speech';
 	import { kotobaTypeLabels, type KotobaVocabulary } from '../../data/kotoba-topic-detail';
 	import { kotobaTypeBadgeClasses } from '../models/kotoba-vocabulary.model';
 	import { cn } from '$lib/utils';
@@ -11,15 +12,18 @@
 		vocabulary,
 		number,
 		isPlaying,
-		speechAvailable,
+		isLoading = false,
 		onPlay
 	}: {
 		vocabulary: KotobaVocabulary;
 		number: number;
 		isPlaying: boolean;
-		speechAvailable: boolean;
+		isLoading?: boolean;
 		onPlay: () => void;
 	} = $props();
+
+	const hasSpeechText = $derived(Boolean(resolveJapaneseSpeechText(vocabulary)));
+	const isActive = $derived(isPlaying || isLoading);
 </script>
 
 <Card.Root class="h-full gap-0 py-4" aria-labelledby={`word-${vocabulary.id}`}>
@@ -77,12 +81,17 @@
 					<Button
 						size="icon"
 						class="size-10"
-						disabled={!speechAvailable}
-						aria-label={`${isPlaying ? 'Hentikan' : 'Dengarkan'} pelafalan ${vocabulary.romaji}`}
-						aria-pressed={isPlaying}
+						disabled={!hasSpeechText}
+						aria-label={isLoading
+							? `Memuat pelafalan ${vocabulary.romaji}`
+							: `${isPlaying ? 'Hentikan' : 'Dengarkan'} pelafalan ${vocabulary.romaji}`}
+						aria-pressed={isActive}
+						aria-busy={isLoading}
 						onclick={onPlay}
 					>
-						{#if isPlaying}
+						{#if isLoading}
+							<LoaderCircleIcon class="size-4 animate-spin" aria-hidden="true" />
+						{:else if isPlaying}
 							<SquareIcon class="size-4 fill-current" aria-hidden="true" />
 						{:else}
 							<Volume2Icon class="size-4" aria-hidden="true" />

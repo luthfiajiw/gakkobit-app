@@ -42,7 +42,6 @@ describe('SrsSource', () => {
 					translation: 'sekolah',
 					example: { japanese: '学校へ行きます。', indonesian: 'Pergi ke sekolah.' },
 					type: 'noun',
-					audio_url: null,
 					due_at: '2026-11-30T10:00:00Z',
 					preview_intervals: {
 						again: { label: '1 mnt', seconds: 60 },
@@ -173,10 +172,34 @@ describe('SrsSource', () => {
 					learning_vocab: 25,
 					mastered_vocab: 15
 				},
-				{ level_code: 'N4', total_vocab: 80, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
-				{ level_code: 'N3', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
-				{ level_code: 'N2', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 },
-				{ level_code: 'N1', total_vocab: 0, enrolled_vocab: 0, learning_vocab: 0, mastered_vocab: 0 }
+				{
+					level_code: 'N4',
+					total_vocab: 80,
+					enrolled_vocab: 0,
+					learning_vocab: 0,
+					mastered_vocab: 0
+				},
+				{
+					level_code: 'N3',
+					total_vocab: 0,
+					enrolled_vocab: 0,
+					learning_vocab: 0,
+					mastered_vocab: 0
+				},
+				{
+					level_code: 'N2',
+					total_vocab: 0,
+					enrolled_vocab: 0,
+					learning_vocab: 0,
+					mastered_vocab: 0
+				},
+				{
+					level_code: 'N1',
+					total_vocab: 0,
+					enrolled_vocab: 0,
+					learning_vocab: 0,
+					mastered_vocab: 0
+				}
 			],
 			accuracy_30d: {
 				total_reviews: 40,

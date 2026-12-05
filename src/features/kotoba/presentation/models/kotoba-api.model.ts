@@ -32,8 +32,7 @@ export function topicDetail(record: KotobaTopicRecord): KotobaTopicDetail {
 			romaji: word.romaji,
 			translation: word.translation,
 			example: word.example,
-			type: word.type,
-			audioUrl: word.audio_url
+			type: word.type
 		}))
 	};
 }

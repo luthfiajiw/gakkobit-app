@@ -57,7 +57,6 @@
 	let submitted = $state(false);
 	let dragging = $state(false);
 	let formElement = $state<HTMLFormElement>(null!);
-	let playingAudio: HTMLAudioElement | null = null;
 	let beforeDrag: KotobaAdminVocabulary[] | null = null;
 	let dragSource: SOURCES | null = null;
 	let cancelled = false;
@@ -67,10 +66,6 @@
 	type SortableWord = KotobaAdminVocabulary & { isDndShadowItem?: boolean };
 	const words = $derived(item.vocabulary as SortableWord[]);
 
-	function onPlay(audio: HTMLAudioElement) {
-		if (playingAudio !== audio) playingAudio?.pause();
-		playingAudio = audio;
-	}
 	function addWord(source?: KotobaAdminVocabulary) {
 		const word = source
 			? { ...cloneKotobaAdminVocabulary(source), id: crypto.randomUUID(), serverId: undefined }
@@ -93,7 +88,6 @@
 			dragSource = info.source;
 			cancelled = false;
 			dragging = true;
-			playingAudio?.pause();
 		}
 		if (info.trigger === TRIGGERS.DRAG_STOPPED) finishDrag(items);
 		else item.vocabulary = items;
@@ -135,7 +129,6 @@
 			window.clearInterval(timer);
 			window.removeEventListener('focus', refresh);
 			window.removeEventListener('keydown', cancelDrag, true);
-			playingAudio?.pause();
 		};
 	});
 	async function save(event: SubmitEvent) {
@@ -188,10 +181,7 @@
 	<title>
 		{id === 'new' ? 'Buat Topik Kotoba' : `Edit ${item.title}`} | Admin - Gakkobit
 	</title>
-	<meta
-		name="description"
-		content="Kelola informasi topik, kosakata, cover, dan audio pengucapan."
-	/>
+	<meta name="description" content="Kelola informasi topik, kosakata, dan cover." />
 </svelte:head>
 
 {#snippet fieldError(field: string)}
@@ -211,7 +201,7 @@
 	</Button>
 	<ManagementPageHeader
 		title={id === 'new' ? 'Buat Topik Kotoba' : 'Edit Topik Kotoba'}
-		description="Susun informasi topik dan kosakata beserta audio pengucapannya."
+		description="Susun informasi topik dan daftar kosakata."
 	/>
 	<form bind:this={formElement} onsubmit={save} novalidate class="flex flex-col space-y-6">
 		{#if message}<div class="admin-notice border-destructive text-destructive" role="alert">
@@ -330,7 +320,7 @@
 									{item.vocabulary.length}
 								</Badge>
 							</Card.Title><Card.Description>
-								Tambahkan kosakata, contoh kalimat, dan audio pengucapan.
+								Tambahkan kosakata dan contoh kalimat.
 							</Card.Description>
 						</Card.Header>
 						<Card.Content class="space-y-4">
@@ -368,7 +358,6 @@
 												() => expanded[word.id] ?? false, (value) => (expanded[word.id] = value)
 											}
 											{errors}
-											{onPlay}
 											dragDisabled={saving || words.length < 2}
 											onDuplicate={() => addWord(word)}
 											onRemove={() => item.vocabulary.splice(index, 1)}

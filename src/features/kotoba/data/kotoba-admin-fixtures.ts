@@ -21,8 +21,7 @@ export function createKotobaAdminFixtures(): KotobaAdminTopic[] {
 				? exampleKotobaTopicDetail.vocabulary.map((word) => ({
 						...word,
 						example: { ...word.example },
-						furigana: word.furigana.map((part) => ({ ...part })),
-						audio: null
+						furigana: word.furigana.map((part) => ({ ...part }))
 					}))
 				: []
 	}));

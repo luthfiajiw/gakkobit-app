@@ -43,14 +43,12 @@ export const record: KotobaTopicRecord = {
 			translation: 'sekolah',
 			example: { japanese: '学校へ行きます。', indonesian: 'Pergi ke sekolah.' },
 			type: 'noun',
-			order_index: 1,
-			audio_media_id: null,
-			audio_url: null
+			order_index: 1
 		}
 	]
 };
 describe('Kotoba editor integration', () => {
-	it('keeps persisted IDs while copies become new words and supports null audio', () => {
+	it('keeps persisted IDs while copies become new words without audio fields', () => {
 		const topic = kotobaAdminTopic(record);
 		const duplicate = {
 			...cloneKotobaAdminVocabulary(topic.vocabulary[0]),
@@ -62,7 +60,8 @@ describe('Kotoba editor integration', () => {
 		expect(input.version).toBe(3);
 		expect(input.vocabulary[0].id).toBeUndefined();
 		expect(input.vocabulary[1].id).toBe(record.vocabulary![0].id);
-		expect(input.vocabulary[1].audio_media_id).toBeNull();
+		expect(input.vocabulary[1]).not.toHaveProperty('audio_media_id');
+		expect(input.vocabulary[1]).not.toHaveProperty('audio_url');
 		expect(input).not.toHaveProperty('cover_url');
 	});
 	it('retains uploaded media IDs across a failed save and retry', async () => {

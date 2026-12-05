@@ -15,8 +15,7 @@ export function createKotobaFixture(mutations) {
 		translation: 'sekolah',
 		example: { japanese: '学校へ行きます。', indonesian: 'Saya pergi ke sekolah.' },
 		type: 'noun',
-		order_index: 1,
-		audio_media_id: null
+		order_index: 1
 	};
 	const topics = new Map([
 		[
@@ -46,7 +45,6 @@ export function createKotobaFixture(mutations) {
 		conflictNextSave: false,
 		uploads: 0,
 		downloads: 0,
-		audioDownloads: 0,
 		reads: 0,
 		school,
 		async handle(request, response, url) {
@@ -68,12 +66,7 @@ export function createKotobaFixture(mutations) {
 					vocabulary_count: topic.vocabulary.length,
 					exercise_count: 0
 				};
-				if (detail)
-					result.vocabulary = topic.vocabulary.map((item) => ({
-						...item,
-						audio_url: signed(item.audio_media_id),
-						...(!admin ? { audio_media_id: undefined } : {})
-					}));
+				if (detail) result.vocabulary = topic.vocabulary.map((item) => ({ ...item }));
 				else delete result.vocabulary;
 				if (!admin)
 					for (const key of ['version', 'is_active', 'is_visible', 'cover_media_id'])
@@ -99,7 +92,6 @@ export function createKotobaFixture(mutations) {
 						: null);
 				if (!media) return json(404, { error: 'missing media' });
 				fixture.downloads++;
-				if (media.mime === 'audio/mpeg') fixture.audioDownloads++;
 				response.writeHead(200, {
 					'Content-Type': media.mime,
 					'Access-Control-Allow-Origin': '*',
@@ -122,7 +114,7 @@ export function createKotobaFixture(mutations) {
 				const kind = form.get('kind');
 				const id = randomUUID();
 				assert(file instanceof File);
-				assert(['cover', 'audio'].includes(kind));
+				assert.equal(kind, 'cover');
 				files.set(id, { bytes: Buffer.from(await file.arrayBuffer()), mime: file.type });
 				fixture.uploads++;
 				mutations.push({ path: url.pathname, method: 'POST', payload: { kind, name: file.name } });
@@ -238,12 +230,6 @@ export async function testKotoba({ page, origin, navigate, screenshotDir, fixtur
 		indonesian: 'Pergi ke sekolah.'
 	}))
 		await word.locator(`input[id$="-${field}"],textarea[id$="-${field}"]`).fill(value);
-	await word.locator('input[type="file"]').setInputFiles({
-		name: 'gakkou.mp3',
-		mimeType: 'audio/mpeg',
-		buffer: await readFile(new URL('./fixtures/kotoba-preview.mp3', import.meta.url))
-	});
-	await word.getByText('gakkou.mp3', { exact: true }).waitFor();
 	await page.getByLabel('Aktif', { exact: true }).check();
 	await page.getByRole('button', { name: 'Simpan', exact: true }).click();
 	await page.getByText('Tunggu hingga file selesai diperiksa.', { exact: true }).waitFor();
@@ -254,10 +240,10 @@ export async function testKotoba({ page, origin, navigate, screenshotDir, fixtur
 	await page.getByRole('button', { name: 'Simpan', exact: true }).click();
 	await page.getByText('Fixture: simpan gagal.', { exact: true }).waitFor();
 	assert.equal(await page.getByLabel('Nama Topik', { exact: false }).inputValue(), 'Topik API');
-	assert.equal(fixture.uploads, 2);
+	assert.equal(fixture.uploads, 1);
 	await page.getByRole('button', { name: 'Simpan', exact: true }).click();
 	await page.getByRole('heading', { name: 'Kotoba', exact: true }).waitFor();
-	assert.equal(fixture.uploads, 2, 'Retry must reuse successful uploads');
+	assert.equal(fixture.uploads, 1, 'Retry must reuse successful uploads');
 	await page.reload({ waitUntil: 'networkidle' });
 	assert.equal(await rows.count(), 2, 'Created topics survive reload');
 	await page.getByRole('button', { name: 'Aksi topik Topik API', exact: true }).click();
@@ -286,20 +272,13 @@ export async function testKotoba({ page, origin, navigate, screenshotDir, fixtur
 		originalWord,
 		'Reordering keeps persisted IDs and creates copied words'
 	);
-	assert.equal(fixture.uploads, 2, 'Duplicated persisted media is shared');
+	assert.equal(fixture.uploads, 1, 'Duplicating words does not re-upload cover');
 	await page.goto(`${origin}/kotoba/${topicId}`, { waitUntil: 'networkidle' });
 	await page.getByRole('heading', { name: 'Topik API', exact: true }).waitFor();
-	const audioResponse = page.waitForResponse(
-		(response) =>
-			response.url().includes('/storage/v1/object/sign/') &&
-			response.headers()['content-type'] === 'audio/mpeg'
-	);
+	assert(fixture.downloads > 0, 'Student cover must use private signed URLs');
 	await page.getByRole('button', { name: 'Putar Semua', exact: true }).click();
 	await page.waitForURL(new RegExp(`/kotoba/${topicId}/play`));
-	assert.equal((await audioResponse).status(), 200);
 	await page.getByText('KOSAKATA 01 / 02').waitFor();
-	assert(fixture.audioDownloads > 0, 'Uploaded MP3 is requested during playback');
-	assert(fixture.downloads > 0, 'Student cover/audio must use private signed URLs');
 	await page.getByRole('button', { name: 'Kembali ke detail topik', exact: true }).click();
 	await page.waitForURL(new RegExp(`/kotoba/${topicId}$`));
 	await page.getByRole('button', { name: 'Putar Semua', exact: true }).waitFor();

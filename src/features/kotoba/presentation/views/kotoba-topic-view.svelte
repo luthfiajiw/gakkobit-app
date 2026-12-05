@@ -7,6 +7,7 @@
 	import { srsRepository } from '$dependencies/srs.dependency';
 	import type { SrsTopicEnrollmentStatus } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
 	import { HttpError } from '$lib/http/http-error';
 	import { mediaNeedsRefresh, topicDetail } from '../models/kotoba-api.model';
 	import { KotobaPlayer } from '../kotoba-player';
@@ -52,16 +53,17 @@
 	let isEnrolling = $state(false);
 	let isResetting = $state(false);
 	let resetDialogOpen = $state(false);
-	let srsNotice = $state<{ type: 'success' | 'error'; message: string; showReviewCta?: boolean } | null>(
-		null
-	);
+	let srsNotice = $state<{
+		type: 'success' | 'error';
+		message: string;
+		showReviewCta?: boolean;
+	} | null>(null);
 	let activeType = $state<KotobaType | 'Semua'>('Semua');
 	let search = $state('');
 	let sort = $state<KotobaSortOption>('default');
-	let speechAvailable = $state(false);
 	let playingId = $state<string | null>(null);
+	let loadingId = $state<string | null>(null);
 	let speechMessage = $state('');
-	let audioAvailable = $state(false);
 	let player: KotobaPlayer | undefined;
 	let disposed = false;
 	let refreshing: Promise<void> | null = null;
@@ -166,9 +168,10 @@
 			isResetting = false;
 		}
 	}
-	async function refreshMedia() {
-		if (!topic.id || !mediaNeedsRefresh(topic.mediaExpiresAt)) return;
-		if (!refreshing)
+
+	async function refreshCoverMedia(): Promise<void> {
+		if (!topic.id || !topic.coverUrl || !mediaNeedsRefresh(topic.mediaExpiresAt)) return;
+		if (!refreshing) {
 			refreshing = kotobaRepository
 				.detail(topic.id, false)
 				.then((record) => {
@@ -177,44 +180,32 @@
 				.finally(() => {
 					refreshing = null;
 				});
+		}
 		await refreshing;
-	}
-	function canPlay(word: KotobaVocabulary) {
-		return !!(word.audioUrl && audioAvailable) || speechAvailable;
 	}
 
 	onMount(() => {
 		disposed = false;
-		audioAvailable = typeof Audio !== 'undefined';
-		speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-		if (speechAvailable) window.speechSynthesis.getVoices();
 		player = new KotobaPlayer(
 			(state) => {
 				playingId = state.playingId;
+				loadingId = state.loadingId;
 				speechMessage = state.message;
 			},
-			async (id) => {
-				await refreshMedia();
-				return topic.vocabulary.find((word) => word.id === id);
-			}
+			(id) => topic.vocabulary.find((word) => word.id === id)
 		);
-		async function refresh() {
-			try {
-				await refreshMedia();
-			} catch (cause) {
-				if (!disposed) {
-					stopPlayback();
-					speechMessage = cause instanceof Error ? cause.message : 'Media belum dapat diperbarui.';
-				}
-			}
+
+		function refreshCover() {
+			void refreshCoverMedia().catch(() => {});
 		}
-		const timer = window.setInterval(() => void refresh(), 60_000);
-		window.addEventListener('focus', refresh);
+		const timer = window.setInterval(refreshCover, 60_000);
+		window.addEventListener('focus', refreshCover);
+
 		return () => {
 			disposed = true;
 			window.clearInterval(timer);
-			window.removeEventListener('focus', refresh);
-			stopPlayback();
+			window.removeEventListener('focus', refreshCover);
+			player?.destroy();
 		};
 	});
 </script>
@@ -274,10 +265,13 @@
 					</Button>
 				{/each}
 			</div>
-			<div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center 2xl:shrink-0">
+			<div
+				class="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center 2xl:shrink-0"
+			>
+				<JapaneseSpeechControls onChange={stopPlayback} />
 				<div class="relative min-w-0 sm:max-w-sm sm:flex-1 2xl:w-56">
 					<SearchIcon
-						class="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
+						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
 						aria-hidden="true"
 					/>
 					<Input
@@ -322,10 +316,6 @@
 			>
 				{speechMessage}
 			</p>
-		{:else if !speechAvailable && !topic.vocabulary.some((word) => word.audioUrl)}
-			<p class="text-sm text-muted-foreground" role="status">
-				Pelafalan suara tidak tersedia di browser ini.
-			</p>
 		{/if}
 
 		<div id="kotoba-vocabulary" class="grid min-w-0 grid-cols-1 gap-5 pb-1 xl:grid-cols-2">
@@ -334,9 +324,11 @@
 					{vocabulary}
 					number={topic.vocabulary.indexOf(vocabulary) + 1}
 					isPlaying={playingId === vocabulary.id}
-					speechAvailable={canPlay(vocabulary)}
+					isLoading={loadingId === vocabulary.id}
 					onPlay={() =>
-						playingId === vocabulary.id ? stopPlayback() : playVocabulary([vocabulary])}
+						playingId === vocabulary.id || loadingId === vocabulary.id
+							? stopPlayback()
+							: playVocabulary([vocabulary])}
 				/>
 			{:else}
 				<div
@@ -372,8 +364,8 @@
 		<Dialog.Header>
 			<Dialog.Title>Reset Progres Topik?</Dialog.Title>
 			<Dialog.Description>
-				Seluruh jadwal dan progres review SRS untuk topik <strong>{topic.title}</strong> akan dihapus.
-				Anda dapat mendaftarkan ulang topik ini kapan saja untuk memulai dari awal.
+				Seluruh jadwal dan progres review SRS untuk topik <strong>{topic.title}</strong>
+				akan dihapus. Anda dapat mendaftarkan ulang topik ini kapan saja untuk memulai dari awal.
 			</Dialog.Description>
 		</Dialog.Header>
 		<Dialog.Footer class="gap-2 sm:justify-end">

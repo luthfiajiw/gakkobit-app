@@ -28,7 +28,6 @@ function makeCard(id: string, isNew = false): SrsSessionCard {
 		translation: `arti-${id}`,
 		example: { japanese: '例文', indonesian: 'Contoh' },
 		type: 'noun',
-		audio_url: null,
 		due_at: '2026-11-30T10:00:00Z',
 		preview_intervals: {
 			again: { label: '1 mnt', seconds: 60 },
@@ -99,7 +98,13 @@ describe('srs-review-session.model', () => {
 	});
 
 	it('re-queues card inside the session when requeue_in_session is true', () => {
-		const cards = [makeCard('c1', true), makeCard('c2'), makeCard('c3'), makeCard('c4'), makeCard('c5')];
+		const cards = [
+			makeCard('c1', true),
+			makeCard('c2'),
+			makeCard('c3'),
+			makeCard('c4'),
+			makeCard('c5')
+		];
 		const state = createReviewSessionState({
 			cards,
 			due_remaining: 0,

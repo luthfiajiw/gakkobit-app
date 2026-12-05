@@ -44,8 +44,25 @@ describe('topicSummary and topicDetail null-safety', () => {
 		expect(summary.mediaExpiresAt).toBeUndefined();
 		expect(mediaNeedsRefresh(summary.mediaExpiresAt)).toBe(false);
 
-		const detail = topicDetail({ ...baseRecord, media_urls_expires_at: null });
+		const detail = topicDetail({
+			...baseRecord,
+			media_urls_expires_at: null,
+			vocabulary: [
+				{
+					id: '33333333-3333-4333-8333-333333333333',
+					kanji: '学校',
+					hiragana: 'がっこう',
+					furigana: [{ text: '学校', reading: 'がっこう' }],
+					romaji: 'gakkou',
+					translation: 'sekolah',
+					example: { japanese: '学校へ行きます。', indonesian: 'Pergi ke sekolah.' },
+					type: 'noun',
+					order_index: 1
+				}
+			]
+		});
 		expect(detail.mediaExpiresAt).toBeUndefined();
 		expect(mediaNeedsRefresh(detail.mediaExpiresAt)).toBe(false);
+		expect(detail.vocabulary[0]).not.toHaveProperty('audioUrl');
 	});
 });

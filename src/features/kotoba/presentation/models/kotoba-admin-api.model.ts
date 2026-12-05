@@ -7,8 +7,7 @@ import type { KotobaRepository } from '$features/kotoba/domain/repositories/koto
 import { topicSummary } from '$features/kotoba/presentation/models/kotoba-api.model';
 import {
 	kotobaAdminWholeWordFurigana,
-	type KotobaAdminTopic,
-	type KotobaAdminMedia
+	type KotobaAdminTopic
 } from '$features/kotoba/presentation/models/kotoba-admin.model';
 
 export function kotobaAdminTopic(record: KotobaTopicRecord): KotobaAdminTopic {
@@ -35,15 +34,7 @@ export function kotobaAdminTopic(record: KotobaTopicRecord): KotobaAdminTopic {
 			romaji: word.romaji,
 			translation: word.translation,
 			example: word.example,
-			type: word.type,
-			audio: word.audio_media_id
-				? {
-						mediaId: word.audio_media_id,
-						url: word.audio_url ?? '',
-						expiresAt: record.media_urls_expires_at ?? undefined,
-						file: null
-					}
-				: null
+			type: word.type
 		}))
 	};
 }
@@ -66,44 +57,26 @@ export function kotobaAdminTopicPayload(topic: KotobaAdminTopic): KotobaTopicInp
 			romaji: word.romaji,
 			translation: word.translation,
 			example: word.example,
-			type: word.type,
-			audio_media_id: word.audio?.mediaId ?? null
+			type: word.type
 		}))
 	};
 }
 
 // Update each successful upload in-place. A retry retains media IDs and Files,
-// including when a later upload or the topic save fails.
+// including when the topic save fails.
 export async function saveKotobaAdminTopic(
 	repository: KotobaRepository,
 	topic: KotobaAdminTopic,
 	progress: (message: string) => void = () => {}
 ) {
-	const files = new Map<File, KotobaAdminMedia>();
-	async function upload(media: KotobaAdminMedia | null, kind: 'cover' | 'audio') {
-		if (!media || media.mediaId || !media.file) return;
-		const cached = files.get(media.file);
-		if (cached) {
-			Object.assign(media, {
-				mediaId: cached.mediaId,
-				url: cached.url,
-				expiresAt: cached.expiresAt
-			});
-			return;
-		}
-		const result = await repository.upload(kind, media.file);
-		Object.assign(media, {
+	if (topic.cover && !topic.cover.mediaId && topic.cover.file) {
+		progress('Mengunggah cover...');
+		const result = await repository.upload('cover', topic.cover.file);
+		Object.assign(topic.cover, {
 			mediaId: result.id,
 			url: result.url,
 			expiresAt: result.url_expires_at ?? undefined
 		});
-		files.set(media.file, media);
-	}
-	progress('Mengunggah cover...');
-	await upload(topic.cover, 'cover');
-	for (const [index, word] of topic.vocabulary.entries()) {
-		progress(`Menyiapkan audio ${index + 1} dari ${topic.vocabulary.length}...`);
-		await upload(word.audio, 'audio');
 	}
 	progress('Menyimpan topik...');
 	return kotobaAdminTopic(
@@ -118,9 +91,8 @@ export function kotobaAdminFieldErrors(
 	for (const [path, message] of Object.entries(cause.fieldErrors)) {
 		const word = path.match(/^vocabulary\.(\d+)\.(.+)$/);
 		if (word && topic.vocabulary[Number(word[1])])
-			fields[
-				`${topic.vocabulary[Number(word[1])].id}.${word[2].replace(/^example\./, '').replace('audio_media_id', 'audio')}`
-			] = message;
+			fields[`${topic.vocabulary[Number(word[1])].id}.${word[2].replace(/^example\./, '')}`] =
+				message;
 		else
 			fields[path === 'cover_media_id' ? 'cover' : path === 'order_index' ? 'order' : path] =
 				message;
@@ -128,15 +100,15 @@ export function kotobaAdminFieldErrors(
 	return fields;
 }
 export function refreshKotobaAdminMedia(topic: KotobaAdminTopic, fresh: KotobaAdminTopic) {
-	const media = new Map<string, KotobaAdminMedia>();
-	for (const item of [fresh.cover, ...fresh.vocabulary.map((word) => word.audio)])
-		if (item?.mediaId) media.set(item.mediaId, item);
-	for (const item of [topic.cover, ...topic.vocabulary.map((word) => word.audio)]) {
-		const replacement = item?.mediaId ? media.get(item.mediaId) : undefined;
-		if (item && replacement && !item.file) {
-			item.url = replacement.url;
-			item.expiresAt = replacement.expiresAt;
-		}
+	if (
+		topic.cover &&
+		fresh.cover &&
+		topic.cover.mediaId &&
+		topic.cover.mediaId === fresh.cover.mediaId &&
+		!topic.cover.file
+	) {
+		topic.cover.url = fresh.cover.url;
+		topic.cover.expiresAt = fresh.cover.expiresAt;
 	}
 	topic.mediaExpiresAt = fresh.mediaExpiresAt;
 }

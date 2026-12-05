@@ -27,7 +27,6 @@ export const kotobaTypeLabels: Record<KotobaType, string> = {
 };
 
 export interface KotobaVocabulary {
-	audioUrl?: string | null;
 	id: string;
 	kanji: string;
 	hiragana: string;

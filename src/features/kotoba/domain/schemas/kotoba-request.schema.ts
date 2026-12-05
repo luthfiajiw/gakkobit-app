@@ -12,8 +12,7 @@ const word = z
 		translation: required,
 		furigana: z.array(z.strictObject({ text: required, reading: z.string().optional() })),
 		example: z.strictObject({ japanese: required, indonesian: required }),
-		type: z.enum(kotobaTypes).default(defaultKotobaType),
-		audio_media_id: resourceIdSchema.nullable().optional()
+		type: z.enum(kotobaTypes).default(defaultKotobaType)
 	})
 	.superRefine((value, ctx) => {
 		if (value.furigana.length && value.furigana.map((part) => part.text).join('') !== value.kanji)
