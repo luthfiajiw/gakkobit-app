@@ -6,10 +6,12 @@ import type {
 } from '../../domain/entities/srs.entity';
 import {
 	applyReviewResult,
+	buildSubmitSrsReviewPayload,
 	calculateSessionProgress,
 	clampDurationMs,
 	createReviewSessionState,
 	generateReviewIdempotencyKey,
+	getSrsCardIdentityKey,
 	shouldDecrementDueCount
 } from './srs-review-session.model';
 
@@ -236,5 +238,71 @@ describe('srs-review-session.model', () => {
 			requeue_in_session: false
 		});
 		expect(shouldDecrementDueCount(afterRequeue, afterRequeue.queue[0], goodResult)).toBe(true);
+	});
+
+	it('builds backward-compatible review payload for vocabulary and omits vocabulary_id for kanji/grammar', () => {
+		const vocabCard = makeCard('v-1');
+		expect(buildSubmitSrsReviewPayload(vocabCard, 3, 2500, 'idem-1')).toEqual({
+			item_type: 'vocabulary',
+			item_id: 'v-1',
+			vocabulary_id: 'v-1',
+			rating: 3,
+			duration_ms: 2500,
+			idempotency_key: 'idem-1'
+		});
+
+		const kanjiCard: SrsSessionCard = {
+			...makeCard('00000000-0000-0000-0000-000000000000'),
+			item_type: 'kanji',
+			item_id: 'k-1'
+		};
+		expect(buildSubmitSrsReviewPayload(kanjiCard, 4, 1200, 'idem-2')).toEqual({
+			item_type: 'kanji',
+			item_id: 'k-1',
+			rating: 4,
+			duration_ms: 1200,
+			idempotency_key: 'idem-2'
+		});
+
+		const grammarCard: SrsSessionCard = {
+			...makeCard('00000000-0000-0000-0000-000000000000'),
+			item_type: 'grammar',
+			item_id: 'g-1'
+		};
+		expect(buildSubmitSrsReviewPayload(grammarCard, 2, 3100, 'idem-3')).toEqual({
+			item_type: 'grammar',
+			item_id: 'g-1',
+			rating: 2,
+			duration_ms: 3100,
+			idempotency_key: 'idem-3'
+		});
+	});
+
+	it('tracks polymorphic cards with distinct identity keys even if UUIDs match across types', () => {
+		const vocabCard: SrsSessionCard = {
+			...makeCard('same-id', false),
+			item_type: 'vocabulary',
+			item_id: 'same-id'
+		};
+		const kanjiCard: SrsSessionCard = {
+			...makeCard('same-id', false),
+			item_type: 'kanji',
+			item_id: 'same-id'
+		};
+
+		expect(getSrsCardIdentityKey(vocabCard)).toBe('same-id');
+		expect(getSrsCardIdentityKey(kanjiCard)).toBe('kanji:same-id');
+
+		const state = createReviewSessionState({
+			cards: [vocabCard, kanjiCard],
+			due_remaining: 0,
+			new_remaining: 0,
+			session_total: 2
+		});
+		const afterVocab = applyReviewResult(state, vocabCard, makeResult({ vocabulary_id: 'same-id' }));
+		expect(afterVocab.completedUniqueIds).toEqual(['same-id']);
+		expect(
+			shouldDecrementDueCount(afterVocab, kanjiCard, makeResult({ item_type: 'kanji', item_id: 'same-id' }))
+		).toBe(true);
 	});
 });

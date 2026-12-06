@@ -33,3 +33,63 @@ export interface ActivityAwardSummary {
 	daily_xp_goal: number;
 	current_streak: number;
 }
+
+export type PracticeCompleteKind =
+	| 'kanji_practice'
+	| 'grammar_practice'
+	| 'reading_complete'
+	| 'speaking_practice';
+
+export interface PracticeCompletePayload {
+	kind: PracticeCompleteKind;
+	item_id: string;
+}
+
+export interface PracticeCompleteResult extends ActivityAwardSummary {
+	recorded: boolean;
+	kind: PracticeCompleteKind;
+	item_id: string;
+}
+
+export interface KotobaProgress {
+	enrolled_cards: number;
+	mastered_cards: number;
+}
+
+export interface KanjiProgress {
+	enrolled_cards: number;
+	mastered_cards: number;
+	total_published: number;
+}
+
+export interface GrammarProgress {
+	enrolled_cards: number;
+	mastered_cards: number;
+	total_published: number;
+}
+
+export interface ReadingProgress {
+	completed_count: number;
+	total_published: number;
+}
+
+export interface ListeningProgress {
+	completed_sets: number;
+	total_published_sets: number;
+}
+
+export interface SpeakingProgress {
+	practiced_items: number;
+	average_best_score: number;
+	daily_quota_used: number;
+	daily_quota_limit: number;
+}
+
+export interface LearningProgress {
+	kotoba: KotobaProgress;
+	kanji: KanjiProgress;
+	grammar: GrammarProgress;
+	reading: ReadingProgress;
+	listening: ListeningProgress;
+	speaking: SpeakingProgress;
+}

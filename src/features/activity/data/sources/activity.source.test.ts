@@ -83,4 +83,75 @@ describe('ActivitySource', () => {
 		await source.getHeatmap(0);
 		expect(fetch).toHaveBeenCalledWith('/api/v1/activity/heatmap?days=1', expect.any(Object));
 	});
+
+	it('completes practice via POST /api/v1/practice/complete and returns awarded XP', async () => {
+		const payload = {
+			kind: 'kanji_practice' as const,
+			item_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+		};
+		const mockResult = {
+			recorded: true,
+			kind: 'kanji_practice' as const,
+			item_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+			xp_awarded: 2,
+			today_xp: 2,
+			daily_xp_goal: 20,
+			current_streak: 1
+		};
+		const { source, fetch } = sourceWith(Response.json({ success: true, data: mockResult }));
+
+		const result = await source.completePractice(payload);
+
+		expect(result).toEqual(mockResult);
+		expect(fetch).toHaveBeenCalledWith(
+			'/api/v1/practice/complete',
+			expect.objectContaining({
+				method: 'POST',
+				body: JSON.stringify(payload)
+			})
+		);
+	});
+
+	it('handles idempotent same-day practice completion with recorded=false and xp_awarded=0', async () => {
+		const payload = {
+			kind: 'reading_complete' as const,
+			item_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+		};
+		const mockResult = {
+			recorded: false,
+			kind: 'reading_complete' as const,
+			item_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+			xp_awarded: 0,
+			today_xp: 2,
+			daily_xp_goal: 20,
+			current_streak: 1
+		};
+		const { source } = sourceWith(Response.json({ success: true, data: mockResult }));
+
+		const result = await source.completePractice(payload);
+
+		expect(result).toEqual(mockResult);
+	});
+
+	it('fetches module learning progress from GET /api/v1/activity/learning-progress', async () => {
+		const mockProgress = {
+			kotoba: { enrolled_cards: 40, mastered_cards: 12 },
+			kanji: { enrolled_cards: 20, mastered_cards: 5, total_published: 80 },
+			grammar: { enrolled_cards: 15, mastered_cards: 4, total_published: 30 },
+			reading: { completed_count: 3, total_published: 10 },
+			listening: { completed_sets: 2, total_published_sets: 8 },
+			speaking: {
+				practiced_items: 14,
+				average_best_score: 84.2,
+				daily_quota_used: 3,
+				daily_quota_limit: 50
+			}
+		};
+		const { source, fetch } = sourceWith(Response.json({ success: true, data: mockProgress }));
+
+		const result = await source.getLearningProgress();
+
+		expect(result).toEqual(mockProgress);
+		expect(fetch).toHaveBeenCalledWith('/api/v1/activity/learning-progress', expect.any(Object));
+	});
 });

@@ -118,6 +118,75 @@ describe('SrsSource', () => {
 		expect(fetch).toHaveBeenCalledWith('/api/v1/srs/topics/topic%2F1/status', expect.any(Object));
 	});
 
+	it('enrolls generic SRS source via POST /api/v1/srs/enrollments', async () => {
+		const payload = {
+			source_type: 'kotoba_topic' as const,
+			source_id: 'topic-1'
+		};
+		const mockStatus = {
+			source_type: 'kotoba_topic' as const,
+			source_id: 'topic-1',
+			enrolled: true,
+			enrolled_at: '2026-11-30T08:00:00Z',
+			total_cards: 15,
+			new_cards: 15,
+			learning_cards: 0,
+			review_cards: 0,
+			mastered_cards: 0,
+			due_cards: 0
+		};
+		const { source, fetch } = sourceWith(Response.json({ success: true, data: mockStatus }));
+
+		const result = await source.enroll(payload);
+
+		expect(result).toEqual(mockStatus);
+		expect(fetch).toHaveBeenCalledWith(
+			'/api/v1/srs/enrollments',
+			expect.objectContaining({
+				method: 'POST',
+				body: JSON.stringify(payload)
+			})
+		);
+	});
+
+	it('submits polymorphic review with item_type and item_id via POST /api/v1/srs/reviews', async () => {
+		const payload = {
+			item_type: 'kanji' as const,
+			item_id: 'k-1',
+			rating: 4 as const,
+			duration_ms: 1800,
+			idempotency_key: 'key-kanji-1'
+		};
+		const mockResult = {
+			item_type: 'kanji' as const,
+			item_id: 'k-1',
+			vocabulary_id: '00000000-0000-0000-0000-000000000000',
+			rating: 4 as const,
+			state: 2,
+			stability: 5.0,
+			difficulty: 4.2,
+			scheduled_days: 5,
+			next_due_at: '2026-12-05T10:00:00Z',
+			requeue_in_session: false,
+			xp_awarded: 2,
+			today_xp: 4,
+			daily_xp_goal: 20,
+			current_streak: 2
+		};
+		const { source, fetch } = sourceWith(Response.json({ success: true, data: mockResult }));
+
+		const result = await source.submitReview(payload);
+
+		expect(result).toEqual(mockResult);
+		expect(fetch).toHaveBeenCalledWith(
+			'/api/v1/srs/reviews',
+			expect.objectContaining({
+				method: 'POST',
+				body: JSON.stringify(payload)
+			})
+		);
+	});
+
 	it('enrolls topic via POST /api/v1/srs/topics/:id/enroll', async () => {
 		const mockStatus = {
 			topic_id: 'topic-1',

@@ -16,5 +16,6 @@
 	activityToday={data.activityToday}
 	srsStats={data.srsStats}
 	activityHeatmap={data.activityHeatmap}
+	learningProgress={data.learningProgress}
 	errorMessage={data.errorMessage}
 />

@@ -6,11 +6,13 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Progress } from '$lib/components/ui/progress/index.js';
 	import { HttpError } from '$lib/http/http-error';
-	import { JapaneseSpeechPlayer, resolveJapaneseSpeechText } from '$lib/japanese-speech';
+	import { JapaneseSpeechPlayer } from '$lib/japanese-speech';
 	import type { SrsRating, SrsSession, SrsSummary } from '../../domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '../contexts/srs-summary-context';
+	import { resolveSrsCardSpeechText } from '../models/srs-card-dispatcher.model';
 	import {
 		applyReviewResult,
+		buildSubmitSrsReviewPayload,
 		calculateSessionProgress,
 		clampDurationMs,
 		createReviewSessionState,
@@ -74,9 +76,9 @@
 			return;
 		}
 
-		const text = resolveJapaneseSpeechText(currentCard);
+		const text = resolveSrsCardSpeechText(currentCard);
 		if (!text) {
-			audioError = 'Kosakata ini belum memiliki teks untuk dilafalkan.';
+			audioError = 'Kartu ini belum memiliki teks untuk dilafalkan.';
 			return;
 		}
 
@@ -113,12 +115,9 @@
 		const durationMs = clampDurationMs(Date.now() - cardShownAt);
 
 		try {
-			const result = await srsRepository.submitReview({
-				vocabulary_id: card.vocabulary_id,
-				rating,
-				duration_ms: durationMs,
-				idempotency_key: pendingIdempotencyKey
-			});
+			const result = await srsRepository.submitReview(
+				buildSubmitSrsReviewPayload(card, rating, durationMs, pendingIdempotencyKey)
+			);
 
 			const decrementDue = shouldDecrementDueCount(sessionState, card, result);
 			sessionState = applyReviewResult(sessionState, card, result);

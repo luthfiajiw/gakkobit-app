@@ -1,4 +1,6 @@
 import type {
+	SrsEnrollPayload,
+	SrsEnrollmentStatus,
 	SrsSession,
 	SrsStats,
 	SrsSummary,
@@ -12,6 +14,7 @@ export interface SrsRepository {
 	getSession(): Promise<SrsSession>;
 	getStats(): Promise<SrsStats>;
 	submitReview(payload: SubmitSrsReviewPayload): Promise<SubmitSrsReviewResult>;
+	enroll(payload: SrsEnrollPayload): Promise<SrsEnrollmentStatus>;
 	getTopicStatus(topicId: string): Promise<SrsTopicEnrollmentStatus>;
 	enrollTopic(topicId: string): Promise<SrsTopicEnrollmentStatus>;
 	resetTopic(topicId: string): Promise<void>;

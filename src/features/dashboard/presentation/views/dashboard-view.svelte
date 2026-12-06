@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type {
 		ActivityHeatmap,
-		ActivityTodaySummary
+		ActivityTodaySummary,
+		LearningProgress
 	} from '$features/activity/domain/entities/activity.entity';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
@@ -9,6 +10,7 @@
 	import DashboardAccuracyCard from '../components/dashboard-accuracy-card.svelte';
 	import DashboardActivityHeatmap from '../components/dashboard-activity-heatmap.svelte';
 	import DashboardJlptMasteryCard from '../components/dashboard-jlpt-mastery-card.svelte';
+	import DashboardModuleProgressCard from '../components/dashboard-module-progress-card.svelte';
 	import DashboardReviewCtaCard from '../components/dashboard-review-cta-card.svelte';
 	import DashboardStreakCard from '../components/dashboard-streak-card.svelte';
 	import DashboardXpGoalCard from '../components/dashboard-xp-goal-card.svelte';
@@ -20,6 +22,7 @@
 		activityToday: ActivityTodaySummary | null;
 		srsStats?: SrsStats | null;
 		activityHeatmap?: ActivityHeatmap | null;
+		learningProgress?: LearningProgress | null;
 		errorMessage?: string | null;
 	}
 
@@ -29,6 +32,7 @@
 		activityToday,
 		srsStats = null,
 		activityHeatmap = null,
+		learningProgress = null,
 		errorMessage = null
 	}: Props = $props();
 
@@ -51,7 +55,8 @@
 				Dashboard
 			</h1>
 			<p class="text-sm text-pretty text-muted-foreground sm:text-base">
-				Pantau jadwal review kotoba, jaga streak harian, dan capai target XP Anda hari ini.
+				Halo {firstName}, pantau jadwal review, progres modul, jaga streak harian, dan capai target
+				XP Anda hari ini.
 			</p>
 		</div>
 
@@ -81,6 +86,7 @@
 	<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 		<div class="flex flex-col gap-6 lg:col-span-8">
 			<DashboardReviewCtaCard summary={srsSummary} />
+			<DashboardModuleProgressCard progress={learningProgress} />
 			<DashboardJlptMasteryCard stats={srsStats} />
 			<DashboardActivityHeatmap heatmap={activityHeatmap} />
 		</div>

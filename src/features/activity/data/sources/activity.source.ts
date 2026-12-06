@@ -1,5 +1,11 @@
 import { requestJson } from '$lib/http/request-json';
-import type { ActivityHeatmap, ActivityTodaySummary } from '../../domain/entities/activity.entity';
+import type {
+	ActivityHeatmap,
+	ActivityTodaySummary,
+	LearningProgress,
+	PracticeCompletePayload,
+	PracticeCompleteResult
+} from '../../domain/entities/activity.entity';
 
 type ApiPayload<T> = { success?: boolean; data: T; error?: string; message?: string };
 
@@ -17,6 +23,28 @@ export class ActivitySource {
 			await requestJson<ApiPayload<ActivityHeatmap>>(
 				this.fetcher,
 				`/api/v1/activity/heatmap?days=${clampedDays}`
+			)
+		).data;
+	}
+
+	async completePractice(payload: PracticeCompletePayload): Promise<PracticeCompleteResult> {
+		return (
+			await requestJson<ApiPayload<PracticeCompleteResult>>(
+				this.fetcher,
+				'/api/v1/practice/complete',
+				{
+					method: 'POST',
+					body: JSON.stringify(payload)
+				}
+			)
+		).data;
+	}
+
+	async getLearningProgress(): Promise<LearningProgress> {
+		return (
+			await requestJson<ApiPayload<LearningProgress>>(
+				this.fetcher,
+				'/api/v1/activity/learning-progress'
 			)
 		).data;
 	}

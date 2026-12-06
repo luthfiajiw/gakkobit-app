@@ -10,6 +10,11 @@ Administrative capabilities belong to the same feature as their student counterp
 | course   | Courses, modules, lessons, levels, catalog, prerequisites, ordering, lesson authoring and sanitized previews |
 | question | Question sets, questions/options, publication versions, kana templates and template previews                 |
 | kotoba   | Topics, vocabulary, private media, uploads and the editor notice context                                     |
+| kanji    | Published kanji catalog, 20-kanji SRS sets, stroke animation/writing practice, admin curation & 214 radicals |
+| grammar  | Bunpou topics/points/examples, sentence-order & JLPT ★ exercises, SRS grammar cards & admin HTML curation    |
+| reading  | Dokkai passages, furigana/popup reader, comprehension quiz, Kagome preview & token override admin editor     |
+| listening | Choukai listening sets, practice/simulation player, multi-speaker transcripts, media uploads & TTS render   |
+| speaking | Shadowing cross-module deck, browser Azure Pronunciation Assessment & embedded speaking practice panels     |
 | user     | User listing and role changes                                                                                |
 
 Preserve each feature's domain/data/presentation layout. Existing source and repository implementations also implement their feature's narrow administrative repository contract. Student repository interfaces remain independent of administrative capabilities. Kotoba retains its existing repository structure.

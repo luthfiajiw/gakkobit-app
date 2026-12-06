@@ -1,0 +1,57 @@
+import { redirect } from '@sveltejs/kit';
+import { speakingRepository } from '$dependencies/speaking.dependency';
+import {
+	isSpeakingLevel,
+	isSpeakingSourceType,
+	SpeakingApiError,
+	type SpeakingLevel
+} from '$features/speaking/domain/entities/speaking.entity';
+import type { SpeakingSourceFilter } from '$features/speaking/presentation/models/shadowing-practice.model';
+import { defaultPaginationMeta, parsePaginationParams } from '$lib/models/pagination.model';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async (event) => {
+	const rawLevel = event.url.searchParams.get('level');
+	const selectedLevel: SpeakingLevel | 'all' = isSpeakingLevel(rawLevel) ? rawLevel : 'all';
+
+	const rawSource = event.url.searchParams.get('source');
+	const selectedSource: SpeakingSourceFilter = isSpeakingSourceType(rawSource) ? rawSource : 'all';
+
+	const pagination = parsePaginationParams(event.url);
+	const limit = event.url.searchParams.has('limit') ? pagination.limit : 12;
+
+	try {
+		const [deck, quota] = await Promise.all([
+			speakingRepository.listShadowing({
+				level: selectedLevel === 'all' ? undefined : selectedLevel,
+				source: selectedSource,
+				page: pagination.page,
+				limit
+			}),
+			speakingRepository.getQuota()
+		]);
+		return {
+			items: deck.items,
+			meta: deck.meta,
+			quota,
+			selectedLevel,
+			selectedSource,
+			loadError: null
+		};
+	} catch (cause) {
+		if (cause instanceof SpeakingApiError && cause.status === 401) {
+			redirect(303, '/signin');
+		}
+		return {
+			items: [],
+			meta: defaultPaginationMeta(0, limit, pagination.page),
+			quota: null,
+			selectedLevel,
+			selectedSource,
+			loadError:
+				cause instanceof Error
+					? cause.message
+					: 'Gagal memuat daftar shadowing. Silakan coba lagi.'
+		};
+	}
+};

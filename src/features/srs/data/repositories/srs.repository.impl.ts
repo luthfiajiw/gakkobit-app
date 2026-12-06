@@ -1,4 +1,6 @@
 import type {
+	SrsEnrollPayload,
+	SrsEnrollmentStatus,
 	SrsSession,
 	SrsStats,
 	SrsSummary,
@@ -26,6 +28,10 @@ export class SrsRepositoryImpl implements SrsRepository {
 
 	submitReview(payload: SubmitSrsReviewPayload): Promise<SubmitSrsReviewResult> {
 		return this.source.submitReview(payload);
+	}
+
+	enroll(payload: SrsEnrollPayload): Promise<SrsEnrollmentStatus> {
+		return this.source.enroll(payload);
 	}
 
 	getTopicStatus(topicId: string): Promise<SrsTopicEnrollmentStatus> {

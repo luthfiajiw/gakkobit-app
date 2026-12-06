@@ -1,5 +1,7 @@
 import { requestJson } from '$lib/http/request-json';
 import type {
+	SrsEnrollPayload,
+	SrsEnrollmentStatus,
 	SrsSession,
 	SrsStats,
 	SrsSummary,
@@ -43,6 +45,15 @@ export class SrsSource {
 			await this.srsRequest<ApiPayload<SrsTopicEnrollmentStatus>>(
 				`/topics/${encodeURIComponent(topicId)}/status`
 			)
+		).data;
+	}
+
+	async enroll(payload: SrsEnrollPayload): Promise<SrsEnrollmentStatus> {
+		return (
+			await this.srsRequest<ApiPayload<SrsEnrollmentStatus>>('/enrollments', {
+				method: 'POST',
+				body: JSON.stringify(payload)
+			})
 		).data;
 	}
 

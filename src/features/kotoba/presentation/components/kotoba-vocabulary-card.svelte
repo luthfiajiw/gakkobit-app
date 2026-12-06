@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LoaderCircleIcon, SquareIcon, Volume2Icon } from 'lucide-svelte';
+	import { LoaderCircleIcon, MicIcon, SquareIcon, Volume2Icon } from 'lucide-svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -13,13 +13,17 @@
 		number,
 		isPlaying,
 		isLoading = false,
-		onPlay
+		onPlay,
+		onPracticeWord,
+		onPracticeExample
 	}: {
 		vocabulary: KotobaVocabulary;
 		number: number;
 		isPlaying: boolean;
 		isLoading?: boolean;
 		onPlay: () => void;
+		onPracticeWord?: () => void;
+		onPracticeExample?: () => void;
 	} = $props();
 
 	const hasSpeechText = $derived(Boolean(resolveJapaneseSpeechText(vocabulary)));
@@ -78,32 +82,65 @@
 					>
 						{kotobaTypeLabels[vocabulary.type]}
 					</Badge>
-					<Button
-						size="icon"
-						class="size-10"
-						disabled={!hasSpeechText}
-						aria-label={isLoading
-							? `Memuat pelafalan ${vocabulary.romaji}`
-							: `${isPlaying ? 'Hentikan' : 'Dengarkan'} pelafalan ${vocabulary.romaji}`}
-						aria-pressed={isActive}
-						aria-busy={isLoading}
-						onclick={onPlay}
-					>
-						{#if isLoading}
-							<LoaderCircleIcon class="size-4 animate-spin" aria-hidden="true" />
-						{:else if isPlaying}
-							<SquareIcon class="size-4 fill-current" aria-hidden="true" />
-						{:else}
-							<Volume2Icon class="size-4" aria-hidden="true" />
+					<div class="flex items-center gap-1.5">
+						{#if onPracticeWord}
+							<Button
+								type="button"
+								variant="outline"
+								size="icon"
+								class="size-10"
+								disabled={!hasSpeechText}
+								aria-label={`Latih pelafalan kata ${vocabulary.romaji}`}
+								title="Latih pelafalan kata"
+								data-practice-kotoba-word={vocabulary.id}
+								onclick={onPracticeWord}
+							>
+								<MicIcon class="size-4" aria-hidden="true" />
+							</Button>
 						{/if}
-					</Button>
+						<Button
+							size="icon"
+							class="size-10"
+							disabled={!hasSpeechText}
+							aria-label={isLoading
+								? `Memuat pelafalan ${vocabulary.romaji}`
+								: `${isPlaying ? 'Hentikan' : 'Dengarkan'} pelafalan ${vocabulary.romaji}`}
+							aria-pressed={isActive}
+							aria-busy={isLoading}
+							onclick={onPlay}
+						>
+							{#if isLoading}
+								<LoaderCircleIcon class="size-4 animate-spin" aria-hidden="true" />
+							{:else if isPlaying}
+								<SquareIcon class="size-4 fill-current" aria-hidden="true" />
+							{:else}
+								<Volume2Icon class="size-4" aria-hidden="true" />
+							{/if}
+						</Button>
+					</div>
 				</div>
 			</div>
-			<div class="rounded-xl bg-primary/5 px-3.5 py-2.5">
-				<p class="text-sm leading-relaxed sm:text-base" lang="ja">{vocabulary.example.japanese}</p>
-				<p class="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-					{vocabulary.example.indonesian}
-				</p>
+			<div class="flex items-start justify-between gap-2 rounded-xl bg-primary/5 px-3.5 py-2.5">
+				<div class="min-w-0 flex-1">
+					<p class="text-sm leading-relaxed sm:text-base" lang="ja">{vocabulary.example.japanese}</p>
+					<p class="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+						{vocabulary.example.indonesian}
+					</p>
+				</div>
+				{#if onPracticeExample && vocabulary.example.japanese.trim()}
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon"
+						class="size-8 shrink-0 text-muted-foreground hover:text-primary"
+						aria-label={`Latih pelafalan contoh kalimat ${vocabulary.romaji}`}
+						title="Latih pelafalan contoh kalimat"
+						data-practice-kotoba-example={vocabulary.id}
+						onclick={onPracticeExample}
+					>
+						<MicIcon class="size-4" aria-hidden="true" />
+					</Button>
+				{/if}
 			</div>
 		</div>
 	</Card.Content>

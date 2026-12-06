@@ -15,12 +15,20 @@
 	import {
 		ArrowLeftIcon,
 		LoaderCircleIcon,
+		MicIcon,
 		PauseIcon,
 		PlayIcon,
 		SkipBackIcon,
 		SkipForwardIcon,
 		Volume2Icon
 	} from 'lucide-svelte';
+	import PronunciationPracticeDialog, {
+		type SpeakingPracticeTarget
+	} from '$features/speaking/presentation/components/pronunciation-practice-dialog.svelte';
+	import {
+		kotobaExampleItemKey,
+		kotobaWordItemKey
+	} from '$features/speaking/domain/entities/speaking.entity';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -43,6 +51,32 @@
 	let player: KotobaPlayer | undefined;
 	let disposed = false;
 	let playlistRunId = 0;
+	let practiceOpen = $state(false);
+	let practiceTarget = $state<SpeakingPracticeTarget | null>(null);
+
+	function openPractice(mode: 'word' | 'example'): void {
+		if (!currentWord) return;
+		stopPlayback();
+		if (mode === 'example' && currentWord.example.japanese.trim()) {
+			practiceTarget = {
+				sourceType: 'kotoba',
+				itemKey: kotobaExampleItemKey(currentWord.id),
+				level: topic.level,
+				referenceText: currentWord.example.japanese.trim(),
+				translationId: currentWord.example.indonesian
+			};
+		} else {
+			practiceTarget = {
+				sourceType: 'kotoba',
+				itemKey: kotobaWordItemKey(currentWord.id),
+				level: topic.level,
+				referenceText: currentWord.kanji.trim() || currentWord.hiragana.trim(),
+				furigana: currentWord.furigana,
+				translationId: currentWord.translation
+			};
+		}
+		practiceOpen = true;
+	}
 
 	const query = $derived(parseKotobaVocabularyQuery(page.url.searchParams));
 	const items = $derived(filterKotobaVocabulary(topic.vocabulary, query));
@@ -331,28 +365,53 @@
 					</div>
 				{/if}
 
-				<!-- Listen Again Single Word Replay Button -->
-				<Button
-					variant="ghost"
-					size="sm"
-					class="h-8 gap-2 font-bold tracking-wider text-primary uppercase"
-					disabled={!canReplayCurrent}
-					aria-busy={isLoadingCurrent}
-					onclick={replayCurrentWord}
-					aria-label={`Dengarkan ulang pelafalan ${currentWord.romaji}`}
-				>
-					{#if isLoadingCurrent && !isPlaying}
-						<LoaderCircleIcon
-							data-icon="inline-start"
-							class="size-4 animate-spin"
-							aria-hidden="true"
-						/>
-						Memuat Suara…
-					{:else}
-						<Volume2Icon data-icon="inline-start" class="size-4" aria-hidden="true" />
-						Dengarkan Ulang
+				<!-- Listen Again & Practice Pronunciation Buttons -->
+				<div class="flex flex-wrap items-center justify-center gap-2">
+					<Button
+						variant="ghost"
+						size="sm"
+						class="h-8 gap-2 font-bold tracking-wider text-primary uppercase"
+						disabled={!canReplayCurrent}
+						aria-busy={isLoadingCurrent}
+						onclick={replayCurrentWord}
+						aria-label={`Dengarkan ulang pelafalan ${currentWord.romaji}`}
+					>
+						{#if isLoadingCurrent && !isPlaying}
+							<LoaderCircleIcon
+								data-icon="inline-start"
+								class="size-4 animate-spin"
+								aria-hidden="true"
+							/>
+							Memuat Suara…
+						{:else}
+							<Volume2Icon data-icon="inline-start" class="size-4" aria-hidden="true" />
+							Dengarkan Ulang
+						{/if}
+					</Button>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						class="h-8 gap-1.5"
+						disabled={!canReplayCurrent}
+						onclick={() => openPractice('word')}
+					>
+						<MicIcon class="size-3.5" aria-hidden="true" />
+						Latih Kata
+					</Button>
+					{#if currentWord.example.japanese.trim()}
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							class="h-8 gap-1.5"
+							onclick={() => openPractice('example')}
+						>
+							<MicIcon class="size-3.5" aria-hidden="true" />
+							Latih Kalimat
+						</Button>
 					{/if}
-				</Button>
+				</div>
 
 				<!-- Navigation & Transport Controls -->
 				<div
@@ -433,3 +492,5 @@
 		</Card.Root>
 	{/if}
 </div>
+
+<PronunciationPracticeDialog bind:open={practiceOpen} target={practiceTarget} />

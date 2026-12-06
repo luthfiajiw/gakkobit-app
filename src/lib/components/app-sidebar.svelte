@@ -15,6 +15,9 @@
 	import {
 		House,
 		BookOpen,
+		BookOpenText,
+		GraduationCap,
+		Headphones,
 		Zap,
 		BookText,
 		Languages,
@@ -25,6 +28,7 @@
 		Users,
 		ArrowUpRight,
 		ArrowDownLeft,
+		PenTool,
 		Store,
 		Tag
 	} from 'lucide-svelte';
@@ -41,6 +45,10 @@
 		{ name: 'Kursus & Materi', url: '/admin/courses', icon: BookOpen },
 		{ name: 'Level & Harga', url: '/admin/levels', icon: Tag },
 		{ name: 'Kotoba', url: '/admin/kotoba', icon: Languages },
+		{ name: 'Kanji', url: '/admin/kanji', icon: PenTool },
+		{ name: 'Bunpou', url: '/admin/bunpou', icon: BookText },
+		{ name: 'Dokkai', url: '/admin/dokkai', icon: BookOpenText },
+		{ name: 'Choukai', url: '/admin/choukai', icon: Headphones },
 		{ name: 'Question Sets', url: '/admin/question-sets', icon: ClipboardCheck },
 		{ name: 'Template Kana', url: '/admin/kana-templates', icon: FileText },
 		{ name: 'Pengguna', url: '/admin/users', icon: Users }
@@ -58,9 +66,9 @@
 			icon: BookOpen
 		},
 		{
-			name: 'Kotoba',
-			url: '/kotoba',
-			icon: Languages
+			name: 'Belajar',
+			url: '/belajar',
+			icon: GraduationCap
 		},
 		{
 			name: 'Review',
@@ -69,7 +77,7 @@
 		},
 		{
 			name: 'Tata Bahasa',
-			url: '/tata-bahasa',
+			url: '/bunpou',
 			icon: BookText
 		},
 		{
@@ -141,6 +149,15 @@
 		if (url === '/dashboard') {
 			return currentPath === '/dashboard';
 		}
+		if (url === '/belajar') {
+			return (
+				currentPath.startsWith('/belajar') ||
+				currentPath.startsWith('/kanji') ||
+				currentPath.startsWith('/dokkai') ||
+				currentPath.startsWith('/choukai') ||
+				currentPath.startsWith('/shadowing')
+			);
+		}
 		return currentPath.startsWith(url);
 	}
 </script>
@@ -183,7 +200,7 @@
 									{...props}
 									onclick={() => goto(resolve(item.url as Pathname))}
 								>
-									{#if item.url === '/kotoba' || item.url === '/admin/kotoba'}
+									{#if item.url === '/belajar' || item.url === '/admin/kotoba'}
 										{#if active}
 											<span
 												aria-hidden="true"

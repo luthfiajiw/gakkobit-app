@@ -29,6 +29,34 @@ import {
 	createKotobaTopicSchema,
 	updateKotobaTopicSchema
 } from '$features/kotoba/domain/schemas/kotoba-request.schema';
+import {
+	srsEnrollRequestSchema,
+	submitSrsReviewRequestSchema
+} from '$features/srs/domain/schemas/srs-request.schema';
+import { practiceCompleteRequestSchema } from '$features/activity/domain/schemas/activity-request.schema';
+import {
+	updateKanjiAdminRequestSchema,
+	updateKanjiRadicalRequestSchema
+} from '$features/kanji/domain/schemas/kanji-request.schema';
+import {
+	createGrammarPointRequestSchema,
+	createGrammarTopicRequestSchema,
+	updateGrammarPointRequestSchema,
+	updateGrammarTopicRequestSchema
+} from '$features/grammar/domain/schemas/grammar-request.schema';
+import {
+	createReadingAdminRequestSchema,
+	previewReadingAdminRequestSchema,
+	updateReadingAdminRequestSchema
+} from '$features/reading/domain/schemas/reading-request.schema';
+import {
+	answerListeningItemRequestSchema,
+	createListeningSetAdminRequestSchema,
+	startListeningAttemptRequestSchema,
+	submitListeningAttemptRequestSchema,
+	updateListeningSetAdminRequestSchema
+} from '$features/listening/domain/schemas/listening-request.schema';
+import { recordSpeakingResultRequestSchema } from '$features/speaking/domain/schemas/speaking-request.schema';
 
 function requestSchema(method: string, pathname: string): z.ZodType | undefined {
 	if (method === 'POST') {
@@ -52,9 +80,33 @@ function requestSchema(method: string, pathname: string): z.ZodType | undefined 
 				return courseAdminLevelRequestSchema;
 			case '/api/v1/admin/kotoba/topics':
 				return createKotobaTopicSchema;
+			case '/api/v1/admin/grammar/topics':
+				return createGrammarTopicRequestSchema;
+			case '/api/v1/admin/grammar/points':
+				return createGrammarPointRequestSchema;
+			case '/api/v1/admin/readings/preview':
+				return previewReadingAdminRequestSchema;
+			case '/api/v1/admin/readings':
+				return createReadingAdminRequestSchema;
+			case '/api/v1/admin/listening/sets':
+				return createListeningSetAdminRequestSchema;
+			case '/api/v1/srs/enrollments':
+				return srsEnrollRequestSchema;
+			case '/api/v1/srs/reviews':
+				return submitSrsReviewRequestSchema;
+			case '/api/v1/practice/complete':
+				return practiceCompleteRequestSchema;
+			case '/api/v1/speaking/results':
+				return recordSpeakingResultRequestSchema;
 		}
 		if (/^\/api\/v1\/question-sets\/[^/]+\/attempts\/[^/]+\/submit$/.test(pathname))
 			return submitAttemptRequestSchema;
+		if (/^\/api\/v1\/listening\/sets\/[^/]+\/attempts$/.test(pathname))
+			return startListeningAttemptRequestSchema;
+		if (/^\/api\/v1\/listening\/attempts\/[^/]+\/answer$/.test(pathname))
+			return answerListeningItemRequestSchema;
+		if (/^\/api\/v1\/listening\/attempts\/[^/]+\/submit$/.test(pathname))
+			return submitListeningAttemptRequestSchema;
 		const reorder = pathname.match(/^\/api\/v1\/admin\/([^/]+)\/reorder$/);
 		const reorderKind = reorder && courseAdminContentKind(reorder[1]);
 		if (reorderKind === 'module' || reorderKind === 'lesson')
@@ -62,6 +114,17 @@ function requestSchema(method: string, pathname: string): z.ZodType | undefined 
 	}
 	if (method === 'PUT') {
 		if (/^\/api\/v1\/admin\/kotoba\/topics\/[^/]+$/.test(pathname)) return updateKotobaTopicSchema;
+		if (/^\/api\/v1\/admin\/kanji\/radicals\/[^/]+$/.test(pathname))
+			return updateKanjiRadicalRequestSchema;
+		if (/^\/api\/v1\/admin\/kanji\/[^/]+$/.test(pathname)) return updateKanjiAdminRequestSchema;
+		if (/^\/api\/v1\/admin\/grammar\/topics\/[^/]+$/.test(pathname))
+			return updateGrammarTopicRequestSchema;
+		if (/^\/api\/v1\/admin\/grammar\/points\/[^/]+$/.test(pathname))
+			return updateGrammarPointRequestSchema;
+		if (/^\/api\/v1\/admin\/readings\/[^/]+$/.test(pathname))
+			return updateReadingAdminRequestSchema;
+		if (/^\/api\/v1\/admin\/listening\/sets\/[^/]+$/.test(pathname))
+			return updateListeningSetAdminRequestSchema;
 		if (/^\/api\/v1\/courses\/[^/]+\/modules\/[^/]+\/progress$/.test(pathname))
 			return updateModuleProgressSchema;
 		if (/^\/api\/v1\/lessons\/[^/]+\/progress$/.test(pathname)) return updateLessonProgressSchema;

@@ -1,8 +1,11 @@
 import type {
+	SrsRating,
 	SrsSession,
 	SrsSessionCard,
+	SubmitSrsReviewPayload,
 	SubmitSrsReviewResult
 } from '../../domain/entities/srs.entity';
+import { resolveSrsCardItemType } from './srs-card-dispatcher.model';
 
 export const DEFAULT_REQUEUE_OFFSET = 3;
 export const MAX_REVIEW_DURATION_MS = 600_000;
@@ -23,12 +26,55 @@ export interface SrsReviewSessionState {
 	newRemainingFromServer: number;
 }
 
+export function getSrsCardItemId(
+	card: Pick<SrsSessionCard, 'item_id' | 'vocabulary_id'>
+): string {
+	return card.item_id?.trim() || card.vocabulary_id;
+}
+
+export function getSrsCardIdentityKey(
+	card: Pick<SrsSessionCard, 'item_type' | 'item_id' | 'vocabulary_id'>
+): string {
+	const itemType = resolveSrsCardItemType(card);
+	const itemId = getSrsCardItemId(card);
+	return itemType === 'vocabulary' ? itemId : `${itemType}:${itemId}`;
+}
+
+export function buildSubmitSrsReviewPayload(
+	card: Pick<SrsSessionCard, 'item_type' | 'item_id' | 'vocabulary_id'>,
+	rating: SrsRating,
+	durationMs: number,
+	idempotencyKey: string
+): SubmitSrsReviewPayload {
+	const itemType = resolveSrsCardItemType(card);
+	const itemId = getSrsCardItemId(card);
+
+	if (itemType === 'vocabulary') {
+		return {
+			item_type: 'vocabulary',
+			item_id: itemId,
+			vocabulary_id: itemId,
+			rating,
+			duration_ms: durationMs,
+			idempotency_key: idempotencyKey
+		};
+	}
+
+	return {
+		item_type: itemType,
+		item_id: itemId,
+		rating,
+		duration_ms: durationMs,
+		idempotency_key: idempotencyKey
+	};
+}
+
 export function createReviewSessionState(session: SrsSession): SrsReviewSessionState {
 	const cards = session.cards ?? [];
 	return {
 		queue: [...cards],
 		initialCount: cards.length,
-		initialDueIds: cards.filter((card) => !card.is_new).map((card) => card.vocabulary_id),
+		initialDueIds: cards.filter((card) => !card.is_new).map((card) => getSrsCardIdentityKey(card)),
 		completedUniqueIds: [],
 		reviewedCount: 0,
 		correctCount: 0,
@@ -48,10 +94,8 @@ export function shouldDecrementDueCount(
 	result: SubmitSrsReviewResult
 ): boolean {
 	if (result.requeue_in_session) return false;
-	return (
-		state.initialDueIds.includes(card.vocabulary_id) &&
-		!state.completedUniqueIds.includes(card.vocabulary_id)
-	);
+	const key = getSrsCardIdentityKey(card);
+	return state.initialDueIds.includes(key) && !state.completedUniqueIds.includes(key);
 }
 
 export function applyReviewResult(
@@ -62,6 +106,7 @@ export function applyReviewResult(
 ): SrsReviewSessionState {
 	const [, ...restQueue] = state.queue;
 	const nextQueue = [...restQueue];
+	const key = getSrsCardIdentityKey(card);
 
 	let completedUniqueIds = state.completedUniqueIds;
 	if (result.requeue_in_session) {
@@ -73,8 +118,8 @@ export function applyReviewResult(
 		};
 		const insertIndex = Math.min(Math.max(1, requeueOffset), nextQueue.length);
 		nextQueue.splice(insertIndex, 0, requeuedCard);
-	} else if (!completedUniqueIds.includes(card.vocabulary_id)) {
-		completedUniqueIds = [...completedUniqueIds, card.vocabulary_id];
+	} else if (!completedUniqueIds.includes(key)) {
+		completedUniqueIds = [...completedUniqueIds, key];
 	}
 
 	return {

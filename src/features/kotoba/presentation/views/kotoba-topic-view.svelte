@@ -39,6 +39,13 @@
 	} from '../../data/kotoba-topic-detail';
 	import KotobaTopicHeroBanner from '../components/kotoba-topic-hero-banner.svelte';
 	import KotobaVocabularyCard from '../components/kotoba-vocabulary-card.svelte';
+	import PronunciationPracticeDialog, {
+		type SpeakingPracticeTarget
+	} from '$features/speaking/presentation/components/pronunciation-practice-dialog.svelte';
+	import {
+		kotobaExampleItemKey,
+		kotobaWordItemKey
+	} from '$features/speaking/domain/entities/speaking.entity';
 
 	let {
 		topic: initial,
@@ -67,6 +74,35 @@
 	let player: KotobaPlayer | undefined;
 	let disposed = false;
 	let refreshing: Promise<void> | null = null;
+	let practiceOpen = $state(false);
+	let practiceTarget = $state<SpeakingPracticeTarget | null>(null);
+
+	function openPracticeWord(word: KotobaVocabulary): void {
+		stopPlayback();
+		practiceTarget = {
+			sourceType: 'kotoba',
+			itemKey: kotobaWordItemKey(word.id),
+			level: topic.level,
+			referenceText: word.kanji.trim() || word.hiragana.trim(),
+			furigana: word.furigana,
+			translationId: word.translation
+		};
+		practiceOpen = true;
+	}
+
+	function openPracticeExample(word: KotobaVocabulary): void {
+		const sentence = word.example.japanese.trim();
+		if (!sentence) return;
+		stopPlayback();
+		practiceTarget = {
+			sourceType: 'kotoba',
+			itemKey: kotobaExampleItemKey(word.id),
+			level: topic.level,
+			referenceText: sentence,
+			translationId: word.example.indonesian
+		};
+		practiceOpen = true;
+	}
 
 	const sortOptions = kotobaSortOptions;
 	const sortLabel = $derived(sortOptions.find((option) => option.value === sort)?.label);
@@ -329,6 +365,8 @@
 						playingId === vocabulary.id || loadingId === vocabulary.id
 							? stopPlayback()
 							: playVocabulary([vocabulary])}
+					onPracticeWord={() => openPracticeWord(vocabulary)}
+					onPracticeExample={() => openPracticeExample(vocabulary)}
 				/>
 			{:else}
 				<div
@@ -394,3 +432,5 @@
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
+
+<PronunciationPracticeDialog bind:open={practiceOpen} target={practiceTarget} />
