@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import logoFull from '$lib/assets/images/gakkobit-full-logo.png';
+	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 
 	let {
 		user,

@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Dokkai (Membaca) - Gakkobit</title>
+	<title>Dokkai - Membaca - Gakkobit</title>
 	<meta
 		name="description"
 		content="Latih pemahaman bacaan bahasa Jepang (Dokkai) dengan furigana interaktif, popup arti kata, audio, dan soal pemahaman."

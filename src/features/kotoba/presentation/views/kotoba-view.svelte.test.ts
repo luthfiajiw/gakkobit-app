@@ -1,0 +1,153 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import type { KotobaTopic } from '../../data/kotoba-topics';
+import type { PaginationMeta } from '$lib/models/pagination.model';
+import KotobaView from './kotoba-view.svelte';
+import '../../../../routes/layout.css';
+
+const gotoMock = vi.hoisted(() => vi.fn());
+
+vi.mock('$app/navigation', () => ({ goto: gotoMock }));
+vi.mock('$app/paths', () => ({
+	resolve: (path: string, params?: Record<string, string>) => {
+		if (params?.id) return path.replace('/(protected)', '').replace('[id]', params.id);
+		return path;
+	}
+}));
+vi.mock('$app/state', () => ({
+	page: {
+		url: new URL('http://localhost/kotoba?level=N5')
+	}
+}));
+
+const sampleTopics: KotobaTopic[] = [
+	{
+		id: 'topic-1',
+		level: 'N5',
+		title: 'Sekolah',
+		description: 'Kosakata seputar lingkungan sekolah dan kegiatan belajar.',
+		category: 'Dasar',
+		vocabularyCount: 42,
+		exerciseCount: 0,
+		createdAt: 1700000000000
+	},
+	{
+		id: 'topic-2',
+		level: 'N5',
+		title: 'Keluarga',
+		description: 'Kosakata tentang anggota keluarga dan hubungan keluarga.',
+		category: 'Populer',
+		vocabularyCount: 28,
+		exerciseCount: 5,
+		createdAt: 1700000000001
+	}
+];
+
+const defaultMeta: PaginationMeta = {
+	page: 1,
+	limit: 12,
+	total: 2,
+	total_pages: 1
+};
+
+let mounted: ReturnType<typeof mount> | null = null;
+let target: HTMLDivElement | null = null;
+
+function renderView(overrides: Partial<Parameters<typeof KotobaView>[1]> = {}) {
+	target = document.createElement('div');
+	document.body.appendChild(target);
+	mounted = mount(KotobaView, {
+		target,
+		props: {
+			topics: sampleTopics,
+			meta: defaultMeta,
+			selectedLevel: 'N5',
+			selectedCategory: 'all',
+			selectedSort: 'newest',
+			initialSearch: '',
+			loadError: null,
+			...overrides
+		}
+	});
+	flushSync();
+}
+
+beforeEach(() => {
+	gotoMock.mockReset();
+});
+
+afterEach(() => {
+	if (mounted) {
+		unmount(mounted);
+		mounted = null;
+	}
+	target?.remove();
+	target = null;
+});
+
+describe('KotobaView', () => {
+	it('renders unified module header, SRS link, and topic cards', () => {
+		renderView();
+
+		expect(target?.textContent).not.toContain('Modul Kotoba (言葉)');
+		expect(target?.textContent).not.toContain('2 topik di level N5');
+		expect(target?.querySelector('a[href="/belajar"]')).not.toBeNull();
+		expect(target?.querySelector('h1')?.textContent?.trim()).toBe('Kotoba - Kosakata');
+		expect(target?.querySelector('a[href="/review"]')).not.toBeNull();
+		expect(target?.querySelector('a[href="/kotoba/topic-1"]')).not.toBeNull();
+		expect(target?.querySelector('a[href="/kotoba/topic-2"]')).not.toBeNull();
+		expect(target?.textContent).toContain('42 kosakata');
+		expect(target?.textContent).not.toContain('0 latihan');
+		expect(target?.textContent).toContain('5 latihan');
+	});
+
+	it('navigates with updated query params when selecting level, category, and search', () => {
+		renderView();
+
+		const n4Button = Array.from(target?.querySelectorAll('button') ?? []).find(
+			(btn) => btn.textContent?.trim() === 'N4'
+		);
+		n4Button?.click();
+		expect(gotoMock).toHaveBeenCalledWith('/kotoba?level=N4', {
+			keepFocus: true,
+			noScroll: true
+		});
+
+		gotoMock.mockReset();
+		const populerButton = Array.from(target?.querySelectorAll('button') ?? []).find(
+			(btn) => btn.textContent?.trim() === 'Populer'
+		);
+		populerButton?.click();
+		expect(gotoMock).toHaveBeenCalledWith('/kotoba?level=N5&category=Populer', {
+			keepFocus: true,
+			noScroll: true
+		});
+
+		gotoMock.mockReset();
+		const searchInput = target?.querySelector('input[type="search"]') as HTMLInputElement;
+		searchInput.value = 'sekolah';
+		searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+		const form = target?.querySelector('form');
+		form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+		expect(gotoMock).toHaveBeenCalledWith('/kotoba?level=N5&search=sekolah', {
+			keepFocus: true,
+			noScroll: true
+		});
+	});
+
+	it('renders loadError alert and empty state cleanly', () => {
+		renderView({
+			topics: [],
+			meta: { page: 1, limit: 12, total: 0, total_pages: 1 },
+			loadError: 'Gagal memuat daftar topik kotoba.',
+			initialSearch: 'xyz'
+		});
+
+		expect(target?.querySelector('[role="alert"]')?.textContent).toContain(
+			'Gagal memuat daftar topik kotoba.'
+		);
+		expect(target?.querySelector('[role="status"]')?.textContent).toContain(
+			'Topik tidak ditemukan'
+		);
+	});
+});

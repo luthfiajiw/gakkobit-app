@@ -1,7 +1,7 @@
 <script lang="ts">
 	import RegisterView from '$features/auth/presentation/register-view.svelte';
 	import bgImg from '$lib/assets/images/signin-bg.png';
-	import logo from '$lib/assets/images/gakkobit-full-logo.png';
+	import logo from '$lib/assets/images/gakkobit-full-logo.webp';
 </script>
 
 <svelte:head>

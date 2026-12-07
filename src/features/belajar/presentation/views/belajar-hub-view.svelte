@@ -42,15 +42,6 @@
 <div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div class="flex flex-col gap-1.5">
-			<div class="flex flex-wrap items-center gap-2">
-				<Badge variant="secondary" class="h-auto gap-1.5 px-3 py-1 text-xs font-semibold">
-					<Sparkles class="size-3.5 text-primary" aria-hidden="true" />
-					Hub Pembelajaran Bahasa Jepang
-				</Badge>
-				<span class="text-xs font-medium text-muted-foreground">
-					{activeCount} dari {BELAJAR_MODULES.length} modul aktif
-				</span>
-			</div>
 			<h1
 				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 			>
@@ -62,7 +53,11 @@
 			</p>
 		</div>
 
-		<Button href={resolve('/review')} variant={dueCount > 0 ? 'default' : 'outline'} class="gap-2 self-start sm:self-auto">
+		<Button
+			href={resolve('/review')}
+			variant={dueCount > 0 ? 'default' : 'outline'}
+			class="gap-2 self-start sm:self-auto"
+		>
 			<Layers class="size-4" aria-hidden="true" />
 			{#if dueCount > 0}
 				Review SRS ({dueCount} jatuh tempo)
@@ -80,13 +75,11 @@
 				{@const active = isBelajarModuleActive(module)}
 				<Card.Root
 					class={cn(
-						'relative flex h-full flex-col justify-between overflow-hidden transition-all',
-						active
-							? 'border-primary/30 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md'
-							: 'border-dashed bg-card/75'
+						'relative flex h-full flex-col justify-between overflow-hidden',
+						active ? 'border-primary/30' : 'border-dashed bg-card/75'
 					)}
 				>
-					<Card.Content class="flex flex-col gap-4 pt-6">
+					<Card.Content class="flex flex-col gap-4">
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex items-center gap-3">
 								<div
@@ -102,18 +95,9 @@
 									<span class="text-xs font-medium text-muted-foreground">
 										{module.categoryLabel}
 									</span>
-									<div class="flex items-baseline gap-2">
-										<h2 class="text-xl font-bold tracking-tight text-foreground">
-											{module.title}
-										</h2>
-										<span
-											class="text-sm font-medium text-muted-foreground/80"
-											lang="ja"
-											aria-hidden="true"
-										>
-											{module.japaneseTitle}
-										</span>
-									</div>
+									<h2 class="text-xl font-bold tracking-tight text-foreground">
+										{module.title}
+									</h2>
 								</div>
 							</div>
 
@@ -155,7 +139,9 @@
 						</ul>
 					</Card.Content>
 
-					<Card.Footer class="flex items-center justify-end border-t border-border/50 bg-muted/20 py-4">
+					<Card.Footer
+						class="flex items-center justify-end border-t border-border/50 bg-muted/20 py-4"
+					>
 						{#if active && module.href}
 							<Button
 								href={resolve(module.href as Pathname)}

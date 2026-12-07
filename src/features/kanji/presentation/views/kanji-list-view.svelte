@@ -20,6 +20,7 @@
 	import KanjiLicenseAttribution from '../components/kanji-license-attribution.svelte';
 	import {
 		AlertCircle,
+		ArrowLeft,
 		ArrowRight,
 		BookOpen,
 		CheckCircle2,
@@ -138,18 +139,15 @@
 <div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div class="flex flex-col gap-1.5">
-			<div class="flex flex-wrap items-center gap-2">
-				<Badge
-					variant="outline"
-					class="gap-1.5 border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
-				>
-					<PenTool class="size-3.5" aria-hidden="true" />
-					Modul Kanji (漢字)
-				</Badge>
-				<span class="text-xs font-medium text-muted-foreground tabular-nums">
-					{meta.total} kanji · {sets.length} set SRS di {selectedLevel}
-				</span>
-			</div>
+			<Button
+				variant="outline"
+				size="icon"
+				href={resolve('/belajar')}
+				aria-label="Kembali ke halaman Belajar"
+				class="mb-1"
+			>
+				<ArrowLeft />
+			</Button>
 			<h1
 				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 			>
@@ -184,7 +182,11 @@
 			{/each}
 		</div>
 
-		<div class="inline-flex rounded-xl border bg-card p-1" role="tablist" aria-label="Tampilan kanji">
+		<div
+			class="inline-flex rounded-xl border bg-card p-1"
+			role="tablist"
+			aria-label="Tampilan kanji"
+		>
 			<button
 				type="button"
 				role="tab"
@@ -275,12 +277,12 @@
 					{#each items as kanji (kanji.id)}
 						<a
 							href={resolve('/(protected)/kanji/[id]', { id: kanji.id })}
-							class="group block focus-visible:outline-none"
+							class="block focus-visible:outline-none"
 						>
 							<Card.Root
-								class="flex h-full flex-col justify-between transition-all group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring"
+								class="flex h-full flex-col justify-between"
 							>
-								<Card.Content class="flex flex-col gap-3 pt-5">
+								<Card.Content class="flex flex-col gap-3">
 									<div class="flex items-start justify-between gap-2">
 										<span
 											class="flex size-16 items-center justify-center rounded-2xl border border-amber-200/80 bg-amber-50/70 text-4xl font-bold text-foreground dark:border-amber-900/50 dark:bg-amber-950/30"
@@ -300,7 +302,10 @@
 										<h2 class="line-clamp-2 text-base font-bold text-foreground">
 											{kanji.meanings_id.join(', ')}
 										</h2>
-										<div class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted-foreground" lang="ja">
+										<div
+											class="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted-foreground"
+											lang="ja"
+										>
 											{#if kanji.onyomi.length > 0}
 												<span>On: {kanji.onyomi.slice(0, 2).join('・')}</span>
 											{/if}
@@ -310,10 +315,14 @@
 										</div>
 									</div>
 								</Card.Content>
-								<Card.Footer class="flex items-center justify-between border-t border-border/50 py-3 text-xs text-muted-foreground">
+								<Card.Footer
+									class="flex items-center justify-between border-t border-border/50 py-3 text-xs text-muted-foreground"
+								>
 									<span>
 										{#if kanji.radical}
-											Radikal <strong class="text-foreground" lang="ja">{kanji.radical.character}</strong>
+											Radikal <strong class="text-foreground" lang="ja">
+												{kanji.radical.character}
+											</strong>
 										{:else}
 											Urutan #{kanji.order_index}
 										{/if}
@@ -445,7 +454,9 @@
 								{/if}
 
 								{#if set.enrolled}
-									<div class="grid grid-cols-4 gap-2 rounded-xl border bg-muted/30 p-3 text-center text-xs">
+									<div
+										class="grid grid-cols-4 gap-2 rounded-xl border bg-muted/30 p-3 text-center text-xs"
+									>
 										<div>
 											<p class="text-muted-foreground">Jatuh Tempo</p>
 											<p class="mt-0.5 text-sm font-bold text-primary tabular-nums">
@@ -464,7 +475,9 @@
 										</div>
 										<div>
 											<p class="text-muted-foreground">Dikuasai</p>
-											<p class="mt-0.5 text-sm font-bold text-emerald-600 tabular-nums dark:text-emerald-400">
+											<p
+												class="mt-0.5 text-sm font-bold text-emerald-600 tabular-nums dark:text-emerald-400"
+											>
 												{set.mastered_cards}
 											</p>
 										</div>
@@ -472,7 +485,9 @@
 								{/if}
 							</Card.Content>
 
-							<Card.Footer class="flex items-center justify-end gap-2 border-t border-border/50 py-4">
+							<Card.Footer
+								class="flex items-center justify-end gap-2 border-t border-border/50 py-4"
+							>
 								{#if set.enrolled}
 									<Button href={resolve('/review')} class="gap-2">
 										<Layers class="size-4" />

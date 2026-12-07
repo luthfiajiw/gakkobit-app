@@ -78,7 +78,7 @@
 
 <div class="flex flex-col space-y-6">
 	<ManagementPageHeader
-		title="Dokkai (Bacaan)"
+		title="Dokkai - Bacaan"
 		description="Kelola teks bacaan bahasa Jepang, tokenisasi furigana & arti kata otomatis, terjemahan per paragraf, dan soal pemahaman."
 	/>
 

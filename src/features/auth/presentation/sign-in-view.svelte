@@ -16,7 +16,7 @@
 	import { capitalizeFirst } from '$lib/utils';
 	import { signInUseCase } from '$dependencies/auth.dependency';
 	import { resolve } from '$app/paths';
-	import logo from '$lib/assets/images/gakkobit-full-logo.png';
+	import logo from '$lib/assets/images/gakkobit-full-logo.webp';
 	import GoogleSignInButton from './components/google-sign-in-button.svelte';
 
 	let serverError = $state<string | null>(null);
@@ -36,7 +36,9 @@
 					password: value.password
 				});
 
-				await goto(resolve(result.data.role === 'Admin' ? '/admin' : '/dashboard'), { invalidateAll: true });
+				await goto(resolve(result.data.role === 'Admin' ? '/admin' : '/dashboard'), {
+					invalidateAll: true
+				});
 			} catch (err) {
 				serverError =
 					err instanceof DomainError

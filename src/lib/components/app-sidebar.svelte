@@ -9,8 +9,8 @@
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
 	import { cn } from '$lib/utils.js';
-	import logo from '$lib/assets/images/gakkobit-logo.png';
-	import logoFull from '$lib/assets/images/gakkobit-full-logo.png';
+	import logo from '$lib/assets/images/gakkobit-logo.webp';
+	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 	import kanjiIcon from '$lib/assets/icons/kanji.svg';
 	import {
 		House,

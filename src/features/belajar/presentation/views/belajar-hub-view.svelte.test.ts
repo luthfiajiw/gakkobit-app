@@ -33,5 +33,17 @@ describe('BelajarHubView', () => {
 
 		const disabledButtons = target.querySelectorAll('button[disabled]');
 		expect(disabledButtons.length).toBe(0);
+
+		const cardHeadings = Array.from(target.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+		expect(cardHeadings).toEqual(['Kotoba', 'Kanji', 'Bunpou', 'Dokkai', 'Choukai', 'Shadowing']);
+		expect(target.textContent).not.toContain('言葉');
+		expect(target.textContent).not.toContain('漢字');
+
+		const cards = Array.from(target.querySelectorAll('[data-slot="card"]'));
+		expect(cards.length).toBe(6);
+		for (const card of cards) {
+			expect(card.className).not.toContain('hover:-translate-y-0.5');
+			expect(card.className).not.toContain('hover:shadow-md');
+		}
 	});
 });

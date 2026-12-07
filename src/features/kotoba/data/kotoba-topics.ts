@@ -1,6 +1,7 @@
 export const kotobaLevels = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
 export type KotobaLevel = (typeof kotobaLevels)[number];
-export type KotobaCategory = 'Dasar' | 'Populer' | 'Pemula';
+export const kotobaCategories = ['Dasar', 'Populer', 'Pemula'] as const;
+export type KotobaCategory = (typeof kotobaCategories)[number];
 
 export interface KotobaTopic {
 	id: string;

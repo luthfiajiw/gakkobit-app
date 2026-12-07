@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Choukai (Menyimak) — Gakkobit</title>
+	<title>Choukai - Menyimak — Gakkobit</title>
 </svelte:head>
 
 <ListeningSetsView

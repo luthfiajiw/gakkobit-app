@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GraduationCap, Languages } from 'lucide-svelte';
 	import { resolve } from '$app/paths';
-	import logoFull from '$lib/assets/images/gakkobit-full-logo.png';
+	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	let {
@@ -159,7 +159,9 @@
 						</a>
 					</li>
 					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">Kebijakan Privasi</a>
+						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
+							Kebijakan Privasi
+						</a>
 					</li>
 					<li>
 						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
@@ -172,7 +174,9 @@
 						</a>
 					</li>
 					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">Hubungi Kami</a>
+						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
+							Hubungi Kami
+						</a>
 					</li>
 				</ul>
 			</div>

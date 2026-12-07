@@ -19,6 +19,7 @@
 	import { formatListeningScore } from '../models/listening-player.model';
 	import {
 		AlertCircle,
+		ArrowLeft,
 		ArrowRight,
 		CheckCircle2,
 		ChevronLeft,
@@ -93,25 +94,19 @@
 
 <div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<section class="flex flex-col gap-1.5">
-		<div class="flex flex-wrap items-center gap-2">
-			<Badge
-				variant="outline"
-				class="gap-1.5 border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-300"
-			>
-				<Headphones class="size-3.5" aria-hidden="true" />
-				Modul Choukai (聴解)
-			</Badge>
-			<span class="text-xs font-medium text-muted-foreground tabular-nums">
-				{meta.total} set menyimak
-				{#if selectedLevel !== 'all'}
-					di level {selectedLevel}
-				{/if}
-			</span>
-		</div>
+		<Button
+			variant="outline"
+			size="icon"
+			href={resolve('/belajar')}
+			aria-label="Kembali ke halaman Belajar"
+			class="mb-1"
+		>
+			<ArrowLeft />
+		</Button>
 		<h1
 			class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 		>
-			Choukai (Menyimak)
+			Choukai - Menyimak
 		</h1>
 		<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
 			Latih kemampuan menyimak bahasa Jepang untuk 6 tipe soal JLPT dalam mode latihan (ulang bebas

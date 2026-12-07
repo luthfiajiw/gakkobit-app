@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import logoFull from '$lib/assets/images/gakkobit-full-logo.png';
+	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { AlertCircle, CheckCircle2, House, MailX, Settings2 } from 'lucide-svelte';
@@ -17,7 +17,9 @@
 	/>
 </svelte:head>
 
-<main class="flex min-h-svh flex-col items-center justify-center bg-kelp-50 px-4 py-10 dark:bg-muted">
+<main
+	class="flex min-h-svh flex-col items-center justify-center bg-kelp-50 px-4 py-10 dark:bg-muted"
+>
 	<div class="flex w-full max-w-md flex-col items-center gap-6">
 		<a href={resolve('/')} aria-label="Beranda Gakkobit">
 			<img src={logoFull} alt="Gakkobit" class="h-10 object-contain" />
@@ -37,8 +39,8 @@
 							Pengingat Email Dinonaktifkan
 						</h1>
 						<p class="text-sm leading-relaxed text-muted-foreground">
-							{data.message || 'Pengingat email harian berhasil dinonaktifkan.'} Anda tetap dapat
-							mengaktifkannya kembali kapan saja melalui halaman Preferensi Belajar.
+							{data.message || 'Pengingat email harian berhasil dinonaktifkan.'} Anda tetap dapat mengaktifkannya
+							kembali kapan saja melalui halaman Preferensi Belajar.
 						</p>
 					</div>
 				{:else}

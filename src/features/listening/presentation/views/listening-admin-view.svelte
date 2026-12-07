@@ -81,7 +81,7 @@
 
 <div class="flex flex-col space-y-6">
 	<ManagementPageHeader
-		title="Choukai (Menyimak)"
+		title="Choukai - Menyimak"
 		description="Kelola set soal menyimak JLPT, naskah multi-pembicara Azure TTS, gambar situasi/opsi, render audio MP3, dan pembahasan."
 	/>
 

@@ -72,22 +72,33 @@
 		children,
 		...restProps
 	}: ButtonProps = $props();
+
+	// Only resolve raw internal paths; callers may pass already-resolved relative paths (e.g. "./review") or external URLs.
+	const resolvedHref = $derived(
+		!href || disabled
+			? undefined
+			: href.startsWith('/') && !href.startsWith('//')
+				? resolve(href as Pathname)
+				: href
+	);
 </script>
 
 {#if href}
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		bind:this={ref}
 		data-slot="button"
 		data-variant={variant}
 		data-size={size}
 		class={cn(buttonVariants({ variant, size }), className)}
-		href={disabled ? undefined : resolve(href as Pathname)}
+		href={resolvedHref}
 		aria-disabled={disabled}
 		role={disabled ? 'link' : undefined}
 		tabindex={disabled ? -1 : undefined}
 		{...restProps}
 		aria-busy={isLoading}
 	>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{#if isLoading}
 			<LoaderCircleIcon data-icon="inline-start" class="animate-spin" aria-hidden="true" />
 		{/if}

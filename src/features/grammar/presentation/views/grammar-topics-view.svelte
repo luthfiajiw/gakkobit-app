@@ -17,6 +17,7 @@
 	} from '../../domain/entities/grammar.entity';
 	import {
 		AlertCircle,
+		ArrowLeft,
 		ArrowRight,
 		BookText,
 		CheckCircle2,
@@ -110,22 +111,19 @@
 <div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div class="flex flex-col gap-1.5">
-			<div class="flex flex-wrap items-center gap-2">
-				<Badge
-					variant="outline"
-					class="gap-1.5 border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300"
-				>
-					<BookText class="size-3.5" aria-hidden="true" />
-					Modul Bunpou (文法)
-				</Badge>
-				<span class="text-xs font-medium text-muted-foreground tabular-nums">
-					{topics.length} bab di level {selectedLevel}
-				</span>
-			</div>
+			<Button
+				variant="outline"
+				size="icon"
+				href={resolve('/belajar')}
+				aria-label="Kembali ke halaman Belajar"
+				class="mb-1"
+			>
+				<ArrowLeft />
+			</Button>
 			<h1
 				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 			>
-				Bunpou (Tata Bahasa)
+				Bunpou - Tata Bahasa
 			</h1>
 			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
 				Kuasai pola kalimat bahasa Jepang berdasarkan level JLPT lengkap dengan rumus koneksi,

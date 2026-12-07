@@ -113,7 +113,7 @@
 
 <div class="flex flex-col space-y-6">
 	<ManagementPageHeader
-		title="Bunpou (Tata Bahasa)"
+		title="Bunpou - Tata Bahasa"
 		description="Kelola bab tata bahasa, pola kalimat, rumus koneksi, penjelasan HTML, contoh ber-furigana, dan latihan."
 	>
 		{#snippet actions()}
