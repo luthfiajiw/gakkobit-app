@@ -3,6 +3,7 @@ import type { CourseAdminRepository } from '../repositories/course-admin.reposit
 import {
 	GetCourseAdminLevelsUseCase,
 	UpdateCourseAdminLevelPriceUseCase,
+	UpdateCourseAdminLevelStatusUseCase,
 	GetCourseAdminLevelEditorUseCase,
 	SaveCourseAdminLevelUseCase,
 	DeleteCourseAdminLevelUseCase
@@ -15,7 +16,15 @@ function fixture() {
 		getAdminContentList: vi.fn(),
 		getAdminContent: vi.fn(),
 		getAdminLevels: vi.fn().mockResolvedValue([
-			{ id: '11111111-1111-4111-8111-111111111111', code: 'N5', name: 'N5', order_index: 0, price: 0, points: [] }
+			{
+				id: '11111111-1111-4111-8111-111111111111',
+				code: 'N5',
+				name: 'N5',
+				order_index: 0,
+				price: 0,
+				is_active: true,
+				points: []
+			}
 		]),
 		updateAdminLevelPrice: vi.fn().mockResolvedValue({
 			id: '11111111-1111-4111-8111-111111111111',
@@ -23,6 +32,16 @@ function fixture() {
 			name: 'N5',
 			order_index: 0,
 			price: 149000,
+			is_active: true,
+			points: []
+		}),
+		updateAdminLevelStatus: vi.fn().mockResolvedValue({
+			id: '11111111-1111-4111-8111-111111111111',
+			code: 'N5',
+			name: 'N5',
+			order_index: 0,
+			price: 49000,
+			is_active: false,
 			points: []
 		}),
 		saveAdminContent: vi.fn(),
@@ -36,6 +55,7 @@ function fixture() {
 			name: 'JLPT N5',
 			order_index: 0,
 			price: 49000,
+			is_active: true,
 			points: ['Poin 1']
 		}),
 		createAdminLevel: vi.fn().mockResolvedValue({
@@ -44,6 +64,7 @@ function fixture() {
 			name: 'JLPT N6',
 			order_index: 5,
 			price: 29000,
+			is_active: false,
 			points: ['Dasar baru']
 		}),
 		updateAdminLevel: vi.fn().mockResolvedValue({
@@ -52,6 +73,7 @@ function fixture() {
 			name: 'JLPT N5 Updated',
 			order_index: 0,
 			price: 59000,
+			is_active: true,
 			points: ['Poin 1', 'Poin 2']
 		}),
 		deleteAdminLevel: vi.fn().mockResolvedValue(undefined)
@@ -67,10 +89,10 @@ describe('GetCourseAdminLevelsUseCase', () => {
 		expect(result.items[0].code).toBe('N5');
 	});
 
-	it('forwards price_type option to repository', async () => {
+	it('forwards price_type and status options to repository', async () => {
 		const repo = fixture();
-		await new GetCourseAdminLevelsUseCase(repo).exec({ price_type: 'paid' });
-		expect(repo.getAdminLevels).toHaveBeenCalledWith({ price_type: 'paid' });
+		await new GetCourseAdminLevelsUseCase(repo).exec({ price_type: 'paid', status: 'active' });
+		expect(repo.getAdminLevels).toHaveBeenCalledWith({ price_type: 'paid', status: 'active' });
 	});
 });
 
@@ -119,12 +141,13 @@ describe('UpdateCourseAdminLevelPriceUseCase', () => {
 describe('GetCourseAdminLevelEditorUseCase', () => {
 	const validId = '11111111-1111-4111-8111-111111111111';
 
-	it('returns template for new level', async () => {
+	it('returns template for new level with is_active false', async () => {
 		const repo = fixture();
 		const result = await new GetCourseAdminLevelEditorUseCase(repo).exec('new');
 		expect(repo.getAdminLevel).not.toHaveBeenCalled();
 		expect(result.id).toBe('new');
 		expect(result.code).toBe('');
+		expect(result.is_active).toBe(false);
 		expect(result.points).toEqual([]);
 	});
 
@@ -153,6 +176,7 @@ describe('SaveCourseAdminLevelUseCase', () => {
 		tag: null,
 		description: 'Deskripsi',
 		price: 49000,
+		is_active: false,
 		points: ['Poin 1', 'Poin 2'],
 		order_index: 0
 	};
@@ -164,11 +188,27 @@ describe('SaveCourseAdminLevelUseCase', () => {
 		expect(result.id).toBe('22222222-2222-4222-8222-222222222222');
 	});
 
-	it('updates level when id is valid uuid', async () => {
+	it('updates level when id is valid uuid and preserves is_active true', async () => {
 		const repo = fixture();
-		const result = await new SaveCourseAdminLevelUseCase(repo).exec(validId, validPayload);
-		expect(repo.updateAdminLevel).toHaveBeenCalledWith(validId, validPayload);
+		const result = await new SaveCourseAdminLevelUseCase(repo).exec(validId, {
+			...validPayload,
+			is_active: true
+		});
+		expect(repo.updateAdminLevel).toHaveBeenCalledWith(validId, {
+			...validPayload,
+			is_active: true
+		});
 		expect(result.name).toBe('JLPT N5 Updated');
+	});
+
+	it('defaults is_active to false when omitted', async () => {
+		const repo = fixture();
+		const { is_active: _omitted, ...withoutStatus } = validPayload;
+		await new SaveCourseAdminLevelUseCase(repo).exec('new', withoutStatus);
+		expect(repo.createAdminLevel).toHaveBeenCalledWith({
+			...withoutStatus,
+			is_active: false
+		});
 	});
 
 	it('rejects validation when code is empty', async () => {
@@ -197,5 +237,37 @@ describe('DeleteCourseAdminLevelUseCase', () => {
 		).rejects.toMatchObject({
 			status: 400
 		});
+	});
+});
+
+describe('UpdateCourseAdminLevelStatusUseCase', () => {
+	const validId = '11111111-1111-4111-8111-111111111111';
+
+	it('updates level active status with valid input', async () => {
+		const repo = fixture();
+		const result = await new UpdateCourseAdminLevelStatusUseCase(repo).exec(validId, false);
+		expect(repo.updateAdminLevelStatus).toHaveBeenCalledWith(validId, false);
+		expect(result.is_active).toBe(false);
+	});
+
+	it('rejects invalid uuid', async () => {
+		const repo = fixture();
+		await expect(
+			new UpdateCourseAdminLevelStatusUseCase(repo).exec('bad-id', true)
+		).rejects.toMatchObject({
+			status: 400,
+			message: 'ID level tidak valid.'
+		});
+		expect(repo.updateAdminLevelStatus).not.toHaveBeenCalled();
+	});
+
+	it('rejects non-boolean status', async () => {
+		const repo = fixture();
+		await expect(
+			new UpdateCourseAdminLevelStatusUseCase(repo).exec(validId, 'active' as unknown as boolean)
+		).rejects.toMatchObject({
+			status: 400
+		});
+		expect(repo.updateAdminLevelStatus).not.toHaveBeenCalled();
 	});
 });

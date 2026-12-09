@@ -13,6 +13,7 @@
 	items={data.items}
 	meta={data.meta}
 	quota={data.quota}
+	activeLevels={data.activeLevels}
 	selectedLevel={data.selectedLevel}
 	selectedSource={data.selectedSource}
 	loadError={data.loadError}

@@ -234,6 +234,9 @@ export class CourseSource {
 		if (options?.price_type && options.price_type !== 'all') {
 			searchParams.set('price_type', options.price_type);
 		}
+		if (options?.status && options.status !== 'all') {
+			searchParams.set('status', options.status);
+		}
 		const qs = searchParams.toString();
 		const path = `/levels${qs ? `?${qs}` : ''}`;
 		const res = await this.adminRequest<ApiPayload<CourseAdminLevel[]> & { meta?: PaginationMeta }>(
@@ -278,6 +281,15 @@ export class CourseSource {
 			await this.adminRequest<ApiPayload<CourseAdminLevel>>(`/levels/${encodeURIComponent(id)}`, {
 				method: 'PATCH',
 				body: JSON.stringify({ price })
+			})
+		).data;
+	}
+
+	async updateAdminLevelStatus(id: string, isActive: boolean): Promise<CourseAdminLevel> {
+		return (
+			await this.adminRequest<ApiPayload<CourseAdminLevel>>(`/levels/${encodeURIComponent(id)}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ is_active: isActive })
 			})
 		).data;
 	}

@@ -1,4 +1,43 @@
 import type { LessonSpeechToken } from '$features/course/data/sources/lesson-speech.source';
+import { voices } from './text';
+
+const JAPANESE_SPEECH_RATE = 0.85;
+const XML_ESCAPES: Record<string, string> = {
+	'&': '&amp;',
+	'<': '&lt;',
+	'>': '&gt;',
+	'"': '&quot;',
+	"'": '&apos;'
+};
+// eslint-disable-next-line no-control-regex
+const INVALID_XML_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/;
+
+function rateToSsmlProsody(rate: number): string {
+	const percent = Math.round((rate - 1) * 100);
+	if (percent === 0) return '0%';
+	return `${percent > 0 ? '+' : ''}${percent}%`;
+}
+
+function buildJapaneseProsodySsml(text: string, voice: string, rate: number) {
+	const prefix = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP"><voice name="${voice}"><prosody rate="${rateToSsmlProsody(rate)}">`;
+	const suffix = '</prosody></voice></speak>';
+	let body = '';
+	const toPlainOffset: number[] = [];
+	for (let i = 0; i < text.length; i++) {
+		const ch = text[i];
+		if (INVALID_XML_CONTROL_RE.test(ch)) continue;
+		const encoded = XML_ESCAPES[ch] ?? ch;
+		for (let j = 0; j < encoded.length; j++) toPlainOffset.push(i);
+		body += encoded;
+	}
+	toPlainOffset.push(text.length);
+	return {
+		ssml: `${prefix}${body}${suffix}`,
+		bodyStart: prefix.length,
+		bodyEnd: prefix.length + body.length,
+		toPlainOffset
+	};
+}
 
 export interface WordBoundary {
 	start: number;
@@ -62,6 +101,9 @@ export class AzureLessonSpeech {
 		config.speechSynthesisOutputFormat = sdk.SpeechSynthesisOutputFormat.Riff24Khz16BitMonoPcm;
 		config.setProperty(sdk.PropertyId.SpeechServiceResponse_RequestWordBoundary, 'true');
 		const synthesizer = new sdk.SpeechSynthesizer(config, null);
+		const ssmlPlan =
+			voice === voices.ja ? buildJapaneseProsodySsml(text, voice, JAPANESE_SPEECH_RATE) : null;
+		let fallbackSearchOffset = 0;
 		return new Promise<SynthesizedSpeech>((resolve, reject) => {
 			let settled = false;
 			const words: WordBoundary[] = [];
@@ -82,36 +124,53 @@ export class AzureLessonSpeech {
 			signal.addEventListener('abort', abort, { once: true });
 			synthesizer.wordBoundary = (_, event) => {
 				if (
-					!settled &&
-					event.boundaryType === sdk.SpeechSynthesisBoundaryType.Word &&
-					event.wordLength > 0 &&
-					event.textOffset >= 0 &&
-					event.textOffset + event.wordLength <= text.length
+					settled ||
+					event.boundaryType !== sdk.SpeechSynthesisBoundaryType.Word ||
+					event.wordLength <= 0
 				) {
+					return;
+				}
+				let textOffset = event.textOffset;
+				if (ssmlPlan) {
+					if (textOffset >= ssmlPlan.bodyStart && textOffset < ssmlPlan.bodyEnd) {
+						textOffset = ssmlPlan.toPlainOffset[textOffset - ssmlPlan.bodyStart];
+					} else {
+						const wordText = (event as { text?: unknown }).text;
+						textOffset =
+							typeof wordText === 'string' && wordText.length > 0
+								? text.indexOf(wordText, fallbackSearchOffset)
+								: -1;
+					}
+				}
+				if (textOffset >= 0 && textOffset + event.wordLength <= text.length) {
+					fallbackSearchOffset = textOffset + event.wordLength;
 					words.push({
 						start: event.audioOffset / 10_000_000,
 						duration: event.duration / 10_000_000,
-						offset: event.textOffset,
+						offset: textOffset,
 						length: event.wordLength
 					});
 				}
 			};
+			const onResult = (result: { reason: number; audioData: ArrayBuffer }) => {
+				if (
+					result.reason === sdk.ResultReason.SynthesizingAudioCompleted &&
+					result.audioData.byteLength
+				) {
+					finish(undefined, result.audioData);
+				} else {
+					this.token = undefined;
+					finish(new Error('Suara gagal dibuat. Silakan coba lagi.'));
+				}
+			};
+			const onError = () =>
+				finish(new Error('Gagal terhubung ke layanan suara. Silakan coba lagi.'));
 			try {
-				synthesizer.speakTextAsync(
-					text,
-					(result) => {
-						if (
-							result.reason === sdk.ResultReason.SynthesizingAudioCompleted &&
-							result.audioData.byteLength
-						) {
-							finish(undefined, result.audioData);
-						} else {
-							this.token = undefined;
-							finish(new Error('Suara gagal dibuat. Silakan coba lagi.'));
-						}
-					},
-					() => finish(new Error('Gagal terhubung ke layanan suara. Silakan coba lagi.'))
-				);
+				if (ssmlPlan) {
+					synthesizer.speakSsmlAsync(ssmlPlan.ssml, onResult, onError);
+				} else {
+					synthesizer.speakTextAsync(text, onResult, onError);
+				}
 			} catch {
 				finish(new Error('Gagal menyiapkan pembacaan. Silakan coba lagi.'));
 			}

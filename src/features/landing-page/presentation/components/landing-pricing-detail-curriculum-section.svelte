@@ -3,6 +3,7 @@
 	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
 	import { BookOpen, Clock, ChevronDown } from 'lucide-svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import { formatDuration } from '$lib/course-format';
 
 	interface Props {
 		detail: PricingDetail;
@@ -10,13 +11,9 @@
 
 	let { detail }: Props = $props();
 
-	function formatDuration(estimatedMinutes: number): string {
+	function formatModuleDuration(estimatedMinutes: number): string {
 		if (!estimatedMinutes || estimatedMinutes <= 0) return 'Pelajaran Mandiri';
-		if (estimatedMinutes >= 60) {
-			const hours = Math.round(estimatedMinutes / 60);
-			return `${hours} Jam Belajar`;
-		}
-		return `${estimatedMinutes} Menit`;
+		return formatDuration(estimatedMinutes);
 	}
 
 	const totalEstimatedMinutes = $derived(
@@ -24,9 +21,7 @@
 	);
 
 	const totalDurationLabel = $derived(
-		totalEstimatedMinutes > 0
-			? `${Math.round(totalEstimatedMinutes / 60)} Jam Belajar`
-			: '12 Jam Belajar'
+		totalEstimatedMinutes > 0 ? formatDuration(totalEstimatedMinutes) : '12 Jam Belajar'
 	);
 
 	const INITIAL_MODULE_LIMIT = 4;
@@ -85,75 +80,77 @@
 	{#if detail.modules && detail.modules.length > 0}
 		<Accordion.Root type="multiple" bind:value={openModuleIds} class="space-y-4">
 			{#each visibleModules as module, index (module.id)}
-				{@const duration = formatDuration(module.estimated_minutes)}
+				{@const duration = formatModuleDuration(module.estimated_minutes)}
 				<div use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}>
 					<Accordion.Item
 						value={module.id}
 						class="overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-md transition-colors hover:border-outline-variant/50"
 					>
-					<Accordion.Trigger
-						class="cursor-pointer px-5 py-4 text-left transition-colors hover:bg-surface-container-low/40 hover:no-underline sm:px-6 sm:py-5"
-					>
-						<div class="flex items-center gap-4">
-							<div
-								class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface-container-highest font-bold text-on-surface shadow-2xs"
-							>
-								{String(index + 1)}
-							</div>
-							<div class="space-y-1">
-								<span class="block font-headline-sm text-base font-bold text-on-surface sm:text-lg">
-									{module.title}
-								</span>
+						<Accordion.Trigger
+							class="cursor-pointer px-5 py-4 text-left transition-colors hover:bg-surface-container-low/40 hover:no-underline sm:px-6 sm:py-5"
+						>
+							<div class="flex items-center gap-4">
 								<div
-									class="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant"
+									class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-surface-container-highest font-bold text-on-surface shadow-2xs"
 								>
-									<span class="inline-flex items-center gap-1">
-										<BookOpen class="size-3.5 text-primary" />
-										{module.lesson_count} Pelajaran
-									</span>
-									<span>•</span>
-									<span class="inline-flex items-center gap-1">
-										<Clock class="size-3.5 text-primary" />
-										{duration}
-									</span>
+									{String(index + 1)}
 								</div>
-							</div>
-						</div>
-					</Accordion.Trigger>
-
-					<Accordion.Content class="px-5 pt-0 pb-5 sm:px-6 sm:pb-6">
-						{#if module.description}
-							<div class="py-3">
-								<div
-									class="rounded-xl bg-surface-container-low p-4 font-body-md text-sm leading-relaxed text-on-surface-variant"
-								>
-									{module.description}
-								</div>
-							</div>
-						{/if}
-
-						{#if module.lessons && module.lessons.length > 0}
-							<div class="space-y-2.5">
-								{#each module.lessons as lesson, lessonIdx (lesson.id)}
-									{@const lessonTitle = formatLessonTitle(index + 1, lessonIdx + 1, lesson.title)}
-									<div
-										class="flex items-center justify-between rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-4 py-3.5 shadow-2xs"
+								<div class="space-y-1">
+									<span
+										class="block font-headline-sm text-base font-bold text-on-surface sm:text-lg"
 									>
-										<span class="font-body-md text-sm font-semibold text-on-surface">
-											{lessonTitle}
+										{module.title}
+									</span>
+									<div
+										class="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant"
+									>
+										<span class="inline-flex items-center gap-1">
+											<BookOpen class="size-3.5 text-primary" />
+											{module.lesson_count} Pelajaran
+										</span>
+										<span>•</span>
+										<span class="inline-flex items-center gap-1">
+											<Clock class="size-3.5 text-primary" />
+											{duration}
 										</span>
 									</div>
-								{/each}
+								</div>
 							</div>
-						{:else}
-							<div
-								class="rounded-xl border border-dashed border-outline-variant/40 p-4 text-center text-xs text-on-surface-variant"
-							>
-								Belum ada pelajaran yang dipublikasikan di modul ini.
-							</div>
-						{/if}
-					</Accordion.Content>
-				</Accordion.Item>
+						</Accordion.Trigger>
+
+						<Accordion.Content class="px-5 pt-0 pb-5 sm:px-6 sm:pb-6">
+							{#if module.description}
+								<div class="py-3">
+									<div
+										class="rounded-xl bg-surface-container-low p-4 font-body-md text-sm leading-relaxed text-on-surface-variant"
+									>
+										{module.description}
+									</div>
+								</div>
+							{/if}
+
+							{#if module.lessons && module.lessons.length > 0}
+								<div class="space-y-2.5">
+									{#each module.lessons as lesson, lessonIdx (lesson.id)}
+										{@const lessonTitle = formatLessonTitle(index + 1, lessonIdx + 1, lesson.title)}
+										<div
+											class="flex items-center justify-between rounded-xl border border-outline-variant/25 bg-surface-container-lowest px-4 py-3.5 shadow-2xs"
+										>
+											<span class="font-body-md text-sm font-semibold text-on-surface">
+												{lessonTitle}
+											</span>
+										</div>
+									{/each}
+								</div>
+							{:else}
+								<div
+									class="rounded-xl border border-dashed border-outline-variant/40 p-4 text-center text-xs text-on-surface-variant"
+								>
+									Belum ada pelajaran yang dipublikasikan di modul ini.
+								</div>
+							{/if}
+						</Accordion.Content>
+					</Accordion.Item>
 				</div>
 			{/each}
 		</Accordion.Root>

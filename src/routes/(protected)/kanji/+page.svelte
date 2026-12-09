@@ -9,7 +9,7 @@
 	<title>Kanji - Gakkobit</title>
 	<meta
 		name="description"
-		content="Pelajari kanji bahasa Jepang per level JLPT N5–N1 dengan animasi urutan goresan, latihan menulis, dan review SRS di Gakkobit."
+		content="Pelajari kanji bahasa Jepang per level JLPT dengan animasi urutan goresan, latihan menulis, dan review SRS di Gakkobit."
 	/>
 </svelte:head>
 
@@ -17,6 +17,7 @@
 	items={data.items}
 	meta={data.meta}
 	sets={data.sets}
+	activeLevels={data.activeLevels}
 	selectedLevel={data.selectedLevel}
 	initialSearch={data.initialSearch}
 	loadError={data.loadError}

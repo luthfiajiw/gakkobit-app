@@ -208,11 +208,11 @@
 												style:mask-image={`url(${JSON.stringify(kanjiIcon)})`}
 											></span>
 										{:else}
-											<img
-												src={kanjiIcon}
-												alt=""
-												class="mr-1 size-4 shrink-0 group-data-[collapsible=icon]:mr-0"
-											/>
+											<span
+												aria-hidden="true"
+												class="mr-1 size-4 shrink-0 bg-current mask-contain mask-center mask-no-repeat group-data-[collapsible=icon]:mr-0"
+												style:mask-image={`url(${JSON.stringify(kanjiIcon)})`}
+											></span>
 										{/if}
 									{:else}
 										<item.icon

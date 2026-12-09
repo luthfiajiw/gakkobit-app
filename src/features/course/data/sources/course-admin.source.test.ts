@@ -186,18 +186,85 @@ describe('course administrative transport', () => {
 			})
 		);
 	});
-	it('forwards price_type query option in admin levels list', async () => {
+	it('forwards price_type and status query options in admin levels list', async () => {
 		const { source, fetch } = sourceWith(
 			Response.json({
-				data: [{ id: 'level-1', code: 'N5', name: 'N5', order_index: 0, price: 0, points: [] }],
+				data: [
+					{
+						id: 'level-1',
+						code: 'N5',
+						name: 'N5',
+						order_index: 0,
+						price: 0,
+						is_active: true,
+						points: []
+					}
+				],
 				meta: { page: 1, limit: 10, total: 1, total_pages: 1 }
 			})
 		);
-		await source.getAdminLevels({ price_type: 'free' });
+		await source.getAdminLevels({ price_type: 'free', status: 'active' });
 		expect(fetch).toHaveBeenCalledWith(
-			'/api/v1/admin/levels?price_type=free',
+			'/api/v1/admin/levels?price_type=free&status=active',
 			expect.objectContaining({
 				headers: expect.objectContaining({ Accept: 'application/json' })
+			})
+		);
+	});
+	it('omits all filters when status is all in admin levels list', async () => {
+		const { source, fetch } = sourceWith(
+			Response.json({
+				data: [],
+				meta: { page: 1, limit: 10, total: 0, total_pages: 0 }
+			})
+		);
+		await source.getAdminLevels({ price_type: 'all', status: 'all' });
+		expect(fetch).toHaveBeenCalledWith(
+			'/api/v1/admin/levels',
+			expect.objectContaining({
+				headers: expect.objectContaining({ Accept: 'application/json' })
+			})
+		);
+	});
+	it('patches partial is_active status through updateAdminLevelStatus', async () => {
+		const updated = {
+			id: 'level-1',
+			code: 'N5',
+			name: 'JLPT N5',
+			order_index: 0,
+			price: 49000,
+			is_active: false,
+			points: []
+		};
+		const { source, fetch } = sourceWith(Response.json({ data: updated }));
+		await expect(source.updateAdminLevelStatus('level-1', false)).resolves.toEqual(updated);
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(
+			'/api/v1/admin/levels/level-1',
+			expect.objectContaining({
+				method: 'PATCH',
+				body: JSON.stringify({ is_active: false })
+			})
+		);
+	});
+	it('sends is_active when creating and updating admin levels', async () => {
+		const payload = {
+			code: 'N4',
+			name: 'JLPT N4',
+			tag: null,
+			description: 'Menengah awal',
+			order_index: 1,
+			price: 99000,
+			is_active: false,
+			points: ['300 Kanji']
+		};
+		const created = { id: 'level-2', ...payload };
+		const { source, fetch } = sourceWith(Response.json({ data: created }));
+		await expect(source.createAdminLevel(payload)).resolves.toEqual(created);
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(
+			'/api/v1/admin/levels',
+			expect.objectContaining({
+				method: 'POST',
+				body: JSON.stringify(payload)
 			})
 		);
 	});

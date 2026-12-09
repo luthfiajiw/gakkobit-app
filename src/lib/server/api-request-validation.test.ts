@@ -570,3 +570,29 @@ describe.each([
 		}
 	);
 });
+
+describe('admin levels payload validation', () => {
+	it('preserves is_active on full POST and PATCH payloads', () => {
+		const payload = {
+			code: 'N4',
+			name: 'JLPT N4',
+			tag: null,
+			description: 'Pemula lanjutan',
+			order_index: 1,
+			price: 99000,
+			is_active: false,
+			points: ['Poin 1']
+		};
+
+		const postResult = validate('POST', '/api/v1/admin/levels', payload);
+		expect(JSON.parse(new TextDecoder().decode(postResult))).toEqual(payload);
+
+		const patchResult = validate('PATCH', `/api/v1/admin/levels/${id}`, payload);
+		expect(JSON.parse(new TextDecoder().decode(patchResult))).toEqual(payload);
+	});
+
+	it('preserves is_active on partial status PATCH payload', () => {
+		const patchResult = validate('PATCH', `/api/v1/admin/levels/${id}`, { is_active: false });
+		expect(JSON.parse(new TextDecoder().decode(patchResult))).toEqual({ is_active: false });
+	});
+});

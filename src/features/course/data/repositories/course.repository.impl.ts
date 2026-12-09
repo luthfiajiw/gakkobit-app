@@ -102,6 +102,9 @@ export class CourseRepositoryImpl implements CourseRepository, CourseAdminReposi
 	updateAdminLevelPrice(id: string, price: number): Promise<CourseAdminLevel> {
 		return this.courseSource.updateAdminLevelPrice(id, price);
 	}
+	updateAdminLevelStatus(id: string, isActive: boolean): Promise<CourseAdminLevel> {
+		return this.courseSource.updateAdminLevelStatus(id, isActive);
+	}
 	saveAdminContent(
 		kind: CourseAdminContentKind,
 		id: string | null,

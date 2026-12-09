@@ -10,6 +10,7 @@ export type CourseAdminListQueryOptions = PaginationQueryOptions & {
 };
 export type CourseAdminLevelsQueryOptions = PaginationQueryOptions & {
 	price_type?: string;
+	status?: string;
 };
 export type CourseAdminRecord = {
 	id: string;
@@ -43,6 +44,7 @@ export type CourseAdminLevel = {
 	description?: string | null;
 	order_index: number;
 	price: number;
+	is_active: boolean;
 	points: string[];
 	created_at?: string;
 	updated_at?: string;
@@ -54,6 +56,7 @@ export type CourseAdminLevelInput = {
 	description?: string | null;
 	order_index: number;
 	price: number;
+	is_active: boolean;
 	points: string[];
 };
 export type CourseAdminContentRecord = Record<string, unknown>;

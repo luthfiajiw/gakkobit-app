@@ -4,7 +4,11 @@
 	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { deleteCourseAdminLevelUseCase } from '$dependencies/course.dependency';
+	import {
+		deleteCourseAdminLevelUseCase,
+		updateCourseAdminLevelStatusUseCase
+	} from '$dependencies/course.dependency';
+	import { toast } from 'svelte-sonner';
 	import type { CourseAdminLevel } from '$features/course/domain/entities/course-admin.entity';
 	import { HttpError } from '$lib/http/http-error';
 	import { Button } from '$lib/components/ui/button';
@@ -45,12 +49,36 @@
 		}
 	}
 
+	async function toggleStatus(level: CourseAdminLevel) {
+		if (busy) return;
+		busy = true;
+		message = '';
+		notice = '';
+		const nextActive = !level.is_active;
+		try {
+			await updateCourseAdminLevelStatusUseCase.exec(level.id, nextActive);
+			const statusText = nextActive ? 'diaktifkan' : 'dinonaktifkan';
+			notice = `Level “${level.code}” berhasil ${statusText}.`;
+			toast.success(notice);
+			await invalidate('course:levels');
+		} catch (cause) {
+			const errorMessage =
+				cause instanceof Error ? cause.message : 'Gagal mengubah status level.';
+			message = errorMessage;
+			toast.error(errorMessage);
+			if (cause instanceof HttpError && cause.status === 401) await goto(resolve('/signin'));
+		} finally {
+			busy = false;
+		}
+	}
+
 	const columns = createCourseAdminLevelsColumns((level) => {
 		deleting = level;
 		deleteOpen = true;
-	});
+	}, toggleStatus);
 
 	const currentPriceType = $derived(page.url.searchParams.get('price_type') ?? 'all');
+	const currentStatus = $derived(page.url.searchParams.get('status') ?? 'all');
 
 	const priceTypeOptions = [
 		{ value: 'all', label: 'Semua harga' },
@@ -58,7 +86,13 @@
 		{ value: 'paid', label: 'Berbayar' }
 	];
 
-	function updateFilter(key: 'price_type', value: string) {
+	const statusOptions = [
+		{ value: 'all', label: 'Semua status' },
+		{ value: 'active', label: 'Aktif' },
+		{ value: 'inactive', label: 'Nonaktif' }
+	];
+
+	function updateFilter(key: 'price_type' | 'status', value: string) {
 		const url = new URL(page.url);
 		if (value === 'all') {
 			url.searchParams.delete(key);
@@ -111,14 +145,23 @@
 		emptyMessage="Tidak ada level yang ditemukan."
 	>
 		{#snippet headerActions()}
-			<div class="flex w-full items-center justify-between gap-2">
-				<ManagementSelect
-					aria-label="Filter harga"
-					value={currentPriceType}
-					options={priceTypeOptions}
-					class="h-9 bg-background text-muted-foreground sm:w-40"
-					onchange={(val: string) => updateFilter('price_type', val)}
-				/>
+			<div class="flex w-full flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-wrap items-center gap-2">
+					<ManagementSelect
+						aria-label="Filter harga"
+						value={currentPriceType}
+						options={priceTypeOptions}
+						class="h-9 bg-background text-muted-foreground sm:w-40"
+						onchange={(val: string) => updateFilter('price_type', val)}
+					/>
+					<ManagementSelect
+						aria-label="Filter status"
+						value={currentStatus}
+						options={statusOptions}
+						class="h-9 bg-background text-muted-foreground sm:w-40"
+						onchange={(val: string) => updateFilter('status', val)}
+					/>
+				</div>
 				<Button
 					onclick={() => goto(resolve('/(protected)/admin/levels/[id]', { id: 'new' }))}
 					class="gap-2 px-4"

@@ -15,18 +15,21 @@ function fixture() {
 		getAdminContent: vi
 			.fn()
 			.mockResolvedValue({ data: { id: 'course', title: 'N5' }, draft: null }),
-		getAdminLevels: vi.fn().mockResolvedValue([{ id: 'level', name: 'N5' }]),
+		getAdminLevels: vi.fn().mockResolvedValue([{ id: 'level', name: 'N5', is_active: true }]),
 		updateAdminLevelPrice: vi
 			.fn()
-			.mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', order_index: 0, price: 0 }),
+			.mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', order_index: 0, price: 0, is_active: true }),
+		updateAdminLevelStatus: vi
+			.fn()
+			.mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', order_index: 0, price: 0, is_active: false }),
 		saveAdminContent: vi.fn().mockResolvedValue({ id: 'created' }),
 		publishAdminContent: vi.fn().mockResolvedValue({ id: 'published-version' }),
 		removeAdminContent: vi.fn().mockResolvedValue(undefined),
 		restoreAdminContent: vi.fn().mockResolvedValue(undefined),
 		previewAdminLesson: vi.fn().mockResolvedValue({ content: '<p>safe</p>', tips: '' }),
-		getAdminLevel: vi.fn().mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', price: 0, points: [], order_index: 0 }),
-		createAdminLevel: vi.fn().mockResolvedValue({ id: 'created-level', code: 'N5', name: 'N5', price: 0, points: [], order_index: 0 }),
-		updateAdminLevel: vi.fn().mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', price: 0, points: [], order_index: 0 }),
+		getAdminLevel: vi.fn().mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', price: 0, is_active: true, points: [], order_index: 0 }),
+		createAdminLevel: vi.fn().mockResolvedValue({ id: 'created-level', code: 'N5', name: 'N5', price: 0, is_active: false, points: [], order_index: 0 }),
+		updateAdminLevel: vi.fn().mockResolvedValue({ id: 'level', code: 'N5', name: 'N5', price: 0, is_active: true, points: [], order_index: 0 }),
 		deleteAdminLevel: vi.fn().mockResolvedValue(undefined)
 	} satisfies CourseAdminRepository;
 }
@@ -58,7 +61,7 @@ describe('admin editor and catalog loading', () => {
 		const repository = fixture();
 		const data = await new GetCourseAdminEditorUseCase(repository).exec('course', 'new', null);
 		expect(data.record).toBeNull();
-		expect(data.levels).toEqual([{ id: 'level', name: 'N5' }]);
+		expect(data.levels).toEqual([{ id: 'level', name: 'N5', is_active: true }]);
 		expect(repository.getAdminCatalog).not.toHaveBeenCalled();
 		expect(repository.getAdminContent).not.toHaveBeenCalled();
 	});

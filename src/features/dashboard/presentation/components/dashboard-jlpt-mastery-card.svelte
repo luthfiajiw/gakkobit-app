@@ -13,26 +13,14 @@
 		stats: SrsStats | null;
 	}
 
-	const CANONICAL_LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
-
 	let { stats }: Props = $props();
 
-	const rows = $derived.by<SrsJlptMasteryLevel[]>(() => {
-		const byCode = new Map<string, SrsJlptMasteryLevel>();
-		for (const item of stats?.mastery_by_level ?? []) {
-			byCode.set(item.level_code.toUpperCase(), item);
-		}
-		return CANONICAL_LEVELS.map(
-			(code) =>
-				byCode.get(code) ?? {
-					level_code: code,
-					total_vocab: 0,
-					enrolled_vocab: 0,
-					learning_vocab: 0,
-					mastered_vocab: 0
-				}
-		);
-	});
+	const rows = $derived<SrsJlptMasteryLevel[]>(
+		(stats?.mastery_by_level ?? []).map((item) => ({
+			...item,
+			level_code: item.level_code.toUpperCase()
+		}))
+	);
 
 	const totalMastered = $derived(rows.reduce((sum, row) => sum + row.mastered_vocab, 0));
 	const totalActiveVocab = $derived(rows.reduce((sum, row) => sum + row.total_vocab, 0));
@@ -67,80 +55,86 @@
 	</Card.Header>
 
 	<Card.Content class="flex flex-col gap-3">
-		{#each rows as row (row.level_code)}
-			{@const masteredPct = getPercent(row.mastered_vocab, row.total_vocab)}
-			{@const learningPct = Math.min(
-				100 - masteredPct,
-				getPercent(row.learning_vocab, row.total_vocab)
-			)}
-			{@const roundedMastery = Math.round(masteredPct)}
-			{@const hasProgress = row.total_vocab > 0 || row.learning_vocab > 0 || row.mastered_vocab > 0}
-			<div
-				class={cn(
-					'flex flex-col gap-2 transition-colors',
-					hasProgress
-						? 'rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/25'
-						: 'px-3.5 py-2'
+		{#if rows.length === 0}
+			<p class="py-4 text-center text-sm text-muted-foreground" role="status">
+				Belum ada level JLPT aktif untuk ditampilkan.
+			</p>
+		{:else}
+			{#each rows as row (row.level_code)}
+				{@const masteredPct = getPercent(row.mastered_vocab, row.total_vocab)}
+				{@const learningPct = Math.min(
+					100 - masteredPct,
+					getPercent(row.learning_vocab, row.total_vocab)
 				)}
-			>
-				<div class="flex items-center justify-between gap-2 text-xs">
-					<div class="flex flex-wrap items-center gap-2.5">
-						<Badge
-							variant={hasProgress ? 'outline' : 'secondary'}
-							class={cn(
-								'min-w-10 justify-center px-2.5 py-0.5 font-semibold',
-								hasProgress &&
-									'border-amber-300 bg-amber-100/90 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
-							)}
-						>
-							{row.level_code}
-						</Badge>
-						<span
-							class={cn(
-								'tabular-nums',
-								hasProgress ? 'text-foreground' : 'text-muted-foreground'
-							)}
-						>
-							<strong class="font-semibold text-foreground">{row.mastered_vocab}</strong> dikuasai ·
-							{row.learning_vocab} dipelajari · {row.total_vocab} total
-						</span>
-					</div>
-					<span
-						class={cn(
-							'font-mono text-sm font-bold tabular-nums',
-							hasProgress ? 'text-amber-800 dark:text-amber-300' : 'text-muted-foreground'
-						)}
-					>
-						{roundedMastery}%
-					</span>
-				</div>
-
+				{@const roundedMastery = Math.round(masteredPct)}
+				{@const hasProgress = row.total_vocab > 0 || row.learning_vocab > 0 || row.mastered_vocab > 0}
 				<div
 					class={cn(
-						'flex w-full overflow-hidden rounded-full',
-						hasProgress ? 'h-2.5 bg-background/90' : 'h-2 bg-muted'
+						'flex flex-col gap-2 transition-colors',
+						hasProgress
+							? 'rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/25'
+							: 'px-3.5 py-2'
 					)}
-					role="progressbar"
-					aria-label={`Penguasaan JLPT ${row.level_code}: ${roundedMastery}%`}
-					aria-valuenow={roundedMastery}
-					aria-valuemin={0}
-					aria-valuemax={100}
 				>
-					{#if masteredPct > 0}
-						<div
-							class="h-full bg-emerald-600 transition-[width] duration-500 dark:bg-emerald-500"
-							style:width={`${masteredPct}%`}
-						></div>
-					{/if}
-					{#if learningPct > 0}
-						<div
-							class="h-full bg-amber-500 transition-[width] duration-500 dark:bg-amber-400"
-							style:width={`${learningPct}%`}
-						></div>
-					{/if}
+					<div class="flex items-center justify-between gap-2 text-xs">
+						<div class="flex flex-wrap items-center gap-2.5">
+							<Badge
+								variant={hasProgress ? 'outline' : 'secondary'}
+								class={cn(
+									'min-w-10 justify-center px-2.5 py-0.5 font-semibold',
+									hasProgress &&
+										'border-amber-300 bg-amber-100/90 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+								)}
+							>
+								{row.level_code}
+							</Badge>
+							<span
+								class={cn(
+									'tabular-nums',
+									hasProgress ? 'text-foreground' : 'text-muted-foreground'
+								)}
+							>
+								<strong class="font-semibold text-foreground">{row.mastered_vocab}</strong> dikuasai ·
+								{row.learning_vocab} dipelajari · {row.total_vocab} total
+							</span>
+						</div>
+						<span
+							class={cn(
+								'font-mono text-sm font-bold tabular-nums',
+								hasProgress ? 'text-amber-800 dark:text-amber-300' : 'text-muted-foreground'
+							)}
+						>
+							{roundedMastery}%
+						</span>
+					</div>
+
+					<div
+						class={cn(
+							'flex w-full overflow-hidden rounded-full',
+							hasProgress ? 'h-2.5 bg-background/90' : 'h-2 bg-muted'
+						)}
+						role="progressbar"
+						aria-label={`Penguasaan JLPT ${row.level_code}: ${roundedMastery}%`}
+						aria-valuenow={roundedMastery}
+						aria-valuemin={0}
+						aria-valuemax={100}
+					>
+						{#if masteredPct > 0}
+							<div
+								class="h-full bg-emerald-600 transition-[width] duration-500 dark:bg-emerald-500"
+								style:width={`${masteredPct}%`}
+							></div>
+						{/if}
+						{#if learningPct > 0}
+							<div
+								class="h-full bg-amber-500 transition-[width] duration-500 dark:bg-amber-400"
+								style:width={`${learningPct}%`}
+							></div>
+						{/if}
+					</div>
 				</div>
-			</div>
-		{/each}
+			{/each}
+		{/if}
 	</Card.Content>
 
 	<Card.Footer class="flex-col items-stretch gap-3">

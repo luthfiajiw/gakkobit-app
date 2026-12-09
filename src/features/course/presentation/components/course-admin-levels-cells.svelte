@@ -1,21 +1,24 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+	import { Eye, EyeOff, MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { cn } from '$lib/utils';
 	import type { CourseAdminLevel } from '$features/course/domain/entities/course-admin.entity';
 
 	type Props =
 		| { cell: 'actions-header' }
 		| {
-				cell: 'code' | 'name' | 'description' | 'price' | 'points' | 'order';
+				cell: 'code' | 'name' | 'description' | 'price' | 'points' | 'order' | 'status';
 				row: CourseAdminLevel;
 		  }
 		| {
 				cell: 'actions';
 				row: CourseAdminLevel;
 				onDelete: (level: CourseAdminLevel) => void;
+				onToggleStatus?: (level: CourseAdminLevel) => void;
 		  };
 
 	let props: Props = $props();
@@ -52,6 +55,18 @@
 	<span class="text-sm text-muted-foreground">
 		{props.row.order_index}
 	</span>
+{:else if props.cell === 'status'}
+	<Badge
+		variant="outline"
+		class={cn(
+			'text-sm',
+			props.row.is_active
+				? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+				: 'text-muted-foreground'
+		)}
+	>
+		{props.row.is_active ? 'Aktif' : 'Nonaktif'}
+	</Badge>
 {:else if props.cell === 'actions'}
 	<div class="flex items-center justify-end">
 		<DropdownMenu.Root>
@@ -76,6 +91,20 @@
 						<Pencil />
 						Edit
 					</DropdownMenu.Item>
+					{#if props.onToggleStatus}
+						<DropdownMenu.Item
+							aria-label={`${props.row.is_active ? 'Nonaktifkan' : 'Aktifkan'} level ${props.row.code}`}
+							onclick={() => props.onToggleStatus?.(props.row)}
+						>
+							{#if props.row.is_active}
+								<EyeOff />
+								Nonaktifkan
+							{:else}
+								<Eye />
+								Aktifkan
+							{/if}
+						</DropdownMenu.Item>
+					{/if}
 				</DropdownMenu.Group>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Group>

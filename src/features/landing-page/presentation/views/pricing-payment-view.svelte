@@ -8,6 +8,10 @@
 	import LandingPricingPaymentTrustBadges from '../components/landing-pricing-payment-trust-badges.svelte';
 	import LandingPricingPaymentSuccess from '../components/landing-pricing-payment-success.svelte';
 	import type {
+		PricingDetail,
+		PricingPlan
+	} from '../../domain/entities/landing-pricing.entity';
+	import type {
 		PaymentMethodId,
 		VirtualAccountBank
 	} from '../../domain/entities/landing-pricing-payment.entity';
@@ -21,6 +25,8 @@
 		data: {
 			user?: AuthUser | null;
 			code: string;
+			detail?: PricingDetail;
+			pricingPlans?: PricingPlan[];
 		};
 	}
 
@@ -29,7 +35,7 @@
 	const paymentContext = getLandingPricingPaymentContext();
 	const user = $derived(data.user ?? null);
 	const normalizedCode = $derived(data.code.toLowerCase());
-	const detail = $derived(paymentContext.selectedPackage);
+	const detail = $derived(data.detail ?? paymentContext.selectedPackage);
 
 	const displayName = $derived(user?.display_name ?? 'Pengguna');
 	const avatarUrl = $derived(
@@ -44,9 +50,9 @@
 	let isProcessing = $state(false);
 	let paymentSuccess = $state(false);
 
-	// If no package in context/sessionStorage, redirect back to pricing detail
+	// If no package in server data or context/sessionStorage, redirect back to pricing detail
 	$effect(() => {
-		if (typeof window !== 'undefined' && !paymentContext.selectedPackage) {
+		if (typeof window !== 'undefined' && !data.detail && !paymentContext.selectedPackage) {
 			goto(resolve('/pricing/[code]', { code: normalizedCode }));
 		}
 	});
@@ -141,4 +147,4 @@
 </main>
 
 <!-- FOOTER -->
-<LandingFooterSection {scrollTo} />
+<LandingFooterSection {scrollTo} plans={data.pricingPlans ?? []} />

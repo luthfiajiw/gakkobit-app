@@ -11,9 +11,7 @@
 	import {
 		getListeningItemTypeMeta,
 		LISTENING_ITEM_TYPES,
-		LISTENING_LEVELS,
 		type ListeningItemType,
-		type ListeningLevel,
 		type StudentListeningSetSummary
 	} from '../../domain/entities/listening.entity';
 	import { formatListeningScore } from '../models/listening-player.model';
@@ -33,7 +31,8 @@
 	interface Props {
 		items: StudentListeningSetSummary[];
 		meta: PaginationMeta;
-		selectedLevel: ListeningLevel | 'all';
+		activeLevels?: string[];
+		selectedLevel: string;
 		selectedType: ListeningItemType | 'all';
 		initialSearch: string;
 		loadError?: string | null;
@@ -42,6 +41,7 @@
 	let {
 		items,
 		meta,
+		activeLevels = [],
 		selectedLevel,
 		selectedType,
 		initialSearch,
@@ -114,77 +114,79 @@
 		</p>
 	</section>
 
-	<div class="flex flex-col gap-3">
-		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-				<Button
-					type="button"
-					variant={selectedLevel === 'all' ? 'default' : 'outline'}
-					size="sm"
-					aria-pressed={selectedLevel === 'all'}
-					onclick={() => navigateWithParams({ level: 'all', page: 1 })}
-				>
-					Semua Level
-				</Button>
-				{#each LISTENING_LEVELS as level (level)}
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col gap-3">
+			<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+				<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
 					<Button
 						type="button"
-						variant={selectedLevel === level ? 'default' : 'outline'}
+						variant={selectedLevel === 'all' ? 'default' : 'outline'}
 						size="sm"
-						class="min-w-12"
-						aria-pressed={selectedLevel === level}
-						onclick={() => navigateWithParams({ level, page: 1 })}
+						aria-pressed={selectedLevel === 'all'}
+						onclick={() => navigateWithParams({ level: 'all', page: 1 })}
 					>
-						{level}
+						Semua Level
+					</Button>
+					{#each activeLevels as level (level)}
+						<Button
+							type="button"
+							variant={selectedLevel === level ? 'default' : 'outline'}
+							size="sm"
+							class="min-w-12"
+							aria-pressed={selectedLevel === level}
+							onclick={() => navigateWithParams({ level, page: 1 })}
+						>
+							{level}
+						</Button>
+					{/each}
+				</div>
+
+				<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
+					<div class="relative w-full sm:w-64">
+						<Search
+							class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							type="search"
+							bind:value={searchInput}
+							aria-label="Cari set choukai"
+							placeholder="Cari judul set choukai..."
+							class="h-10 bg-card pl-9"
+						/>
+					</div>
+					<Button type="submit" variant="outline" class="h-10 shrink-0">Cari</Button>
+				</form>
+			</div>
+
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter tipe soal choukai">
+				<Button
+					type="button"
+					size="sm"
+					variant={selectedType === 'all' ? 'secondary' : 'ghost'}
+					class="h-8 text-xs"
+					aria-pressed={selectedType === 'all'}
+					onclick={() => navigateWithParams({ type: 'all', page: 1 })}
+				>
+					Semua Tipe
+				</Button>
+				{#each LISTENING_ITEM_TYPES as type (type)}
+					{@const typeMeta = getListeningItemTypeMeta(type)}
+					<Button
+						type="button"
+						size="sm"
+						variant={selectedType === type ? 'secondary' : 'ghost'}
+						class="h-8 text-xs"
+						aria-pressed={selectedType === type}
+						onclick={() => navigateWithParams({ type, page: 1 })}
+					>
+						<span>{typeMeta.japaneseLabel}</span>
+						<span class="hidden text-muted-foreground sm:inline">· {typeMeta.shortLabel}</span>
 					</Button>
 				{/each}
 			</div>
-
-			<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
-				<div class="relative w-full sm:w-64">
-					<Search
-						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-						aria-hidden="true"
-					/>
-					<Input
-						type="search"
-						bind:value={searchInput}
-						aria-label="Cari set choukai"
-						placeholder="Cari judul set choukai..."
-						class="h-10 bg-card pl-9"
-					/>
-				</div>
-				<Button type="submit" variant="outline" class="h-10 shrink-0">Cari</Button>
-			</form>
 		</div>
-
-		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter tipe soal choukai">
-			<Button
-				type="button"
-				size="sm"
-				variant={selectedType === 'all' ? 'secondary' : 'ghost'}
-				class="h-8 text-xs"
-				aria-pressed={selectedType === 'all'}
-				onclick={() => navigateWithParams({ type: 'all', page: 1 })}
-			>
-				Semua Tipe
-			</Button>
-			{#each LISTENING_ITEM_TYPES as type (type)}
-				{@const typeMeta = getListeningItemTypeMeta(type)}
-				<Button
-					type="button"
-					size="sm"
-					variant={selectedType === type ? 'secondary' : 'ghost'}
-					class="h-8 text-xs"
-					aria-pressed={selectedType === type}
-					onclick={() => navigateWithParams({ type, page: 1 })}
-				>
-					<span>{typeMeta.japaneseLabel}</span>
-					<span class="hidden text-muted-foreground sm:inline">· {typeMeta.shortLabel}</span>
-				</Button>
-			{/each}
-		</div>
-	</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -196,7 +198,23 @@
 		</div>
 	{/if}
 
-	{#if items.length === 0}
+	{#if activeLevels.length === 0}
+		<Card.Root class="border-dashed">
+			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center" role="status">
+				<span
+					class="inline-flex size-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"
+				>
+					<Headphones class="size-6" aria-hidden="true" />
+				</span>
+				<div class="space-y-1">
+					<p class="text-base font-semibold text-foreground">Belum ada level JLPT aktif</p>
+					<p class="max-w-md text-sm text-muted-foreground">
+						Materi Choukai belum tersedia karena belum ada level JLPT yang diaktifkan.
+					</p>
+				</div>
+			</Card.Content>
+		</Card.Root>
+	{:else if items.length === 0}
 		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center">
 				<span

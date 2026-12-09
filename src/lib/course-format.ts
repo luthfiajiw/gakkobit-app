@@ -1,8 +1,11 @@
 export function formatDuration(totalMinutes: number): string {
-	if (totalMinutes < 60) return `${totalMinutes} menit`;
+	if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return '0 menit';
 
-	const hours = Math.floor(totalMinutes / 60);
-	const minutes = totalMinutes % 60;
+	const normalizedMinutes = Math.round(totalMinutes);
+	if (normalizedMinutes < 60) return `${normalizedMinutes} menit`;
+
+	const hours = Math.floor(normalizedMinutes / 60);
+	const minutes = normalizedMinutes % 60;
 	return minutes > 0 ? `${hours} jam ${minutes} menit` : `${hours} jam`;
 }
 

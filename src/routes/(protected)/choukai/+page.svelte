@@ -12,6 +12,7 @@
 <ListeningSetsView
 	items={data.items}
 	meta={data.meta}
+	activeLevels={data.activeLevels}
 	selectedLevel={data.selectedLevel}
 	selectedType={data.selectedType}
 	initialSearch={data.initialSearch}

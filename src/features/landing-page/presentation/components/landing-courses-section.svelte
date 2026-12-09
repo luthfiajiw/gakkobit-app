@@ -1,12 +1,21 @@
 <script lang="ts">
-	import { Bot, ChevronRight, Clock, GraduationCap, Layers } from 'lucide-svelte';
+	import { Bot, ChevronRight, CircleCheck, GraduationCap, Layers } from 'lucide-svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 
 	let {
-		scrollTo
+		scrollTo,
+		plans = []
 	}: {
 		scrollTo: (id: string, e?: MouseEvent) => void;
+		plans?: PricingPlan[];
 	} = $props();
+
+	const featuredPlan = $derived(plans[0] ?? null);
+	const secondaryPlan = $derived(plans.length === 2 || plans.length >= 4 ? (plans[1] ?? null) : null);
+	const compactPlans = $derived(
+		plans.length === 3 ? plans.slice(1) : plans.length >= 4 ? plans.slice(2) : []
+	);
 </script>
 
 <!-- FEATURE 1: KURIKULUM & MODUL TERSTRUKTUR -->
@@ -30,72 +39,167 @@
 		<div class="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
 			<!-- Left: Course Level Cards -->
 			<div class="flex flex-col gap-space-md lg:col-span-5">
-				<!-- Level N5 -->
-				<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200" use:viewportReveal={{ direction: 'up', delay: 100 }}>
-					<div class="mb-3 flex items-center justify-between">
-						<span class="rounded-full bg-on-surface px-2.5 py-0.5 font-bold text-label-sm text-surface">N5</span>
-						<span class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant">Pemula Dasar</span>
+				{#if plans.length === 0}
+					<div
+						class="rounded-xl bg-surface-container-lowest p-6 text-center shadow-sm"
+						use:viewportReveal={{ direction: 'up', delay: 100 }}
+					>
+						<p class="font-body-sm text-body-sm text-on-surface-variant">
+							Belum ada level kursus aktif saat ini.
+						</p>
 					</div>
-					<h3 class="mb-1 font-headline-sm text-headline-sm font-bold text-on-surface">Belajar JLPT N5 Lengkap</h3>
-					<p class="mb-4 font-body-sm text-body-sm text-on-surface-variant">
-						Materi persiapan JLPT N5 komplit: Hiragana, Katakana, kanji dasar (100+), kosakata (800+), dan tata bahasa dasar.
-					</p>
-					<div class="flex items-center justify-between pt-3 font-label-sm text-label-sm text-on-surface-variant">
-						<div class="flex items-center gap-4">
-							<span class="flex items-center gap-1">
-								<Clock class="size-4" /> 72 Jam
-							</span>
-							<span class="flex items-center gap-1">
-								<Layers class="size-4" /> 11 Materi
-							</span>
+				{:else}
+					{#if featuredPlan}
+						<div
+							class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all duration-200"
+							use:viewportReveal={{ direction: 'up', delay: 100 }}
+						>
+							<div class="mb-3 flex items-center justify-between gap-2">
+								<span
+									class="rounded-full bg-on-surface px-2.5 py-0.5 font-bold text-label-sm text-surface"
+								>
+									{featuredPlan.code}
+								</span>
+								{#if featuredPlan.tag}
+									<span
+										class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant"
+									>
+										{featuredPlan.tag}
+									</span>
+								{/if}
+							</div>
+							<h3 class="mb-1 font-headline-sm text-headline-sm font-bold text-on-surface">
+								{featuredPlan.name}
+							</h3>
+							{#if featuredPlan.description}
+								<p class="mb-4 font-body-sm text-body-sm text-on-surface-variant">
+									{featuredPlan.description}
+								</p>
+							{/if}
+							{#if plans.length === 1 && featuredPlan.points && featuredPlan.points.length > 0}
+								<div class="mb-4 space-y-2 border-t border-outline-variant/30 pt-3">
+									{#each featuredPlan.points.slice(0, 3) as point (point)}
+										<div
+											class="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"
+										>
+											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-container" />
+											<span>{point}</span>
+										</div>
+									{/each}
+								</div>
+							{/if}
+							<div
+								class="flex items-center justify-between pt-3 font-label-sm text-label-sm text-on-surface-variant"
+							>
+								<span class="flex items-center gap-1">
+									<Layers class="size-4" />
+									{featuredPlan.points?.length
+										? `${featuredPlan.points.length} Fokus Materi`
+										: 'Kurikulum Terstruktur'}
+								</span>
+								<button
+									type="button"
+									onclick={(e) => scrollTo('harga', e)}
+									class="rounded-lg bg-primary-container px-3.5 py-1.5 text-center font-semibold !text-white text-white transition-colors hover:bg-landing-primary"
+								>
+									Lihat Detail
+								</button>
+							</div>
 						</div>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="rounded-lg bg-primary-container px-3.5 py-1.5 text-center font-semibold !text-white text-white transition-colors hover:bg-landing-primary"
-						>
-							Lihat Detail
-						</button>
-					</div>
-				</div>
+					{/if}
 
-				<!-- Level N4 -->
-				<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 180 }}>
-					<div class="mb-2 flex items-center justify-between">
-						<span class="rounded-full bg-surface-container-highest px-2.5 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N4</span>
-						<span class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant">Pemula Lanjutan</span>
-					</div>
-					<h3 class="mb-1 font-headline-sm text-headline-sm font-bold text-on-surface">Pemantapan JLPT N4</h3>
-					<p class="mb-3 font-body-sm text-body-sm text-on-surface-variant">
-						300 Kanji, 1.500 Kosakata, pola kalimat majemuk, percakapan sehari-hari.
-					</p>
-					<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-						<span class="flex items-center gap-1">
-							<Clock class="size-4" /> 90 Jam • 14 Materi
-						</span>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="flex items-center gap-0.5 font-semibold text-primary-container hover:underline"
+					{#if secondaryPlan}
+						<div
+							class="rounded-xl bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md"
+							use:viewportReveal={{ direction: 'up', delay: 180 }}
 						>
-							Buka Modul <ChevronRight class="size-3.5" />
-						</button>
-					</div>
-				</div>
+							<div class="mb-2 flex items-center justify-between gap-2">
+								<span
+									class="rounded-full bg-surface-container-highest px-2.5 py-0.5 font-bold font-label-sm text-label-sm text-on-surface"
+								>
+									{secondaryPlan.code}
+								</span>
+								{#if secondaryPlan.tag}
+									<span
+										class="rounded-full bg-surface-container px-2.5 py-0.5 font-semibold text-label-sm text-on-surface-variant"
+									>
+										{secondaryPlan.tag}
+									</span>
+								{/if}
+							</div>
+							<h3 class="mb-1 font-headline-sm text-headline-sm font-bold text-on-surface">
+								{secondaryPlan.name}
+							</h3>
+							{#if secondaryPlan.description}
+								<p class="mb-3 font-body-sm text-body-sm text-on-surface-variant">
+									{secondaryPlan.description}
+								</p>
+							{/if}
+							<div
+								class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant"
+							>
+								<span class="flex items-center gap-1">
+									<Layers class="size-4" />
+									{secondaryPlan.points?.length
+										? `${secondaryPlan.points.length} Fokus Materi`
+										: 'Kurikulum Terstruktur'}
+								</span>
+								<button
+									type="button"
+									onclick={(e) => scrollTo('harga', e)}
+									class="flex items-center gap-0.5 font-semibold text-primary-container hover:underline"
+								>
+									Buka Modul <ChevronRight class="size-3.5" />
+								</button>
+							</div>
+						</div>
+					{/if}
 
-				<!-- Level N3 & N2 Grid -->
-				<div class="grid grid-cols-2 gap-space-md">
-					<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 240 }}>
-						<span class="rounded-md bg-surface-container-highest px-2 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N3</span>
-						<h4 class="mt-2 mb-1 font-headline-sm text-body-lg font-bold text-on-surface">Menengah Mandiri</h4>
-						<p class="font-body-sm text-[12px] text-on-surface-variant">Artikel berita &amp; ekspresi natural.</p>
-					</div>
-					<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md" use:viewportReveal={{ direction: 'up', delay: 300 }}>
-						<span class="rounded-md bg-surface-container-highest px-2 py-0.5 font-bold font-label-sm text-label-sm text-on-surface">N2 - N1</span>
-						<h4 class="mt-2 mb-1 font-headline-sm text-body-lg font-bold text-on-surface">Bisnis &amp; Mahir</h4>
-						<p class="font-body-sm text-[12px] text-on-surface-variant">Keperluan kerja &amp; universitas Jepang.</p>
-					</div>
-				</div>
+					{#if compactPlans.length > 0}
+						<div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+							{#each compactPlans as plan, index (plan.id)}
+								{@const isOddTail =
+									compactPlans.length % 2 === 1 && index === compactPlans.length - 1}
+								<div
+									class="rounded-xl bg-surface-container-lowest p-4 shadow-sm transition-all hover:shadow-md {isOddTail
+										? 'sm:col-span-2'
+										: ''}"
+									use:viewportReveal={{ direction: 'up', delay: Math.min(240 + index * 60, 420) }}
+								>
+									<div class="flex items-center justify-between gap-2">
+										<span
+											class="rounded-md bg-surface-container-highest px-2 py-0.5 font-bold font-label-sm text-label-sm text-on-surface"
+										>
+											{plan.code}
+										</span>
+										{#if plan.tag}
+											<span
+												class="rounded-full bg-surface-container px-2 py-0.5 font-label-sm text-[10px] font-semibold text-on-surface-variant"
+											>
+												{plan.tag}
+											</span>
+										{/if}
+									</div>
+									<h4 class="mt-2 mb-1 font-headline-sm text-body-lg font-bold text-on-surface">
+										{plan.name}
+									</h4>
+									{#if plan.description}
+										<p class="line-clamp-2 font-body-sm text-[12px] text-on-surface-variant">
+											{plan.description}
+										</p>
+									{/if}
+									<button
+										type="button"
+										onclick={(e) => scrollTo('harga', e)}
+										class="mt-2 inline-flex items-center gap-0.5 font-label-sm text-[12px] font-semibold text-primary-container hover:underline"
+									>
+										Lihat Paket <ChevronRight class="size-3.5" />
+									</button>
+								</div>
+							{/each}
+						</div>
+					{/if}
+				{/if}
 			</div>
 
 			<!-- Right: Interactive Module Reader Preview -->

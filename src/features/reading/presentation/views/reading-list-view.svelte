@@ -8,11 +8,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import {
-		READING_LEVELS,
-		type ReadingLevel,
-		type ReadingSummary
-	} from '../../domain/entities/reading.entity';
+	import type { ReadingSummary } from '../../domain/entities/reading.entity';
 	import {
 		AlertCircle,
 		ArrowLeft,
@@ -30,12 +26,20 @@
 	interface Props {
 		items: ReadingSummary[];
 		meta: PaginationMeta;
-		selectedLevel: ReadingLevel;
+		activeLevels?: string[];
+		selectedLevel: string | null;
 		initialSearch: string;
 		loadError?: string | null;
 	}
 
-	let { items, meta, selectedLevel, initialSearch, loadError = null }: Props = $props();
+	let {
+		items,
+		meta,
+		activeLevels = [],
+		selectedLevel,
+		initialSearch,
+		loadError = null
+	}: Props = $props();
 
 	let searchInput = $derived(initialSearch);
 
@@ -62,7 +66,7 @@
 
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		navigateWithParams({ level: selectedLevel, search: searchInput, page: 1 });
+		navigateWithParams({ level: selectedLevel ?? undefined, search: searchInput, page: 1 });
 	}
 </script>
 
@@ -88,50 +92,56 @@
 		</p>
 	</section>
 
-	<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-		<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-			{#each READING_LEVELS as level (level)}
-				<Button
-					type="button"
-					variant={selectedLevel === level ? 'default' : 'outline'}
-					class="min-w-14"
-					aria-pressed={selectedLevel === level}
-					onclick={() => navigateWithParams({ level, search: searchInput, page: 1 })}
-				>
-					{level}
-				</Button>
-			{/each}
-		</div>
-
-		<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
-			<div class="relative w-full sm:w-64">
-				<Search
-					class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-					aria-hidden="true"
-				/>
-				<Input
-					type="search"
-					bind:value={searchInput}
-					aria-label="Cari judul bacaan dokkai"
-					placeholder="Cari judul bacaan..."
-					class="h-10 bg-card pl-9"
-				/>
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
+				{#each activeLevels as level (level)}
+					<Button
+						type="button"
+						variant={selectedLevel === level ? 'default' : 'outline'}
+						class="min-w-14"
+						aria-pressed={selectedLevel === level}
+						onclick={() => navigateWithParams({ level, search: searchInput, page: 1 })}
+					>
+						{level}
+					</Button>
+				{/each}
 			</div>
-			<Button type="submit" variant="secondary">Cari</Button>
-			{#if initialSearch}
-				<Button
-					type="button"
-					variant="outline"
-					onclick={() => {
-						searchInput = '';
-						navigateWithParams({ level: selectedLevel, search: '', page: 1 });
-					}}
-				>
-					Reset
-				</Button>
-			{/if}
-		</form>
-	</div>
+
+			<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
+				<div class="relative w-full sm:w-64">
+					<Search
+						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+						aria-hidden="true"
+					/>
+					<Input
+						type="search"
+						bind:value={searchInput}
+						aria-label="Cari judul bacaan dokkai"
+						placeholder="Cari judul bacaan..."
+						class="h-10 bg-card pl-9"
+					/>
+				</div>
+				<Button type="submit" variant="secondary">Cari</Button>
+				{#if initialSearch}
+					<Button
+						type="button"
+						variant="outline"
+						onclick={() => {
+							searchInput = '';
+							navigateWithParams({
+								level: selectedLevel ?? undefined,
+								search: '',
+								page: 1
+							});
+						}}
+					>
+						Reset
+					</Button>
+				{/if}
+			</form>
+		</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -143,7 +153,22 @@
 		</div>
 	{/if}
 
-	{#if items.length > 0}
+	{#if activeLevels.length === 0}
+		<div
+			class="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center"
+			role="status"
+		>
+			<div
+				class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+			>
+				<BookOpenText class="size-6" aria-hidden="true" />
+			</div>
+			<h2 class="text-base font-semibold">Belum ada level JLPT aktif</h2>
+			<p class="mt-2 max-w-md text-sm text-muted-foreground">
+				Materi Dokkai belum tersedia karena belum ada level JLPT yang diaktifkan.
+			</p>
+		</div>
+	{:else if items.length > 0}
 		<div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
 			{#each items as item (item.id)}
 				<Card.Root class="flex h-full flex-col justify-between">
@@ -208,7 +233,7 @@
 						disabled={meta.page <= 1}
 						onclick={() =>
 							navigateWithParams({
-								level: selectedLevel,
+								level: selectedLevel ?? undefined,
 								search: initialSearch,
 								page: meta.page - 1
 							})}
@@ -223,7 +248,7 @@
 						disabled={meta.page >= meta.total_pages}
 						onclick={() =>
 							navigateWithParams({
-								level: selectedLevel,
+								level: selectedLevel ?? undefined,
 								search: initialSearch,
 								page: meta.page + 1
 							})}

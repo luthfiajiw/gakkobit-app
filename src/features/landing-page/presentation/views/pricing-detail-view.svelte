@@ -8,7 +8,10 @@
 	import LandingPricingDetailPrerequisitesSection from '../components/landing-pricing-detail-prerequisites-section.svelte';
 	import LandingPricingDetailFaqSection from '../components/landing-pricing-detail-faq-section.svelte';
 	import LandingPricingDetailSidebar from '../components/landing-pricing-detail-sidebar.svelte';
-	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
+	import type {
+		PricingDetail,
+		PricingPlan
+	} from '$features/landing-page/domain/entities/landing-pricing.entity';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context';
 
@@ -16,6 +19,7 @@
 		data: {
 			user?: AuthUser | null;
 			detail: PricingDetail;
+			pricingPlans?: PricingPlan[];
 		};
 	}
 
@@ -100,4 +104,4 @@
 </main>
 
 <!-- FOOTER -->
-<LandingFooterSection {scrollTo} />
+<LandingFooterSection {scrollTo} plans={data.pricingPlans ?? []} />

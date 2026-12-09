@@ -11,12 +11,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { HttpError } from '$lib/http/http-error';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import {
-		KANJI_LEVELS,
-		type KanjiLevel,
-		type KanjiSet,
-		type KanjiSummary
-	} from '../../domain/entities/kanji.entity';
+	import type { KanjiSet, KanjiSummary } from '../../domain/entities/kanji.entity';
 	import KanjiLicenseAttribution from '../components/kanji-license-attribution.svelte';
 	import {
 		AlertCircle,
@@ -37,7 +32,8 @@
 		items: KanjiSummary[];
 		meta: PaginationMeta;
 		sets: KanjiSet[];
-		selectedLevel: KanjiLevel;
+		activeLevels?: string[];
+		selectedLevel: string | null;
 		initialSearch: string;
 		loadError?: string | null;
 	}
@@ -46,6 +42,7 @@
 		items,
 		meta,
 		sets: initialSets,
+		activeLevels = [],
 		selectedLevel,
 		initialSearch,
 		loadError = null
@@ -81,7 +78,7 @@
 		});
 	}
 
-	function handleSelectLevel(level: KanjiLevel) {
+	function handleSelectLevel(level: string) {
 		enrollError = null;
 		enrollNotice = null;
 		navigateWithParams({ level, search: searchInput, page: 1 });
@@ -89,12 +86,12 @@
 
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		navigateWithParams({ level: selectedLevel, search: searchInput, page: 1 });
+		navigateWithParams({ level: selectedLevel ?? undefined, search: searchInput, page: 1 });
 	}
 
 	function handleClearSearch() {
 		searchInput = '';
-		navigateWithParams({ level: selectedLevel, search: '', page: 1 });
+		navigateWithParams({ level: selectedLevel ?? undefined, search: '', page: 1 });
 	}
 
 	async function handleEnrollSet(targetSet: KanjiSet) {
@@ -167,56 +164,58 @@
 	</section>
 
 	<!-- Level Filter + View Switcher -->
-	<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-		<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-			{#each KANJI_LEVELS as level (level)}
-				<Button
-					type="button"
-					variant={selectedLevel === level ? 'default' : 'outline'}
-					class="min-w-14"
-					aria-pressed={selectedLevel === level}
-					onclick={() => handleSelectLevel(level)}
-				>
-					{level}
-				</Button>
-			{/each}
-		</div>
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
+				{#each activeLevels as level (level)}
+					<Button
+						type="button"
+						variant={selectedLevel === level ? 'default' : 'outline'}
+						class="min-w-14"
+						aria-pressed={selectedLevel === level}
+						onclick={() => handleSelectLevel(level)}
+					>
+						{level}
+					</Button>
+				{/each}
+			</div>
 
-		<div
-			class="inline-flex rounded-xl border bg-card p-1"
-			role="tablist"
-			aria-label="Tampilan kanji"
-		>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={activeTab === 'kanji'}
-				onclick={() => (activeTab = 'kanji')}
-				class={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-					activeTab === 'kanji'
-						? 'bg-primary text-primary-foreground shadow-xs'
-						: 'text-muted-foreground hover:text-foreground'
-				}`}
+			<div
+				class="inline-flex rounded-xl border bg-card p-1"
+				role="tablist"
+				aria-label="Tampilan kanji"
 			>
-				<BookOpen class="size-4" aria-hidden="true" />
-				Daftar Kanji
-			</button>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={activeTab === 'sets'}
-				onclick={() => (activeTab = 'sets')}
-				class={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-					activeTab === 'sets'
-						? 'bg-primary text-primary-foreground shadow-xs'
-						: 'text-muted-foreground hover:text-foreground'
-				}`}
-			>
-				<Layers class="size-4" aria-hidden="true" />
-				Set SRS ({sets.length})
-			</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={activeTab === 'kanji'}
+					onclick={() => (activeTab = 'kanji')}
+					class={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+						activeTab === 'kanji'
+							? 'bg-primary text-primary-foreground shadow-xs'
+							: 'text-muted-foreground hover:text-foreground'
+					}`}
+				>
+					<BookOpen class="size-4" aria-hidden="true" />
+					Daftar Kanji
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={activeTab === 'sets'}
+					onclick={() => (activeTab = 'sets')}
+					class={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+						activeTab === 'sets'
+							? 'bg-primary text-primary-foreground shadow-xs'
+							: 'text-muted-foreground hover:text-foreground'
+					}`}
+				>
+					<Layers class="size-4" aria-hidden="true" />
+					Set SRS ({sets.length})
+				</button>
+			</div>
 		</div>
-	</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -248,7 +247,22 @@
 		</div>
 	{/if}
 
-	{#if activeTab === 'kanji'}
+	{#if activeLevels.length === 0}
+		<div
+			class="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center"
+			role="status"
+		>
+			<div
+				class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+			>
+				<PenTool class="size-6" aria-hidden="true" />
+			</div>
+			<h2 class="text-base font-semibold">Belum ada level JLPT aktif</h2>
+			<p class="mt-2 max-w-md text-sm text-muted-foreground">
+				Materi Kanji belum tersedia karena belum ada level JLPT yang diaktifkan.
+			</p>
+		</div>
+	{:else if activeTab === 'kanji'}
 		<section class="flex flex-col gap-5" aria-label="Daftar kanji">
 			<form onsubmit={handleSearchSubmit} class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
 				<div class="relative flex-1 sm:max-w-md">
@@ -350,7 +364,7 @@
 								disabled={meta.page <= 1}
 								onclick={() =>
 									navigateWithParams({
-										level: selectedLevel,
+										level: selectedLevel ?? undefined,
 										search: initialSearch,
 										page: meta.page - 1
 									})}
@@ -365,7 +379,7 @@
 								disabled={meta.page >= meta.total_pages}
 								onclick={() =>
 									navigateWithParams({
-										level: selectedLevel,
+										level: selectedLevel ?? undefined,
 										search: initialSearch,
 										page: meta.page + 1
 									})}

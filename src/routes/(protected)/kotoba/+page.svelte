@@ -9,13 +9,14 @@
 	<title>Kotoba - Kosakata - Gakkobit</title>
 	<meta
 		name="description"
-		content="Pelajari kosakata bahasa Jepang berdasarkan level JLPT N5–N1 dengan furigana, contoh kalimat, audio, dan review SRS di Gakkobit."
+		content="Pelajari kosakata bahasa Jepang berdasarkan level JLPT dengan furigana, contoh kalimat, audio, dan review SRS di Gakkobit."
 	/>
 </svelte:head>
 
 <KotobaView
 	topics={data.topics}
 	meta={data.meta}
+	activeLevels={data.activeLevels}
 	selectedLevel={data.selectedLevel}
 	selectedCategory={data.selectedCategory}
 	selectedSort={data.selectedSort}

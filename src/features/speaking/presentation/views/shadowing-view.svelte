@@ -8,11 +8,9 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import {
-		SPEAKING_LEVELS,
 		SPEAKING_SOURCE_LABELS,
 		type RecordSpeakingResultData,
 		type ShadowingItem,
-		type SpeakingLevel,
 		type SpeakingQuotaInfo
 	} from '../../domain/entities/speaking.entity';
 	import PronunciationPracticePanel from '../components/pronunciation-practice-panel.svelte';
@@ -38,7 +36,8 @@
 		items: ShadowingItem[];
 		meta: PaginationMeta;
 		quota: SpeakingQuotaInfo | null;
-		selectedLevel: SpeakingLevel | 'all';
+		activeLevels?: string[];
+		selectedLevel: string;
 		selectedSource: SpeakingSourceFilter;
 		loadError?: string | null;
 	}
@@ -47,6 +46,7 @@
 		items: initialItems,
 		meta,
 		quota: initialQuota,
+		activeLevels = [],
 		selectedLevel,
 		selectedSource,
 		loadError = null
@@ -139,46 +139,48 @@
 	</section>
 
 	<!-- Filters -->
-	<div class="flex flex-col gap-3">
-		<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-			<Button
-				type="button"
-				size="sm"
-				variant={selectedLevel === 'all' ? 'default' : 'outline'}
-				aria-pressed={selectedLevel === 'all'}
-				onclick={() => navigateWithParams({ level: 'all', page: 1 })}
-			>
-				Semua Level
-			</Button>
-			{#each SPEAKING_LEVELS as level (level)}
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col gap-3">
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
 				<Button
 					type="button"
 					size="sm"
-					variant={selectedLevel === level ? 'default' : 'outline'}
-					class="min-w-12"
-					aria-pressed={selectedLevel === level}
-					onclick={() => navigateWithParams({ level, page: 1 })}
+					variant={selectedLevel === 'all' ? 'default' : 'outline'}
+					aria-pressed={selectedLevel === 'all'}
+					onclick={() => navigateWithParams({ level: 'all', page: 1 })}
 				>
-					{level}
+					Semua Level
 				</Button>
-			{/each}
-		</div>
+				{#each activeLevels as level (level)}
+					<Button
+						type="button"
+						size="sm"
+						variant={selectedLevel === level ? 'default' : 'outline'}
+						class="min-w-12"
+						aria-pressed={selectedLevel === level}
+						onclick={() => navigateWithParams({ level, page: 1 })}
+					>
+						{level}
+					</Button>
+				{/each}
+			</div>
 
-		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter modul sumber">
-			{#each SPEAKING_SOURCE_FILTER_OPTIONS as opt (opt.value)}
-				<Button
-					type="button"
-					size="sm"
-					variant={selectedSource === opt.value ? 'secondary' : 'ghost'}
-					class="h-8 text-xs"
-					aria-pressed={selectedSource === opt.value}
-					onclick={() => navigateWithParams({ source: opt.value, page: 1 })}
-				>
-					{opt.label}
-				</Button>
-			{/each}
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter modul sumber">
+				{#each SPEAKING_SOURCE_FILTER_OPTIONS as opt (opt.value)}
+					<Button
+						type="button"
+						size="sm"
+						variant={selectedSource === opt.value ? 'secondary' : 'ghost'}
+						class="h-8 text-xs"
+						aria-pressed={selectedSource === opt.value}
+						onclick={() => navigateWithParams({ source: opt.value, page: 1 })}
+					>
+						{opt.label}
+					</Button>
+				{/each}
+			</div>
 		</div>
-	</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -190,7 +192,23 @@
 		</div>
 	{/if}
 
-	{#if initialItems.length === 0}
+	{#if activeLevels.length === 0}
+		<Card.Root class="border-dashed">
+			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center" role="status">
+				<span
+					class="inline-flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+				>
+					<Mic class="size-6" aria-hidden="true" />
+				</span>
+				<div class="space-y-1">
+					<p class="text-base font-semibold text-foreground">Belum ada level JLPT aktif</p>
+					<p class="max-w-md text-sm text-muted-foreground">
+						Latihan shadowing belum tersedia karena belum ada level JLPT yang diaktifkan.
+					</p>
+				</div>
+			</Card.Content>
+		</Card.Root>
+	{:else if initialItems.length === 0}
 		<Card.Root class="border-dashed">
 			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center">
 				<span

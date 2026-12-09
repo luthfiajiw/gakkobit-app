@@ -10,11 +10,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { HttpError } from '$lib/http/http-error';
-	import {
-		GRAMMAR_LEVELS,
-		type GrammarLevel,
-		type GrammarTopicSummary
-	} from '../../domain/entities/grammar.entity';
+	import type { GrammarTopicSummary } from '../../domain/entities/grammar.entity';
 	import {
 		AlertCircle,
 		ArrowLeft,
@@ -28,13 +24,15 @@
 
 	interface Props {
 		topics: GrammarTopicSummary[];
-		selectedLevel: GrammarLevel;
+		activeLevels?: string[];
+		selectedLevel: string | null;
 		initialSearch: string;
 		loadError?: string | null;
 	}
 
 	let {
 		topics: initialTopics,
+		activeLevels = [],
 		selectedLevel,
 		initialSearch,
 		loadError = null
@@ -66,7 +64,7 @@
 
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		navigateWithParams({ level: selectedLevel, search: searchInput });
+		navigateWithParams({ level: selectedLevel ?? undefined, search: searchInput });
 	}
 
 	async function handleEnrollTopic(topic: GrammarTopicSummary) {
@@ -138,54 +136,56 @@
 		</Button>
 	</section>
 
-	<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-		<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-			{#each GRAMMAR_LEVELS as level (level)}
-				<Button
-					type="button"
-					variant={selectedLevel === level ? 'default' : 'outline'}
-					class="min-w-14"
-					aria-pressed={selectedLevel === level}
-					onclick={() => {
-						enrollError = null;
-						enrollNotice = null;
-						navigateWithParams({ level, search: searchInput });
-					}}
-				>
-					{level}
-				</Button>
-			{/each}
-		</div>
-
-		<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
-			<div class="relative w-full sm:w-64">
-				<Search
-					class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-					aria-hidden="true"
-				/>
-				<Input
-					type="search"
-					bind:value={searchInput}
-					aria-label="Cari bab tata bahasa"
-					placeholder="Cari bab tata bahasa..."
-					class="h-10 bg-card pl-9"
-				/>
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
+				{#each activeLevels as level (level)}
+					<Button
+						type="button"
+						variant={selectedLevel === level ? 'default' : 'outline'}
+						class="min-w-14"
+						aria-pressed={selectedLevel === level}
+						onclick={() => {
+							enrollError = null;
+							enrollNotice = null;
+							navigateWithParams({ level, search: searchInput });
+						}}
+					>
+						{level}
+					</Button>
+				{/each}
 			</div>
-			<Button type="submit" variant="secondary">Cari</Button>
-			{#if initialSearch}
-				<Button
-					type="button"
-					variant="outline"
-					onclick={() => {
-						searchInput = '';
-						navigateWithParams({ level: selectedLevel, search: '' });
-					}}
-				>
-					Reset
-				</Button>
-			{/if}
-		</form>
-	</div>
+
+			<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
+				<div class="relative w-full sm:w-64">
+					<Search
+						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+						aria-hidden="true"
+					/>
+					<Input
+						type="search"
+						bind:value={searchInput}
+						aria-label="Cari bab tata bahasa"
+						placeholder="Cari bab tata bahasa..."
+						class="h-10 bg-card pl-9"
+					/>
+				</div>
+				<Button type="submit" variant="secondary">Cari</Button>
+				{#if initialSearch}
+					<Button
+						type="button"
+						variant="outline"
+						onclick={() => {
+							searchInput = '';
+							navigateWithParams({ level: selectedLevel ?? undefined, search: '' });
+						}}
+					>
+						Reset
+					</Button>
+				{/if}
+			</form>
+		</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -217,7 +217,22 @@
 		</div>
 	{/if}
 
-	{#if topics.length > 0}
+	{#if activeLevels.length === 0}
+		<div
+			class="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center"
+			role="status"
+		>
+			<div
+				class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+			>
+				<BookText class="size-6" aria-hidden="true" />
+			</div>
+			<h2 class="text-base font-semibold">Belum ada level JLPT aktif</h2>
+			<p class="mt-2 max-w-md text-sm text-muted-foreground">
+				Materi Bunpou belum tersedia karena belum ada level JLPT yang diaktifkan.
+			</p>
+		</div>
+	{:else if topics.length > 0}
 		<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
 			{#each topics as topic (topic.id)}
 				<Card.Root class="flex flex-col justify-between">

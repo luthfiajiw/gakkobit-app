@@ -1,32 +1,41 @@
+import { redirect } from '@sveltejs/kit';
 import { grammarRepository } from '$dependencies/grammar.dependency';
-import {
-	GRAMMAR_LEVELS,
-	type GrammarLevel,
-	type GrammarTopicSummary
-} from '$features/grammar/domain/entities/grammar.entity';
+import type { GrammarTopicSummary } from '$features/grammar/domain/entities/grammar.entity';
 import type { PageServerLoad } from './$types';
 
-function resolveLevel(raw: string | null): GrammarLevel {
-	const upper = (raw ?? 'N5').trim().toUpperCase();
-	return (GRAMMAR_LEVELS as readonly string[]).includes(upper) ? (upper as GrammarLevel) : 'N5';
-}
+export const load: PageServerLoad = async ({ url, parent }) => {
+	const { activeLevels } = await parent();
+	const rawLevel = url.searchParams.get('level');
+	const normalizedLevel = rawLevel ? rawLevel.trim().toUpperCase() : null;
 
-export const load: PageServerLoad = async ({ url }) => {
-	const level = resolveLevel(url.searchParams.get('level'));
+	if (activeLevels.length > 0 && normalizedLevel !== null && !activeLevels.includes(normalizedLevel)) {
+		const nextUrl = new URL(url);
+		nextUrl.searchParams.set('level', activeLevels[0]);
+		nextUrl.searchParams.delete('page');
+		redirect(303, `${nextUrl.pathname}${nextUrl.search}`);
+	}
+
+	const selectedLevel =
+		activeLevels.length === 0 ? null : (normalizedLevel ?? activeLevels[0]);
 	const search = (url.searchParams.get('search') ?? '').trim();
 
 	let topics: GrammarTopicSummary[] = [];
 	let loadError: string | null = null;
 
-	try {
-		topics = await grammarRepository.listTopics({ level, search: search || undefined });
-	} catch {
-		loadError = 'Gagal memuat daftar bab tata bahasa. Silakan muat ulang halaman.';
+	if (selectedLevel) {
+		try {
+			topics = await grammarRepository.listTopics({
+				level: selectedLevel,
+				search: search || undefined
+			});
+		} catch {
+			loadError = 'Gagal memuat daftar bab tata bahasa. Silakan muat ulang halaman.';
+		}
 	}
 
 	return {
 		topics,
-		selectedLevel: level,
+		selectedLevel,
 		initialSearch: search,
 		loadError
 	};

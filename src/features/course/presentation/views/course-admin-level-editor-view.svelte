@@ -7,6 +7,7 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
@@ -31,6 +32,7 @@
 	let description = $state(initial.description ?? '');
 	let price = $state(initial.price ?? 0);
 	let orderIndex = $state(initial.order_index ?? 0);
+	let isActive = $state(initial.is_active ?? false);
 	let points = $state<Array<{ text: string }>>(
 		(initial.points ?? []).map((point) => ({ text: point }))
 	);
@@ -66,6 +68,7 @@
 			tag: tag.trim() || null,
 			description: description.trim(),
 			price: Number(price) || 0,
+			is_active: Boolean(isActive),
 			points: collectedPoints,
 			order_index: Number(orderIndex) || 0
 		});
@@ -192,6 +195,18 @@
 					class="mt-2 min-h-20"
 				/>
 			</label>
+
+			<div class="flex items-start gap-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+				<Checkbox id="level-is-active" bind:checked={isActive} class="mt-0.5" />
+				<div class="space-y-1">
+					<label for="level-is-active" class="cursor-pointer text-sm font-medium text-foreground">
+						Aktifkan Level
+					</label>
+					<p class="text-xs leading-relaxed text-muted-foreground">
+						Level yang nonaktif disembunyikan dari pengguna, halaman pricing, dan landing page. Admin tetap dapat menyiapkan materi pada level nonaktif sebelum dipublikasikan.
+					</p>
+				</div>
+			</div>
 
 			<!-- Poin-poin Manfaat Kartu -->
 			<div class="space-y-3 pt-2">

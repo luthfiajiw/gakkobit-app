@@ -3,11 +3,14 @@
 	import { resolve } from '$app/paths';
 	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 
 	let {
-		scrollTo
+		scrollTo,
+		plans = []
 	}: {
 		scrollTo: (id: string, e?: MouseEvent) => void;
+		plans?: PricingPlan[];
 	} = $props();
 </script>
 
@@ -43,51 +46,28 @@
 					Jalur JLPT
 				</div>
 				<ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							JLPT N5 (Pemula Dasar)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							JLPT N4 (Pemula Lanjutan)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							JLPT N3 (Menengah Mandiri)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							JLPT N2 (Bisnis &amp; Akademik)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('harga', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							JLPT N1 (Penutur Mahir)
-						</button>
-					</li>
+					{#if plans.length > 0}
+						{#each plans as plan (plan.id)}
+							<li>
+								<a
+									href={resolve('/pricing/[code]', { code: plan.code.toLowerCase() })}
+									class="inline-block text-left transition-colors hover:text-on-surface"
+								>
+									{plan.name}{plan.tag ? ` (${plan.tag})` : ''}
+								</a>
+							</li>
+						{/each}
+					{:else}
+						<li>
+							<button
+								type="button"
+								onclick={(e) => scrollTo('harga', e)}
+								class="text-left transition-colors hover:text-on-surface"
+							>
+								Lihat Paket Belajar
+							</button>
+						</li>
+					{/if}
 				</ul>
 			</div>
 

@@ -30,6 +30,7 @@ export interface CourseAdminRepository {
 	updateAdminLevel(id: string, input: CourseAdminLevelInput): Promise<CourseAdminLevel>;
 	deleteAdminLevel(id: string): Promise<void>;
 	updateAdminLevelPrice(id: string, price: number): Promise<CourseAdminLevel>;
+	updateAdminLevelStatus(id: string, isActive: boolean): Promise<CourseAdminLevel>;
 	saveAdminContent(
 		kind: CourseAdminContentKind,
 		id: string | null,

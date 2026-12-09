@@ -9,9 +9,7 @@
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import {
 		kotobaCategories,
-		kotobaLevels,
 		type KotobaCategory,
-		type KotobaLevel,
 		type KotobaTopic
 	} from '../../data/kotoba-topics';
 	import KotobaTopicCard from '../components/kotoba-topic-card.svelte';
@@ -33,7 +31,8 @@
 	interface Props {
 		topics: KotobaTopic[];
 		meta: PaginationMeta;
-		selectedLevel: KotobaLevel;
+		activeLevels?: string[];
+		selectedLevel: string | null;
 		selectedCategory: KotobaCategory | 'all';
 		selectedSort: KotobaSort;
 		initialSearch: string;
@@ -43,6 +42,7 @@
 	let {
 		topics,
 		meta,
+		activeLevels = [],
 		selectedLevel,
 		selectedCategory,
 		selectedSort,
@@ -98,13 +98,13 @@
 
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		navigateWithParams({ level: selectedLevel, search: searchInput, page: 1 });
+		navigateWithParams({ level: selectedLevel ?? undefined, search: searchInput, page: 1 });
 	}
 
 	function handleClearFilters() {
 		searchInput = '';
 		navigateWithParams({
-			level: selectedLevel,
+			level: selectedLevel ?? undefined,
 			category: 'all',
 			search: '',
 			page: 1
@@ -142,109 +142,115 @@
 		</Button>
 	</section>
 
-	<div class="flex flex-col gap-3">
-		<div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-			<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
-				{#each kotobaLevels as level (level)}
-					<Button
-						type="button"
-						size="sm"
-						variant={selectedLevel === level ? 'default' : 'outline'}
-						class="min-w-12"
-						aria-pressed={selectedLevel === level}
-						onclick={() => navigateWithParams({ level, search: searchInput, page: 1 })}
-					>
-						{level}
-					</Button>
-				{/each}
-			</div>
-
-			<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button
-								variant="outline"
-								data-flat
-								class="h-10 self-start border-border text-xs sm:self-center sm:text-sm"
-								{...props}
-							>
-								<ArrowDownWideNarrow class="size-4" aria-hidden="true" />
-								Urutkan: {sortLabel}
-								<ChevronDown class="size-3.5" aria-hidden="true" />
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end" class="w-48">
-						<DropdownMenu.RadioGroup
-							value={selectedSort}
-							onValueChange={(value) => navigateWithParams({ sort: value, page: 1 })}
-						>
-							{#each sortOptions as option (option.value)}
-								<DropdownMenu.RadioItem value={option.value}>
-									{option.label}
-								</DropdownMenu.RadioItem>
-							{/each}
-						</DropdownMenu.RadioGroup>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-
-				<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
-					<div class="relative w-full sm:w-64">
-						<Search
-							class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<Input
-							type="search"
-							bind:value={searchInput}
-							aria-label="Cari topik kosakata"
-							placeholder="Cari topik kosakata..."
-							class="h-10 bg-card pl-9"
-						/>
-					</div>
-					<Button type="submit" variant="secondary">Cari</Button>
-					{#if initialSearch}
+	{#if activeLevels.length > 0}
+		<div class="flex flex-col gap-3">
+			<div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+				<div class="flex flex-wrap gap-2" role="group" aria-label="Filter level JLPT">
+					{#each activeLevels as level (level)}
 						<Button
 							type="button"
-							variant="outline"
-							onclick={() => {
-								searchInput = '';
-								navigateWithParams({ level: selectedLevel, search: '', page: 1 });
-							}}
+							size="sm"
+							variant={selectedLevel === level ? 'default' : 'outline'}
+							class="min-w-12"
+							aria-pressed={selectedLevel === level}
+							onclick={() => navigateWithParams({ level, search: searchInput, page: 1 })}
 						>
-							Reset
+							{level}
 						</Button>
-					{/if}
-				</form>
-			</div>
-		</div>
+					{/each}
+				</div>
 
-		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori topik">
-			<Button
-				type="button"
-				size="sm"
-				variant={selectedCategory === 'all' ? 'secondary' : 'ghost'}
-				class="h-8 text-xs"
-				aria-pressed={selectedCategory === 'all'}
-				onclick={() => navigateWithParams({ category: 'all', page: 1 })}
-			>
-				Semua Kategori
-			</Button>
-			{#each kotobaCategories as category (category)}
+				<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger>
+							{#snippet child({ props })}
+								<Button
+									variant="outline"
+									data-flat
+									class="h-10 self-start border-border text-xs sm:self-center sm:text-sm"
+									{...props}
+								>
+									<ArrowDownWideNarrow class="size-4" aria-hidden="true" />
+									Urutkan: {sortLabel}
+									<ChevronDown class="size-3.5" aria-hidden="true" />
+								</Button>
+							{/snippet}
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="end" class="w-48">
+							<DropdownMenu.RadioGroup
+								value={selectedSort}
+								onValueChange={(value) => navigateWithParams({ sort: value, page: 1 })}
+							>
+								{#each sortOptions as option (option.value)}
+									<DropdownMenu.RadioItem value={option.value}>
+										{option.label}
+									</DropdownMenu.RadioItem>
+								{/each}
+							</DropdownMenu.RadioGroup>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+
+					<form onsubmit={handleSearchSubmit} class="flex items-center gap-2">
+						<div class="relative w-full sm:w-64">
+							<Search
+								class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+								aria-hidden="true"
+							/>
+							<Input
+								type="search"
+								bind:value={searchInput}
+								aria-label="Cari topik kosakata"
+								placeholder="Cari topik kosakata..."
+								class="h-10 bg-card pl-9"
+							/>
+						</div>
+						<Button type="submit" variant="secondary">Cari</Button>
+						{#if initialSearch}
+							<Button
+								type="button"
+								variant="outline"
+								onclick={() => {
+									searchInput = '';
+									navigateWithParams({
+										level: selectedLevel ?? undefined,
+										search: '',
+										page: 1
+									});
+								}}
+							>
+								Reset
+							</Button>
+						{/if}
+					</form>
+				</div>
+			</div>
+
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter kategori topik">
 				<Button
 					type="button"
 					size="sm"
-					variant={selectedCategory === category ? 'secondary' : 'ghost'}
+					variant={selectedCategory === 'all' ? 'secondary' : 'ghost'}
 					class="h-8 text-xs"
-					aria-pressed={selectedCategory === category}
-					onclick={() => navigateWithParams({ category, page: 1 })}
+					aria-pressed={selectedCategory === 'all'}
+					onclick={() => navigateWithParams({ category: 'all', page: 1 })}
 				>
-					{category}
+					Semua Kategori
 				</Button>
-			{/each}
+				{#each kotobaCategories as category (category)}
+					<Button
+						type="button"
+						size="sm"
+						variant={selectedCategory === category ? 'secondary' : 'ghost'}
+						class="h-8 text-xs"
+						aria-pressed={selectedCategory === category}
+						onclick={() => navigateWithParams({ category, page: 1 })}
+					>
+						{category}
+					</Button>
+				{/each}
+			</div>
 		</div>
-	</div>
+	{/if}
 
 	{#if loadError}
 		<div
@@ -256,7 +262,22 @@
 		</div>
 	{/if}
 
-	{#if topics.length > 0}
+	{#if activeLevels.length === 0}
+		<div
+			class="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-14 text-center"
+			role="status"
+		>
+			<div
+				class="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+			>
+				<Languages class="size-6" aria-hidden="true" />
+			</div>
+			<h2 class="text-base font-semibold">Belum ada level JLPT aktif</h2>
+			<p class="mt-2 max-w-md text-sm text-muted-foreground">
+				Materi Kotoba belum tersedia karena belum ada level JLPT yang diaktifkan.
+			</p>
+		</div>
+	{:else if topics.length > 0}
 		<div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
 			{#each topics as topic (topic.id)}
 				<KotobaTopicCard {topic} />

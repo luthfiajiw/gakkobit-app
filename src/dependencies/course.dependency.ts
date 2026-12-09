@@ -3,7 +3,8 @@ import {
 	GetCourseAdminLevelEditorUseCase,
 	SaveCourseAdminLevelUseCase,
 	DeleteCourseAdminLevelUseCase,
-	UpdateCourseAdminLevelPriceUseCase
+	UpdateCourseAdminLevelPriceUseCase,
+	UpdateCourseAdminLevelStatusUseCase
 } from '$features/course/domain/usecases/course-admin-levels.usecase';
 import { GetPublicLevelsUseCase } from '$features/course/domain/usecases/get-public-levels.usecase';
 import { ReorderCourseAdminContentUseCase } from '$features/course/domain/usecases/course-admin-reorder.usecase';
@@ -51,6 +52,9 @@ export const getCourseAdminLevelEditorUseCase = new GetCourseAdminLevelEditorUse
 export const saveCourseAdminLevelUseCase = new SaveCourseAdminLevelUseCase(courseRepository);
 export const deleteCourseAdminLevelUseCase = new DeleteCourseAdminLevelUseCase(courseRepository);
 export const updateCourseAdminLevelPriceUseCase = new UpdateCourseAdminLevelPriceUseCase(
+	courseRepository
+);
+export const updateCourseAdminLevelStatusUseCase = new UpdateCourseAdminLevelStatusUseCase(
 	courseRepository
 );
 

@@ -18,6 +18,10 @@ const levelPriceSchema = z.object({
 	price: integer('Harga level', 100_000_000, 0)
 });
 
+const levelStatusSchema = z.object({
+	is_active: z.boolean({ error: 'Status aktif level harus berupa boolean.' })
+});
+
 const levelInputSchema = z.object({
 	code: z
 		.string({ error: 'Kode level harus diisi.' })
@@ -44,6 +48,7 @@ const levelInputSchema = z.object({
 		.transform((v) => (v ? v : null)),
 	order_index: integer('Urutan level', 32767, 0),
 	price: integer('Harga level', 100_000_000, 0),
+	is_active: z.boolean().default(false),
 	points: z
 		.array(
 			z
@@ -83,6 +88,7 @@ export class GetCourseAdminLevelEditorUseCase {
 				tag: null,
 				description: '',
 				price: 0,
+				is_active: false,
 				points: [],
 				order_index: 0
 			};
@@ -162,5 +168,24 @@ export class UpdateCourseAdminLevelPriceUseCase {
 		}
 
 		return this.repository.updateAdminLevelPrice(id, price);
+	}
+}
+
+export class UpdateCourseAdminLevelStatusUseCase {
+	constructor(private readonly repository: CourseAdminRepository) {}
+
+	async exec(id: string, isActive: boolean): Promise<CourseAdminLevel> {
+		const idResult = levelIdSchema.safeParse(id);
+		if (!idResult.success) {
+			throw new HttpError(400, 'ID level tidak valid.');
+		}
+
+		const statusResult = levelStatusSchema.safeParse({ is_active: isActive });
+		if (!statusResult.success) {
+			const issue = statusResult.error.issues[0]?.message ?? 'Status level tidak valid.';
+			throw new HttpError(400, issue);
+		}
+
+		return this.repository.updateAdminLevelStatus(id, statusResult.data.is_active);
 	}
 }

@@ -12,15 +12,27 @@
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 
+	type LandingLevelInput = Omit<PricingPlan, 'points'> & { points?: string[] };
+
 	interface Props {
 		data: {
 			user?: AuthUser | null;
+			levels?: LandingLevelInput[];
 			pricingPlans?: PricingPlan[];
 			[key: string]: unknown;
 		};
 	}
 
 	let { data }: Props = $props();
+
+	const activePlans = $derived<PricingPlan[]>(
+		data.pricingPlans && data.pricingPlans.length > 0
+			? data.pricingPlans
+			: (data.levels ?? []).map((level) => ({
+					...level,
+					points: level.points ?? []
+				}))
+	);
 
 	const user = $derived(data.user);
 	const displayName = $derived(user?.display_name ?? 'Pengguna');
@@ -102,7 +114,7 @@
 		<div class="flex w-full flex-col">
 			<LandingHeroSection {scrollTo} {isAudioPlaying} {playDemoAudio} />
 
-			<LandingCoursesSection {scrollTo} />
+			<LandingCoursesSection {scrollTo} plans={activePlans} />
 
 			<LandingVocabularySection bind:activeCategory {isAudioPlaying} {playDemoAudio} />
 
@@ -110,11 +122,11 @@
 
 			<LandingPracticeSection bind:selectedExamOption />
 
-			<LandingPricingSection plans={data.pricingPlans ?? []} />
+			<LandingPricingSection plans={activePlans} />
 
 			<LandingCtaSection />
 		</div>
 	</main>
 
-	<LandingFooterSection {scrollTo} />
+	<LandingFooterSection {scrollTo} plans={activePlans} />
 </div>

@@ -61,6 +61,7 @@ function renderView(overrides: Partial<Parameters<typeof KotobaView>[1]> = {}) {
 		props: {
 			topics: sampleTopics,
 			meta: defaultMeta,
+			activeLevels: ['N5', 'N4'],
 			selectedLevel: 'N5',
 			selectedCategory: 'all',
 			selectedSort: 'newest',
@@ -96,9 +97,9 @@ describe('KotobaView', () => {
 		expect(target?.querySelector('a[href="/review"]')).not.toBeNull();
 		expect(target?.querySelector('a[href="/kotoba/topic-1"]')).not.toBeNull();
 		expect(target?.querySelector('a[href="/kotoba/topic-2"]')).not.toBeNull();
-		expect(target?.textContent).toContain('42 kosakata');
-		expect(target?.textContent).not.toContain('0 latihan');
-		expect(target?.textContent).toContain('5 latihan');
+		expect(target?.textContent).toContain('42 Kotoba');
+		expect(target?.textContent).toContain('0 Latihan');
+		expect(target?.textContent).toContain('5 Latihan');
 	});
 
 	it('navigates with updated query params when selecting level, category, and search', () => {
@@ -133,6 +134,32 @@ describe('KotobaView', () => {
 			keepFocus: true,
 			noScroll: true
 		});
+	});
+
+	it('renders only active level filter pills', () => {
+		renderView({
+			activeLevels: ['N5', 'N3'],
+			selectedLevel: 'N5'
+		});
+
+		const levelGroup = target?.querySelector('[aria-label="Filter level JLPT"]');
+		const levelLabels = Array.from(levelGroup?.querySelectorAll('button') ?? []).map((btn) =>
+			btn.textContent?.trim()
+		);
+		expect(levelLabels).toEqual(['N5', 'N3']);
+	});
+
+	it('shows unavailable state when no levels are active', () => {
+		renderView({
+			topics: [],
+			activeLevels: [],
+			selectedLevel: null
+		});
+
+		expect(target?.querySelector('[aria-label="Filter level JLPT"]')).toBeNull();
+		expect(target?.querySelector('[role="status"]')?.textContent).toContain(
+			'Belum ada level JLPT aktif'
+		);
 	});
 
 	it('renders loadError alert and empty state cleanly', () => {

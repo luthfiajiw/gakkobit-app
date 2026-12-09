@@ -4,7 +4,8 @@ import type { CourseAdminLevel } from '$features/course/domain/entities/course-a
 import CourseAdminLevelsCells from './course-admin-levels-cells.svelte';
 
 export function createCourseAdminLevelsColumns(
-	onDelete: (level: CourseAdminLevel) => void
+	onDelete: (level: CourseAdminLevel) => void,
+	onToggleStatus?: (level: CourseAdminLevel) => void
 ): DataTableColumnDef<CourseAdminLevel>[] {
 	return [
 		{
@@ -46,13 +47,20 @@ export function createCourseAdminLevelsColumns(
 				renderComponent(CourseAdminLevelsCells, { cell: 'order', row: row.original })
 		},
 		{
+			accessorKey: 'is_active',
+			header: ({ column }) => renderComponent(DataTableColumnHeader, { column, title: 'Status' }),
+			cell: ({ row }) =>
+				renderComponent(CourseAdminLevelsCells, { cell: 'status', row: row.original })
+		},
+		{
 			id: 'actions',
 			header: () => renderComponent(CourseAdminLevelsCells, { cell: 'actions-header' }),
 			cell: ({ row }) =>
 				renderComponent(CourseAdminLevelsCells, {
 					cell: 'actions',
 					row: row.original,
-					onDelete
+					onDelete,
+					onToggleStatus
 				}),
 			enableSorting: false
 		}

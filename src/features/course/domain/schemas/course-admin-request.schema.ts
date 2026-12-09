@@ -30,6 +30,7 @@ export const courseAdminLevelRequestSchema = z.object({
 	description: z.string().trim().nullable().optional(),
 	order_index: integer('Urutan level', 32767, 0).optional(),
 	price: integer('Harga level', 100_000_000, 0).optional(),
+	is_active: z.boolean({ error: 'Status aktif level harus berupa boolean.' }).optional(),
 	points: z.array(z.string().trim().max(160, 'Setiap poin maksimal 160 karakter.')).max(20, 'Maksimal 20 poin per level.').optional()
 });
 

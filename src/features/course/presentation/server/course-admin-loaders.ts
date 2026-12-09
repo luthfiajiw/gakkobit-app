@@ -27,8 +27,9 @@ export async function loadCourseAdminLevels(event: ServerLoadEvent) {
 	event.depends('course:levels');
 	const params = parsePaginationParams(event.url);
 	const price_type = event.url.searchParams.get('price_type') || undefined;
+	const status = event.url.searchParams.get('status') || undefined;
 	const result = await managementLoad(() =>
-		getCourseAdminLevelsUseCase.exec({ ...params, price_type })
+		getCourseAdminLevelsUseCase.exec({ ...params, price_type, status })
 	);
 	return { levels: result.items, meta: result.meta };
 }

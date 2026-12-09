@@ -163,4 +163,22 @@ describe('CourseDetailView', () => {
 		expect(document.body.textContent).toContain('Belum ada modul yang dapat dipelajari.');
 		expect(document.body.textContent).not.toContain('Selamat!');
 	});
+
+	it('displays exact hours and minutes for module and course durations without rounding', () => {
+		const hiragana = {
+			...createModule('m1', 'Hiragana', 'in_progress', true),
+			estimated_minutes: 90
+		};
+		const katakana = { ...createModule('m2', 'Katakana', 'unlocked'), estimated_minutes: 45 };
+		const course = {
+			...createCourse([hiragana, katakana]),
+			total_minutes: 135
+		};
+		render(course);
+
+		const text = document.body.textContent ?? '';
+		expect(text).toContain('1 jam 30 menit');
+		expect(text).toContain('45 menit');
+		expect(text).toContain('2 jam 15 menit');
+	});
 });

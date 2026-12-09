@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AzureLessonSpeech } from './azure';
 
 interface FakeSynth {
+	text?: string;
+	ssml?: string;
 	wordBoundary?: (
 		sender: unknown,
 		event: {
@@ -10,6 +12,7 @@ interface FakeSynth {
 			textOffset: number;
 			wordLength: number;
 			boundaryType: number;
+			text?: string;
 		}
 	) => void;
 	complete?: (result: { reason: number; audioData: ArrayBuffer }) => void;
@@ -24,11 +27,18 @@ vi.mock('microsoft-cognitiveservices-speech-sdk', () => ({
 	ResultReason: { SynthesizingAudioCompleted: 1 },
 	SpeechSynthesizer: class {
 		close = vi.fn();
+		text?: string;
+		ssml?: string;
 		complete?: FakeSynth['complete'];
 		constructor() {
 			mock.instances.push(this);
 		}
-		speakTextAsync(_text: string, complete: FakeSynth['complete']) {
+		speakTextAsync(text: string, complete: FakeSynth['complete']) {
+			this.text = text;
+			this.complete = complete;
+		}
+		speakSsmlAsync(ssml: string, complete: FakeSynth['complete']) {
+			this.ssml = ssml;
 			this.complete = complete;
 		}
 	}
@@ -129,5 +139,79 @@ describe('Azure lesson synthesis', () => {
 			azure.synthesize('baca', 'id-ID-GadisNeural', new AbortController().signal)
 		).rejects.toThrow('kedaluwarsa');
 		expect(mock.instances).toHaveLength(0);
+	});
+
+	it('slows Japanese speech to 0.85 via SSML prosody while keeping Indonesian at default speed and mapping word offsets back to plain text', async () => {
+		const azure = new AzureLessonSpeech(async () => credentials());
+
+		const idPromise = azure.synthesize('Halo', 'id-ID-GadisNeural', new AbortController().signal);
+		await vi.waitFor(() => expect(mock.instances).toHaveLength(1));
+		expect(mock.instances[0].text).toBe('Halo');
+		expect(mock.instances[0].ssml).toBeUndefined();
+		mock.instances[0].complete?.({ reason: 1, audioData: new ArrayBuffer(10) });
+		await idPromise;
+
+		const text = 'あ&い>う';
+		const jaPromise = azure.synthesize(text, 'ja-JP-NanamiNeural', new AbortController().signal);
+		await vi.waitFor(() => expect(mock.instances).toHaveLength(2));
+		const jaSynth = mock.instances[1];
+		expect(jaSynth.text).toBeUndefined();
+		expect(jaSynth.ssml).toBe(
+			'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP"><voice name="ja-JP-NanamiNeural"><prosody rate="-15%">あ&amp;い&gt;う</prosody></voice></speak>'
+		);
+
+		const ssml = jaSynth.ssml!;
+		jaSynth.wordBoundary?.(null, {
+			audioOffset: 1_000_000,
+			duration: 1_000_000,
+			textOffset: ssml.indexOf('あ'),
+			wordLength: 1,
+			boundaryType: 1,
+			text: 'あ'
+		});
+		jaSynth.wordBoundary?.(null, {
+			audioOffset: 2_000_000,
+			duration: 1_000_000,
+			textOffset: ssml.indexOf('&amp;'),
+			wordLength: 1,
+			boundaryType: 1,
+			text: '&'
+		});
+		jaSynth.wordBoundary?.(null, {
+			audioOffset: 3_000_000,
+			duration: 1_000_000,
+			textOffset: ssml.indexOf('い&gt;'),
+			wordLength: 1,
+			boundaryType: 1,
+			text: 'い'
+		});
+		// Simulate SDK matching '>' in the opening <speak> tag (outside the body) and falling back via event.text.
+		jaSynth.wordBoundary?.(null, {
+			audioOffset: 4_000_000,
+			duration: 1_000_000,
+			textOffset: ssml.indexOf('>'),
+			wordLength: 1,
+			boundaryType: 1,
+			text: '>'
+		});
+		jaSynth.wordBoundary?.(null, {
+			audioOffset: 5_000_000,
+			duration: 1_000_000,
+			textOffset: -1,
+			wordLength: 1,
+			boundaryType: 1,
+			text: 'う'
+		});
+		jaSynth.complete?.({ reason: 1, audioData: new ArrayBuffer(10) });
+
+		const result = await jaPromise;
+		expect(result.words.map((w) => text.slice(w.offset, w.offset + w.length))).toEqual([
+			'あ',
+			'&',
+			'い',
+			'>',
+			'う'
+		]);
+		expect(result.words.map((w) => w.offset)).toEqual([0, 1, 2, 3, 4]);
 	});
 });
