@@ -30,7 +30,12 @@
 		ArrowDownLeft,
 		PenTool,
 		Store,
-		Tag
+		Tag,
+		Award,
+		Package,
+		BookMarked,
+		BarChart3,
+		Compass
 	} from 'lucide-svelte';
 
 	let {
@@ -49,6 +54,8 @@
 		{ name: 'Bunpou', url: '/admin/bunpou', icon: BookText },
 		{ name: 'Dokkai', url: '/admin/dokkai', icon: BookOpenText },
 		{ name: 'Choukai', url: '/admin/choukai', icon: Headphones },
+		{ name: 'Bank Soal JLPT', url: '/admin/jlpt/questions', icon: Award },
+		{ name: 'Paket Mock JLPT', url: '/admin/jlpt/packages', icon: Package },
 		{ name: 'Question Sets', url: '/admin/question-sets', icon: ClipboardCheck },
 		{ name: 'Template Kana', url: '/admin/kana-templates', icon: FileText },
 		{ name: 'Pengguna', url: '/admin/users', icon: Users }
@@ -84,6 +91,26 @@
 			name: 'Latihan',
 			url: '/practice',
 			icon: Zap
+		},
+		{
+			name: 'Simulasi JLPT',
+			url: '/jlpt',
+			icon: Award
+		},
+		{
+			name: 'Placement Test',
+			url: '/jlpt/placement',
+			icon: Compass
+		},
+		{
+			name: 'Bank Soal Salah',
+			url: '/jlpt/mistakes',
+			icon: BookMarked
+		},
+		{
+			name: 'Analisis JLPT',
+			url: '/jlpt/analysis',
+			icon: BarChart3
 		},
 		{
 			name: 'Ujian & Evaluasi',
@@ -140,6 +167,11 @@
 			if (url === '/admin') return currentPath === url;
 			if (url === '/admin/question-sets')
 				return currentPath.startsWith(url) || currentPath.startsWith('/admin/content/question_set');
+			if (url === '/admin/jlpt/questions')
+				return (
+					currentPath.startsWith('/admin/jlpt/questions') ||
+					currentPath.startsWith('/admin/jlpt/stimulus-groups')
+				);
 			if (url === '/admin/courses')
 				return (
 					currentPath.startsWith(url) ||
@@ -148,6 +180,13 @@
 		}
 		if (url === '/dashboard') {
 			return currentPath === '/dashboard';
+		}
+		if (url === '/jlpt') {
+			return (
+				currentPath === '/jlpt' ||
+				currentPath.startsWith('/jlpt/mock') ||
+				currentPath.startsWith('/jlpt/attempts')
+			);
 		}
 		if (url === '/belajar') {
 			return (
@@ -164,7 +203,7 @@
 
 <Sidebar.Root bind:ref {collapsible} class={cn('', className)} {...restProps}>
 	<Sidebar.Header
-		class="flex flex-row items-center gap-3 bg-sidebar p-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-3"
+		class="flex flex-row items-center gap-3 bg-sidebar px-3 py-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-3"
 	>
 		<img
 			src={logo}
@@ -172,12 +211,12 @@
 			class="hidden size-6 object-cover group-data-[collapsible=icon]:block"
 		/>
 		<div class="flex flex-col gap-1 group-data-[collapsible=icon]:hidden">
-			<img src={logoFull} alt="NihongoPro Logo" class="h-9 object-cover" />
+			<img src={logoFull} alt="NihongoPro Logo" class="h-11 object-cover" />
 		</div>
 	</Sidebar.Header>
 
 	<Sidebar.Content
-		class="flex h-full flex-col bg-sidebar px-3 pt-2 group-data-[collapsible=icon]:px-2"
+		class="flex h-full flex-col bg-sidebar px-3 py-2 group-data-[collapsible=icon]:px-2"
 	>
 		<Sidebar.Group class="p-0">
 			<Sidebar.Menu class="space-y-2">

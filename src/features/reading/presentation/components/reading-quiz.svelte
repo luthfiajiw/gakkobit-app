@@ -3,42 +3,71 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { cn } from '$lib/utils.js';
+	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import type { ReadingCheckResultItem } from '$features/jlpt/domain/entities/jlpt-mistake.entity';
 	import type { ReadingQuestion } from '../../domain/entities/reading.entity';
 	import { gradeReadingQuiz } from '../models/reading-reader.model';
 	import { CheckCircle2, ClipboardCheck, RotateCcw, XCircle } from 'lucide-svelte';
 
 	interface Props {
+		readingId?: string;
 		questions: ReadingQuestion[];
 		onComplete?: (scorePercent: number) => void;
 	}
 
-	let { questions, onComplete }: Props = $props();
+	let { readingId, questions, onComplete }: Props = $props();
 
 	let selectedByQuestionId = $state<Record<string, number>>({});
 	let submitted = $state(false);
+	let checking = $state(false);
+	let serverResults = $state<Record<string, ReadingCheckResultItem>>({});
 	let notifiedComplete = $state(false);
 
 	const grade = $derived(gradeReadingQuiz(questions, selectedByQuestionId));
 
 	function handleSelectOption(questionId: string, optionIndex: number) {
-		if (submitted) return;
+		if (submitted || checking) return;
 		selectedByQuestionId = {
 			...selectedByQuestionId,
 			[questionId]: optionIndex
 		};
 	}
 
-	function handleSubmit() {
-		if (!grade.allAnswered || submitted) return;
-		submitted = true;
+	async function handleSubmit() {
+		if (!grade.allAnswered || submitted || checking) return;
+		checking = true;
+		let finalPercent = grade.percent;
+		try {
+			if (readingId) {
+				const answers = questions.map((q) => ({
+					question_id: q.id,
+					selected_index: selectedByQuestionId[q.id]
+				}));
+				const res = await jlptRepository.checkReadingAnswers(readingId, answers);
+				const map: Record<string, ReadingCheckResultItem> = {};
+				for (const item of res.results) {
+					map[item.question_id] = item;
+				}
+				serverResults = map;
+				if (res.total > 0) {
+					finalPercent = Math.round((res.correct_count / res.total) * 100);
+				}
+			}
+		} catch {
+			// Keep quiz usable even if server-verified check fails transiently.
+		} finally {
+			checking = false;
+			submitted = true;
+		}
 		if (!notifiedComplete) {
 			notifiedComplete = true;
-			onComplete?.(grade.percent);
+			onComplete?.(finalPercent);
 		}
 	}
 
 	function handleReset() {
 		selectedByQuestionId = {};
+		serverResults = {};
 		submitted = false;
 	}
 </script>
@@ -69,16 +98,25 @@
 
 		<Card.Content class="flex flex-col gap-6 pt-6">
 			{#each questions as question, qIndex (question.id)}
+				{@const serverItem = serverResults[question.id]}
 				{@const qGrade = grade.perQuestion[question.id]}
+				{@const isQuestionCorrect = serverItem ? serverItem.is_correct : qGrade?.isCorrect}
+				{@const effectiveCorrectIndex = serverItem
+					? serverItem.correct_index
+					: question.correct_index}
+				{@const effectiveExplanation = serverItem?.explanation || question.explanation}
 				{@const selected = selectedByQuestionId[question.id]}
-				<div class="flex flex-col gap-3 rounded-xl border bg-muted/20 p-4" data-reading-question={question.id}>
+				<div
+					class="flex flex-col gap-3 rounded-xl border bg-muted/20 p-4"
+					data-reading-question={question.id}
+				>
 					<div class="flex items-start justify-between gap-3">
 						<p class="text-sm font-semibold text-foreground sm:text-base">
 							<span class="mr-1.5 font-mono text-xs text-muted-foreground">{qIndex + 1}.</span>
 							{question.prompt_text}
 						</p>
-						{#if submitted && qGrade}
-							{#if qGrade.isCorrect}
+						{#if submitted && (serverItem || qGrade)}
+							{#if isQuestionCorrect}
 								<Badge class="shrink-0 gap-1 bg-emerald-600 text-white">
 									<CheckCircle2 class="size-3" />
 									Benar
@@ -92,11 +130,16 @@
 						{/if}
 					</div>
 
-					<div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Pilihan soal ${qIndex + 1}`}>
+					<div
+						class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+						role="radiogroup"
+						aria-label={`Pilihan soal ${qIndex + 1}`}
+					>
 						{#each question.options as option, optIndex (optIndex)}
 							{@const isSelected = selected === optIndex}
-							{@const isCorrectOption = submitted && optIndex === question.correct_index}
-							{@const isWrongSelected = submitted && isSelected && optIndex !== question.correct_index}
+							{@const isCorrectOption = submitted && optIndex === effectiveCorrectIndex}
+							{@const isWrongSelected =
+								submitted && isSelected && optIndex !== effectiveCorrectIndex}
 							<button
 								type="button"
 								role="radio"
@@ -124,13 +167,13 @@
 						{/each}
 					</div>
 
-					{#if submitted && question.explanation}
+					{#if submitted && effectiveExplanation}
 						<div
 							class="rounded-lg border border-border/70 bg-background px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
 							data-question-explanation
 						>
 							<strong class="font-semibold text-foreground">Pembahasan:</strong>
-							{question.explanation}
+							{effectiveExplanation}
 						</div>
 					{/if}
 				</div>
@@ -147,8 +190,12 @@
 							Coba Lagi
 						</Button>
 					{:else}
-						<Button type="button" disabled={!grade.allAnswered} onclick={handleSubmit}>
-							Periksa Jawaban
+						<Button
+							type="button"
+							disabled={!grade.allAnswered || checking}
+							onclick={() => void handleSubmit()}
+						>
+							{checking ? 'Memeriksa...' : 'Periksa Jawaban'}
 						</Button>
 					{/if}
 				</div>

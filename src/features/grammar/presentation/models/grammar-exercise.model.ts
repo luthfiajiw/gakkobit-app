@@ -133,25 +133,20 @@ export function buildJlptStarQuestion(
 	const tokens = example.tokens;
 	const highlight = example.highlight_text?.trim() ?? '';
 
-	let anchorIndex = Math.floor(tokens.length / 2);
-	if (highlight) {
-		const foundIdx = tokens.findIndex(
-			(token) => token.includes(highlight) || highlight.includes(token)
-		);
-		if (foundIdx >= 0) {
-			anchorIndex = foundIdx;
-		}
-	}
-
+	const foundIdx = highlight ? tokens.findIndex((token) => token.includes(highlight)) : -1;
 	const maxStart = tokens.length - 4;
-	const windowStart = Math.max(0, Math.min(maxStart, anchorIndex - 2));
+	const windowStart = foundIdx >= 0 ? Math.max(0, Math.min(maxStart, foundIdx - 1)) : 0;
 	const windowTokens = tokens.slice(windowStart, windowStart + 4) as [
 		string,
 		string,
 		string,
 		string
 	];
-	const starPosition = Math.max(0, Math.min(3, anchorIndex - windowStart)) as 0 | 1 | 2 | 3;
+	const starPosition = (
+		foundIdx >= 0 && foundIdx >= windowStart && foundIdx <= windowStart + 3
+			? foundIdx - windowStart
+			: 2
+	) as 0 | 1 | 2 | 3;
 
 	const rawChips: GrammarChip[] = windowTokens.map((text, index) => ({
 		id: `${example.id}-star-${index}`,

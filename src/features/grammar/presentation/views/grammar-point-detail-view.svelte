@@ -154,7 +154,9 @@
 			</div>
 
 			{#if detail.formula.length > 0}
-				<div class="rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 dark:border-sky-900/50 dark:bg-sky-950/30">
+				<div
+					class="rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 dark:border-sky-900/50 dark:bg-sky-950/30"
+				>
 					<p class="text-xs font-semibold tracking-wider text-sky-900 uppercase dark:text-sky-300">
 						Rumus Koneksi
 					</p>
@@ -188,7 +190,9 @@
 	{/if}
 
 	{#if sanitizedNotes}
-		<Card.Root class="border-amber-200/80 bg-amber-50/30 dark:border-amber-900/50 dark:bg-amber-950/20">
+		<Card.Root
+			class="border-amber-200/80 bg-amber-50/30 dark:border-amber-900/50 dark:bg-amber-950/20"
+		>
 			<Card.Header class="border-b border-amber-200/60 pb-3 dark:border-amber-900/40">
 				<Card.Title class="flex items-center gap-2 text-base text-amber-950 dark:text-amber-200">
 					<Lightbulb class="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -226,7 +230,9 @@
 							example.highlight_text
 						)}
 						{@const isPlaying = playingExampleId === example.id}
-						<li class="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start">
+						<li
+							class="flex flex-col justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start"
+						>
 							<div class="space-y-1.5">
 								<p class="text-lg leading-relaxed font-medium text-foreground" lang="ja">
 									{#each segments as seg, segIdx (segIdx)}
@@ -237,7 +243,10 @@
 											>
 												{#if seg.reading}
 													<ruby>
-														{seg.text}<rp>(</rp><rt class="text-[10px] font-medium text-primary/80">{seg.reading}</rt><rp>)</rp>
+														{seg.text}
+														<rp>(</rp>
+														<rt class="text-[10px] font-medium text-primary/80">{seg.reading}</rt>
+														<rp>)</rp>
 													</ruby>
 												{:else}
 													{seg.text}
@@ -245,7 +254,10 @@
 											</mark>
 										{:else if seg.reading}
 											<ruby>
-												{seg.text}<rp>(</rp><rt class="text-[10px] text-muted-foreground">{seg.reading}</rt><rp>)</rp>
+												{seg.text}
+												<rp>(</rp>
+												<rt class="text-[10px] text-muted-foreground">{seg.reading}</rt>
+												<rp>)</rp>
 											</ruby>
 										{:else}
 											{seg.text}
@@ -298,6 +310,7 @@
 	<!-- Interactive Exercises -->
 	<div class="flex flex-col gap-3">
 		<GrammarExercises
+			grammarPointId={detail.id}
 			examples={detail.examples}
 			onPracticeComplete={() => void handlePracticeComplete()}
 		/>

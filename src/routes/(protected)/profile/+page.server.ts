@@ -1,4 +1,5 @@
 import type { Actions, PageServerLoad } from './$types';
+import { jlptRepository } from '$dependencies/jlpt.dependency';
 import { loadUserProfile } from '$features/user/presentation/server/user-profile-loaders';
 import {
 	updateProfile,
@@ -12,7 +13,14 @@ import {
 } from '$features/user/presentation/server/user-profile-actions';
 
 export const load: PageServerLoad = async (event) => {
-	return await loadUserProfile(event);
+	const [profileData, placementStatus] = await Promise.all([
+		loadUserProfile(event),
+		jlptRepository.getPlacementStatus().catch(() => null)
+	]);
+	return {
+		...profileData,
+		placementStatus
+	};
 };
 
 export const actions: Actions = {

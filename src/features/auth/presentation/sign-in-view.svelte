@@ -56,7 +56,7 @@
 		<!-- <img src={logo} alt="Logo Gakkobit" class="mx-auto h-12 object-contain" /> -->
 		<Card.Title class="w-full! text-center text-3xl font-semibold tracking-tight text-kelp-600">
 			<p class="hidden md:block">Selamat Datang</p>
-			<img src={logo} alt="Logo Gakkobit" class="mx-auto block h-12 object-contain md:hidden" />
+			<img src={logo} alt="Logo Gakkobit" class="mx-auto block h-14 object-contain md:hidden" />
 		</Card.Title>
 		<Card.Description class="w-full! text-center text-sm leading-6">
 			Masuk ke akun Gakkobit kamu untuk melanjutkan perjalananmu belajar bahasa Jepang.

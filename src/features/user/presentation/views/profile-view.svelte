@@ -11,12 +11,15 @@
 	import ProfileConnectedAccountsCard from '../components/profile-connected-accounts-card.svelte';
 	import ProfileSessionsCard from '../components/profile-sessions-card.svelte';
 	import ProfileAvatarDialog from '../components/profile-avatar-dialog.svelte';
+	import JlptProfilePlacementCard from '$features/jlpt/presentation/components/jlpt-profile-placement-card.svelte';
+	import type { PlacementStatusData } from '$features/jlpt/domain/entities/jlpt-placement.entity';
 	import type { UserProfileData } from '../../domain/entities/user-profile.entity';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 
 	interface Props {
 		data: {
 			profile: UserProfileData;
+			placementStatus?: PlacementStatusData | null;
 		};
 		form?: {
 			success?: boolean;
@@ -112,6 +115,12 @@
 					profile={data.profile}
 					{currentAvatar}
 					onResetAvatar={handleResetFormAvatar}
+				/>
+
+				<JlptProfilePlacementCard
+					placementLevel={data.profile.placement_level}
+					placementCompletedAt={data.profile.placement_completed_at}
+					status={data.placementStatus ?? null}
 				/>
 
 				<ProfileSecurityBanner

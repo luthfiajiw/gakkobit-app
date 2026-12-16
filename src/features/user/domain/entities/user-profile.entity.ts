@@ -22,6 +22,9 @@ export interface UserProfileData {
 	daily_xp_goal: number;
 	email_reminder_enabled: boolean;
 	email_reminder_hour: number;
+	placement_level?: string | null;
+	placement_completed_at?: string | null;
+	placement_onboarding_dismissed_at?: string | null;
 	sessions: ProfileSessionSummary[];
 }
 

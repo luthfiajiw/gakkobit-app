@@ -296,7 +296,9 @@
 
 					{#if selectedToken.token.base && selectedToken.token.base !== selectedToken.token.surface}
 						<p class="text-xs text-muted-foreground">
-							Bentuk dasar: <span class="font-medium text-foreground" lang="ja">{selectedToken.token.base}</span>
+							Bentuk dasar: <span class="font-medium text-foreground" lang="ja">
+								{selectedToken.token.base}
+							</span>
 						</p>
 					{/if}
 				</div>
@@ -326,7 +328,10 @@
 							{@const sentenceKey = `s:${pIdx}:${sIdx}`}
 							{@const isSentencePlaying = playingKey === sentenceKey}
 							<div class="flex items-start justify-between gap-3">
-								<p class="text-lg leading-[2.3] text-foreground sm:text-xl sm:leading-[2.4]" lang="ja">
+								<p
+									class="text-lg leading-[2.3] text-foreground sm:text-xl sm:leading-[2.4]"
+									lang="ja"
+								>
 									{#each sentence.tokens as token, tIdx (tIdx)}
 										{@const key = makeTokenKey(pIdx, sIdx, tIdx)}
 										{@const showRuby = shouldShowTokenFurigana(
@@ -345,12 +350,18 @@
 												class={cn(
 													'inline rounded px-0.5 transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
 													isSelected && 'bg-primary/20 text-primary',
-													token.gloss_id && 'underline decoration-primary/30 decoration-dotted underline-offset-4'
+													token.gloss_id &&
+														'underline decoration-primary/30 decoration-dotted underline-offset-4'
 												)}
 											>
 												{#if showRuby && token.reading}
 													<ruby>
-														{token.surface}<rp>(</rp><rt class="text-[11px] font-medium text-muted-foreground">{token.reading}</rt><rp>)</rp>
+														{token.surface}
+														<rp>(</rp>
+														<rt class="text-[11px] font-medium text-muted-foreground">
+															{token.reading}
+														</rt>
+														<rp>)</rp>
 													</ruby>
 												{:else}
 													{token.surface}
@@ -415,7 +426,9 @@
 							</Button>
 
 							{#if isTranslationOpen}
-								<p class="mt-2 rounded-xl border bg-muted/35 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+								<p
+									class="mt-2 rounded-xl border bg-muted/35 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
+								>
 									{translation}
 								</p>
 							{/if}
@@ -430,6 +443,7 @@
 	<div class="flex flex-col gap-3">
 		{#if detail.questions.length > 0}
 			<ReadingQuiz
+				readingId={detail.id}
 				questions={detail.questions}
 				onComplete={() => void recordReadingComplete()}
 			/>

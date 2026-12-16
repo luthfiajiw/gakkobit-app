@@ -49,6 +49,7 @@
 	}: Props = $props();
 
 	let activeTab = $state('modules');
+	let mobileSheetRef = $state<HTMLElement | null>(null);
 	const isMobile = new IsMobile();
 
 	$effect(() => {
@@ -61,9 +62,21 @@
 		onLessonSelect?.(lessonId);
 		isMobileOpen = false;
 	}
+
+	function handleMobileOpenAutoFocus(event: Event): void {
+		if (activeTab !== 'modules' || !activeLessonId) return;
+
+		const activeButton = mobileSheetRef?.querySelector<HTMLButtonElement>(
+			`[data-lesson-id="${CSS.escape(activeLessonId)}"]`
+		);
+		if (!activeButton || activeButton.disabled) return;
+
+		event.preventDefault();
+		activeButton.focus({ preventScroll: true });
+	}
 </script>
 
-{#snippet sidebarBody(selectLesson?: (lessonId: string) => void)}
+{#snippet sidebarBody(selectLesson?: (lessonId: string) => void, isVisible = true)}
 	<LessonSidebarHeader {courseName} {completedLessons} {totalLessons} />
 
 	<div class="border-b border-border px-4 pb-3">
@@ -73,7 +86,7 @@
 	<div class="min-h-0 flex-1 overflow-hidden">
 		{#if activeTab === 'modules'}
 			<ScrollArea.Root class="h-full" orientation="vertical">
-				<LessonModuleList {modules} {activeLessonId} onLessonSelect={selectLesson} />
+				<LessonModuleList {modules} {activeLessonId} {isVisible} onLessonSelect={selectLesson} />
 			</ScrollArea.Root>
 		{:else}
 			<div class="flex h-full items-center justify-center p-8">
@@ -105,8 +118,10 @@
 		</Sheet.Trigger>
 
 		<Sheet.Content
+			bind:ref={mobileSheetRef}
 			side="right"
 			class="flex h-full w-[300px] max-w-[85vw] flex-col gap-0 p-0 sm:max-w-sm"
+			onOpenAutoFocus={handleMobileOpenAutoFocus}
 		>
 			<Sheet.Header class="sr-only">
 				<Sheet.Title>{courseName || 'Daftar Materi'}</Sheet.Title>
@@ -114,7 +129,7 @@
 			</Sheet.Header>
 
 			<div class="flex h-full min-h-0 flex-col overflow-hidden">
-				{@render sidebarBody(handleMobileLessonSelect)}
+				{@render sidebarBody(handleMobileLessonSelect, isMobile.current && isMobileOpen)}
 			</div>
 		</Sheet.Content>
 	</Sheet.Root>
@@ -142,7 +157,7 @@
 		<aside
 			class="flex h-full w-[300px] max-w-[300px] min-w-[300px] flex-col overflow-hidden border-l border-border bg-background"
 		>
-			{@render sidebarBody(onLessonSelect)}
+			{@render sidebarBody(onLessonSelect, !isMobile.current && isOpen)}
 		</aside>
 	{/if}
 </div>

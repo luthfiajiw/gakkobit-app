@@ -1,0 +1,720 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
+	import { toast } from 'svelte-sonner';
+	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
+	import { Badge } from '$lib/components/ui/badge/index.js';
+	import { Button } from '$lib/components/ui/button/index.js';
+	import * as Card from '$lib/components/ui/card/index.js';
+	import { Input } from '$lib/components/ui/input/index.js';
+	import { Label } from '$lib/components/ui/label/index.js';
+	import { Textarea } from '$lib/components/ui/textarea/index.js';
+	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+		JLPT_DEFAULT_AUDIO_PAUSE_SEC,
+		JLPT_LEVELS,
+		JLPT_MAX_IMAGE_BYTES,
+		JLPT_QUESTION_LEVELS,
+		JLPT_SECTION_META,
+		JLPT_SECTIONS,
+		JlptApiError,
+		getAllowedMondaiTypes,
+		type JlptAdminOption,
+		type JlptAdminQuestionDetail,
+		type JlptAdminStimulusGroup,
+		type JlptMondaiType,
+		type JlptNarabekaeSlots,
+		type JlptQuestionLevel,
+		type JlptQuestionUsage,
+		type JlptScriptTurn,
+		type JlptSection,
+		type JlptVoiceInfo
+	} from '../../domain/entities/jlpt.entity';
+	import {
+		createDefaultNarabekaeSlots,
+		ensureValidMondaiForLevelSection,
+		normalizeAudioPauseSec,
+		normalizeOptionsForMondai,
+		sanitizeScriptTurns,
+		toOptionInputs
+	} from '../models/jlpt-admin.model';
+	import JlptNarabekaeDisplay from '../components/jlpt-narabekae-display.svelte';
+	import JlptTtsScriptEditor from '../components/jlpt-tts-script-editor.svelte';
+	import { ArrowLeft, Save, Upload, X } from 'lucide-svelte';
+
+	interface Props {
+		detail: JlptAdminQuestionDetail | null;
+		voices: readonly JlptVoiceInfo[];
+		stimulusGroups: JlptAdminStimulusGroup[];
+	}
+
+	let { detail, voices, stimulusGroups }: Props = $props();
+
+	let currentId = $state<string | null>(null);
+	let version = $state(1);
+	let level = $state<JlptQuestionLevel>('N5');
+	let section = $state<JlptSection>('moji_goi');
+	let mondaiType = $state<JlptMondaiType>('kanji_yomi');
+	let usage = $state<JlptQuestionUsage>('mock');
+	let stimulusGroupId = $state<string>('');
+	let promptText = $state('');
+	let promptHtml = $state('');
+	let narabekaeSlots = $state<JlptNarabekaeSlots>(createDefaultNarabekaeSlots());
+	let options = $state<JlptAdminOption[]>(normalizeOptionsForMondai('kanji_yomi'));
+	let correctIndex = $state(0);
+	let explanationHtml = $state('');
+	let pointsWeight = $state(1);
+	let audioMediaId = $state<string | null>(null);
+	let audioUrl = $state('');
+	let audioScript = $state<JlptScriptTurn[]>([]);
+	let audioPauseSec = $state(JLPT_DEFAULT_AUDIO_PAUSE_SEC);
+	let imageMediaId = $state<string | null>(null);
+	let imageUrl = $state('');
+	let grammarPointId = $state('');
+	let kanjiId = $state('');
+	let kotobaId = $state('');
+	let isActive = $state(true);
+
+	let saving = $state(false);
+	let renderingAudio = $state(false);
+	let uploadingImage = $state(false);
+	let fieldErrors = $state<Record<string, string>>({});
+
+	let initializedFromId = $state<string | null | undefined>(undefined);
+	$effect(() => {
+		const targetKey = detail?.id ?? null;
+		if (initializedFromId === targetKey) return;
+		initializedFromId = targetKey;
+		if (detail) {
+			currentId = detail.id;
+			version = detail.version;
+			level = detail.level;
+			section = detail.section;
+			mondaiType = detail.mondai_type;
+			usage = detail.usage;
+			stimulusGroupId = detail.stimulus_group_id ?? '';
+			promptText = detail.prompt_text;
+			promptHtml = detail.prompt_html ?? '';
+			narabekaeSlots = detail.narabekae_slots
+				? { ...detail.narabekae_slots }
+				: createDefaultNarabekaeSlots();
+			options = normalizeOptionsForMondai(detail.mondai_type, detail.options);
+			correctIndex = detail.correct_index;
+			explanationHtml = detail.explanation_html ?? '';
+			pointsWeight = detail.points_weight ?? 1;
+			audioMediaId = detail.audio_media_id ?? null;
+			audioUrl = detail.audio_url ?? '';
+			audioScript = Array.isArray(detail.audio_script)
+				? detail.audio_script.map((t) => ({ ...t }))
+				: [];
+			audioPauseSec = normalizeAudioPauseSec(detail.audio_pause_sec);
+			imageMediaId = detail.image_media_id ?? null;
+			imageUrl = detail.image_url ?? '';
+			grammarPointId = detail.grammar_point_id ?? '';
+			kanjiId = detail.kanji_id ?? '';
+			kotobaId = detail.kotoba_id ?? '';
+			isActive = detail.is_active;
+		}
+	});
+
+	const allowedMondai = $derived(getAllowedMondaiTypes(level, section));
+	const filteredStimulusGroups = $derived(
+		stimulusGroups.filter((sg) => sg.level === level && sg.section === section)
+	);
+	const isChoukai = $derived(section === 'choukai');
+	const isSokuji = $derived(mondaiType === 'sokuji_outou');
+	const isNarabekae = $derived(mondaiType === 'narabekae');
+	const isAssignedToPackage = $derived(Boolean(detail?.assigned_package_id));
+
+	const selectableLevels = $derived(usage === 'placement' ? JLPT_QUESTION_LEVELS : JLPT_LEVELS);
+
+	function handleLevelOrSectionChange() {
+		if (level === 'KANA') {
+			usage = 'placement';
+			section = 'moji_goi';
+		}
+		const nextMondai = ensureValidMondaiForLevelSection(level, section, mondaiType);
+		if (nextMondai !== mondaiType) {
+			mondaiType = nextMondai;
+			handleMondaiChange(nextMondai);
+		}
+		if (
+			stimulusGroupId &&
+			!stimulusGroups.some(
+				(sg) => sg.id === stimulusGroupId && sg.level === level && sg.section === section
+			)
+		) {
+			stimulusGroupId = '';
+		}
+	}
+
+	function handleMondaiChange(nextMondai: JlptMondaiType) {
+		options = normalizeOptionsForMondai(nextMondai, options);
+		if (correctIndex >= options.length) {
+			correctIndex = 0;
+		}
+	}
+
+	async function handleQuestionImageUpload(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		if (file.size > JLPT_MAX_IMAGE_BYTES) {
+			toast.error('Ukuran gambar melebihi 2 MB.');
+			input.value = '';
+			return;
+		}
+		uploadingImage = true;
+		try {
+			const media = await jlptAdminRepository.uploadMedia(file, 'image');
+			imageMediaId = media.id;
+			imageUrl = media.url;
+			toast.success('Gambar soal berhasil diunggah.');
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Gagal mengunggah gambar.');
+		} finally {
+			uploadingImage = false;
+			input.value = '';
+		}
+	}
+
+	async function handleOptionImageUpload(optIndex: number, event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		if (file.size > JLPT_MAX_IMAGE_BYTES) {
+			toast.error('Ukuran gambar opsi melebihi 2 MB.');
+			input.value = '';
+			return;
+		}
+		try {
+			const media = await jlptAdminRepository.uploadMedia(file, 'image');
+			options = options.map((opt, idx) =>
+				idx === optIndex ? { ...opt, image_media_id: media.id, image_url: media.url } : opt
+			);
+			toast.success(`Gambar opsi ${optIndex + 1} berhasil diunggah.`);
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Gagal mengunggah gambar opsi.');
+		} finally {
+			input.value = '';
+		}
+	}
+
+	async function handleSave(event: Event) {
+		event.preventDefault();
+		fieldErrors = {};
+		if (!promptText.trim()) {
+			fieldErrors = { prompt_text: 'Teks soal wajib diisi.' };
+			return;
+		}
+
+		saving = true;
+		try {
+			const payload = {
+				level,
+				section,
+				mondai_type: mondaiType,
+				usage,
+				stimulus_group_id: stimulusGroupId || null,
+				prompt_text: promptText.trim(),
+				prompt_html: promptHtml.trim(),
+				narabekae_slots: isNarabekae ? narabekaeSlots : null,
+				options: toOptionInputs(options),
+				correct_index: correctIndex,
+				explanation_html: explanationHtml.trim(),
+				points_weight: Number(pointsWeight) || 1,
+				audio_media_id: audioMediaId || null,
+				audio_script: sanitizeScriptTurns(audioScript),
+				audio_pause_sec: normalizeAudioPauseSec(audioPauseSec),
+				image_media_id: imageMediaId || null,
+				grammar_point_id: grammarPointId.trim() || null,
+				kanji_id: kanjiId.trim() || null,
+				kotoba_id: kotobaId.trim() || null,
+				is_active: isActive,
+				...(currentId ? { version } : {})
+			};
+
+			const saved = currentId
+				? await jlptAdminRepository.updateQuestion(currentId, payload)
+				: await jlptAdminRepository.createQuestion(payload);
+
+			currentId = saved.id;
+			version = saved.version;
+			audioMediaId = saved.audio_media_id ?? null;
+			audioUrl = saved.audio_url ?? '';
+			options = normalizeOptionsForMondai(saved.mondai_type, saved.options);
+			toast.success('Soal JLPT berhasil disimpan.');
+			if (!detail) {
+				await goto(resolve(`/admin/jlpt/questions/${saved.id}` as Pathname), {
+					replaceState: true
+				});
+			}
+		} catch (cause) {
+			if (cause instanceof JlptApiError) {
+				fieldErrors = cause.fieldErrors;
+				toast.error(cause.message);
+			} else {
+				toast.error(cause instanceof Error ? cause.message : 'Gagal menyimpan soal JLPT.');
+			}
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function handleRenderAudio() {
+		if (!currentId) {
+			toast.error('Simpan soal terlebih dahulu sebelum merender audio TTS.');
+			return;
+		}
+		renderingAudio = true;
+		try {
+			const res = await jlptAdminRepository.renderQuestionAudio(currentId);
+			const refreshed = await jlptAdminRepository.getQuestion(currentId);
+			version = refreshed.version;
+			audioMediaId = refreshed.audio_media_id ?? null;
+			audioUrl = refreshed.audio_url ?? res.audio_url ?? '';
+			options = normalizeOptionsForMondai(refreshed.mondai_type, refreshed.options);
+			toast.success(
+				`Audio TTS selesai (${res.rendered_count} dirender, ${res.cached_count} dari cache).`
+			);
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Gagal merender audio TTS.');
+		} finally {
+			renderingAudio = false;
+		}
+	}
+</script>
+
+<div class="space-y-6">
+	<ManagementPageHeader
+		title={currentId ? 'Edit Soal JLPT' : 'Tambah Soal JLPT'}
+		description="Konfigurasikan soal bank JLPT sesuai tipe mondai resmi, opsi jawaban, dan audio Choukai."
+	>
+		{#snippet actions()}
+			<Button variant="outline" href={resolve('/admin/jlpt/questions')}>
+				<ArrowLeft class="mr-1.5 size-4" aria-hidden="true" />
+				Kembali ke Bank Soal
+			</Button>
+		{/snippet}
+	</ManagementPageHeader>
+
+	{#if isAssignedToPackage}
+		<div
+			class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+		>
+			Soal ini sedang terpasang di paket mock <strong>{detail?.assigned_package_title}</strong>
+			. Level dan penggunaan (`mock`) tidak dapat diubah selama soal masih terpasang.
+		</div>
+	{/if}
+
+	<form class="space-y-6" onsubmit={handleSave}>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Klasifikasi Soal</Card.Title>
+			</Card.Header>
+			<Card.Content class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<div>
+					<Label for="jlpt-level">Level JLPT</Label>
+					<select
+						id="jlpt-level"
+						bind:value={level}
+						disabled={isAssignedToPackage}
+						onchange={handleLevelOrSectionChange}
+						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
+					>
+						{#each selectableLevels as lv (lv)}
+							<option value={lv}>{lv === 'KANA' ? 'Kana (Placement)' : lv}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div>
+					<Label for="jlpt-section">Bagian (Section)</Label>
+					<select
+						id="jlpt-section"
+						bind:value={section}
+						onchange={handleLevelOrSectionChange}
+						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					>
+						{#each JLPT_SECTIONS as sec (sec)}
+							<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div>
+					<Label for="jlpt-mondai">Tipe Mondai Resmi</Label>
+					<select
+						id="jlpt-mondai"
+						bind:value={mondaiType}
+						onchange={() => handleMondaiChange(mondaiType)}
+						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					>
+						{#each allowedMondai as mt (mt.value)}
+							<option value={mt.value}>{mt.label} ({mt.japaneseLabel})</option>
+						{/each}
+					</select>
+				</div>
+
+				<div>
+					<Label for="jlpt-usage">Penggunaan</Label>
+					<select
+						id="jlpt-usage"
+						bind:value={usage}
+						disabled={isAssignedToPackage}
+						onchange={() => {
+							if (usage === 'mock' && level === 'KANA') {
+								level = 'N5';
+								handleLevelOrSectionChange();
+							}
+						}}
+						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
+					>
+						<option value="mock">Mock Test (Eksklusif 1 Paket)</option>
+						<option value="placement">Placement Test</option>
+					</select>
+				</div>
+
+				<div class="sm:col-span-2">
+					<Label for="jlpt-stimulus">
+						Grup Stimulus (Opsional — Bacaan / Infografis / Audio Bersama)
+					</Label>
+					<select
+						id="jlpt-stimulus"
+						bind:value={stimulusGroupId}
+						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					>
+						<option value="">Tanpa Grup Stimulus</option>
+						{#each filteredStimulusGroups as sg (sg.id)}
+							<option value={sg.id}>{sg.title}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div>
+					<Label for="jlpt-points">Bobot Poin Default</Label>
+					<Input
+						id="jlpt-points"
+						type="number"
+						min={0.5}
+						max={20}
+						step={0.5}
+						bind:value={pointsWeight}
+						class="mt-1"
+					/>
+				</div>
+
+				<div class="flex items-end pb-2">
+					<label class="inline-flex items-center gap-2 text-sm font-medium">
+						<input type="checkbox" bind:checked={isActive} class="size-4 accent-primary" />
+						Soal Aktif
+					</label>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Pertanyaan & Stimulus</Card.Title>
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				<div>
+					<Label for="jlpt-prompt-text">Teks Pertanyaan (Wajib)</Label>
+					<Textarea
+						id="jlpt-prompt-text"
+						bind:value={promptText}
+						rows={3}
+						placeholder="Contoh: つぎの ぶんの ＿＿＿ の ことばは どう よみますか。"
+						class="mt-1"
+					/>
+					{#if fieldErrors.prompt_text}
+						<p class="mt-1 text-xs text-destructive">{fieldErrors.prompt_text}</p>
+					{/if}
+				</div>
+
+				<div>
+					<Label for="jlpt-prompt-html">
+						HTML Pertanyaan (Opsional, untuk garis bawah / ruby furigana)
+					</Label>
+					<Textarea
+						id="jlpt-prompt-html"
+						bind:value={promptHtml}
+						rows={2}
+						placeholder="Contoh: きのう <u>学校</u>へ 行きました。"
+						class="mt-1 font-mono text-xs"
+					/>
+				</div>
+
+				{#if isNarabekae}
+					<div
+						class="space-y-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
+					>
+						<h3 class="text-sm font-semibold text-foreground">
+							Konfigurasi Susun Kalimat (Narabekae ★)
+						</h3>
+						<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+							<div>
+								<Label>Teks Awal (Prefix)</Label>
+								<Input
+									bind:value={narabekaeSlots.prefix}
+									placeholder="きのう 友だちと "
+									class="mt-1"
+								/>
+							</div>
+							<div>
+								<Label>Posisi ★ (0–3)</Label>
+								<select
+									bind:value={narabekaeSlots.star_slot}
+									class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+								>
+									<option value={0}>Slot 1 (★ _ _ _)</option>
+									<option value={1}>Slot 2 (_ ★ _ _)</option>
+									<option value={2}>Slot 3 (_ _ ★ _)</option>
+									<option value={3}>Slot 4 (_ _ _ ★)</option>
+								</select>
+							</div>
+							<div>
+								<Label>Teks Akhir (Suffix)</Label>
+								<Input bind:value={narabekaeSlots.suffix} placeholder=" ました。" class="mt-1" />
+							</div>
+						</div>
+						<JlptNarabekaeDisplay slots={narabekaeSlots} />
+					</div>
+				{/if}
+
+				<div class="space-y-2">
+					<Label>Gambar Soal / Situasi (Opsional, maks 2 MB)</Label>
+					<div class="flex flex-wrap items-center gap-3">
+						<label class="inline-flex cursor-pointer items-center">
+							<input
+								type="file"
+								accept="image/png,image/jpeg,image/webp"
+								class="sr-only"
+								disabled={uploadingImage}
+								onchange={handleQuestionImageUpload}
+							/>
+							<span
+								class="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent"
+							>
+								<Upload class="size-3.5" />
+								{uploadingImage ? 'Mengunggah...' : 'Upload Gambar'}
+							</span>
+						</label>
+						{#if imageUrl}
+							<div
+								class="relative inline-flex items-center gap-2 rounded-lg border border-border p-1.5"
+							>
+								<img
+									src={imageUrl}
+									alt="Pratinjau gambar soal"
+									class="h-14 w-auto rounded object-contain"
+								/>
+								<Button
+									type="button"
+									size="icon"
+									variant="ghost"
+									class="size-7 text-destructive"
+									onclick={() => {
+										imageMediaId = null;
+										imageUrl = '';
+									}}
+								>
+									<X class="size-4" />
+								</Button>
+							</div>
+						{/if}
+					</div>
+				</div>
+
+				{#if isChoukai}
+					<div class="space-y-3 pt-2">
+						<div class="max-w-xs">
+							<Label for="jlpt-audio-pause">Jeda Jawab Otomatis Setelah Audio (detik)</Label>
+							<Input
+								id="jlpt-audio-pause"
+								type="number"
+								min={1}
+								max={60}
+								bind:value={audioPauseSec}
+								class="mt-1"
+							/>
+						</div>
+
+						<JlptTtsScriptEditor
+							bind:turns={audioScript}
+							{voices}
+							{audioMediaId}
+							{audioUrl}
+							canRender={Boolean(currentId)}
+							rendering={renderingAudio}
+							onRenderAudio={() => void handleRenderAudio()}
+							onAudioUploaded={(id, url) => {
+								audioMediaId = id;
+								audioUrl = url;
+								toast.success('Berkas MP3 berhasil diunggah.');
+							}}
+							onClearAudio={() => {
+								audioMediaId = null;
+								audioUrl = '';
+							}}
+						/>
+					</div>
+				{/if}
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<div class="flex items-center justify-between">
+					<Card.Title>
+						Pilihan Jawaban ({options.length} Opsi{isSokuji ? ' — Sokuji Outou' : ''})
+					</Card.Title>
+					<Badge variant="outline">Jawaban Benar: Opsi {correctIndex + 1}</Badge>
+				</div>
+			</Card.Header>
+			<Card.Content class="space-y-3">
+				{#each options as opt, idx (idx)}
+					<div
+						class="space-y-2 rounded-xl border p-3 {correctIndex === idx
+							? 'border-emerald-400 bg-emerald-50/40 dark:border-emerald-800 dark:bg-emerald-950/20'
+							: 'border-border bg-card'}"
+					>
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
+								<input
+									type="radio"
+									name="correct_index"
+									value={idx}
+									checked={correctIndex === idx}
+									onchange={() => (correctIndex = idx)}
+									class="size-4 accent-emerald-600"
+								/>
+								Opsi {idx + 1}
+							</label>
+
+							<label class="inline-flex cursor-pointer items-center">
+								<input
+									type="file"
+									accept="image/png,image/jpeg,image/webp"
+									class="sr-only"
+									onchange={(e) => void handleOptionImageUpload(idx, e)}
+								/>
+								<span class="text-xs text-primary hover:underline">+ Gambar Opsi</span>
+							</label>
+						</div>
+
+						<Input bind:value={opt.label} placeholder={`Teks pilihan ${idx + 1}`} />
+
+						{#if opt.image_url}
+							<div class="flex items-center gap-2">
+								<img
+									src={opt.image_url}
+									alt={`Gambar opsi ${idx + 1}`}
+									class="h-14 rounded border border-border object-contain"
+								/>
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									class="text-xs text-destructive"
+									onclick={() => {
+										opt.image_media_id = null;
+										opt.image_url = '';
+									}}
+								>
+									Hapus Gambar
+								</Button>
+							</div>
+						{/if}
+
+						{#if isSokuji}
+							<div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+								<div class="sm:col-span-2">
+									<Label class="text-[11px] text-muted-foreground">
+										Skrip Audio Opsi (Sokuji TTS)
+									</Label>
+									<Input
+										bind:value={opt.script_text}
+										placeholder="例：どういたしまして。"
+										class="mt-1 h-8 text-xs"
+									/>
+								</div>
+								<div>
+									<Label class="text-[11px] text-muted-foreground">Suara Opsi</Label>
+									<select
+										bind:value={opt.voice}
+										class="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+									>
+										{#each voices as v (v.name)}
+											<option value={v.name}>{v.label}</option>
+										{/each}
+									</select>
+								</div>
+							</div>
+							{#if opt.audio_url}
+								<audio controls src={opt.audio_url} class="h-8 w-full"></audio>
+							{/if}
+						{/if}
+					</div>
+				{/each}
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Pembahasan & Tautan Materi (Opsional)</Card.Title>
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				<div>
+					<Label for="jlpt-explanation">Pembahasan (HTML / Teks — muncul setelah submit)</Label>
+					<Textarea
+						id="jlpt-explanation"
+						bind:value={explanationHtml}
+						rows={4}
+						placeholder="Jelaskan mengapa opsi tersebut benar dan perbedaan dengan pengecoh lainnya..."
+						class="mt-1"
+					/>
+				</div>
+
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+					<div>
+						<Label for="jlpt-grammar-id">Grammar Point ID (Opsional)</Label>
+						<Input
+							id="jlpt-grammar-id"
+							bind:value={grammarPointId}
+							placeholder="UUID grammar_point"
+							class="mt-1 font-mono text-xs"
+						/>
+					</div>
+					<div>
+						<Label for="jlpt-kanji-id">Kanji ID (Opsional)</Label>
+						<Input
+							id="jlpt-kanji-id"
+							bind:value={kanjiId}
+							placeholder="UUID kanji"
+							class="mt-1 font-mono text-xs"
+						/>
+					</div>
+					<div>
+						<Label for="jlpt-kotoba-id">Kotoba ID (Opsional)</Label>
+						<Input
+							id="jlpt-kotoba-id"
+							bind:value={kotobaId}
+							placeholder="UUID kotoba"
+							class="mt-1 font-mono text-xs"
+						/>
+					</div>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<div class="flex items-center justify-end gap-3">
+			<Button type="button" variant="outline" href={resolve('/admin/jlpt/questions')}>Batal</Button>
+			<Button type="submit" disabled={saving}>
+				<Save class="mr-1.5 size-4" aria-hidden="true" />
+				{saving ? 'Menyimpan...' : 'Simpan Soal'}
+			</Button>
+		</div>
+	</form>
+</div>

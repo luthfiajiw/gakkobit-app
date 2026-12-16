@@ -3,6 +3,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { cn } from '$lib/utils.js';
+	import { jlptRepository } from '$dependencies/jlpt.dependency';
 	import type { GrammarExample } from '../../domain/entities/grammar.entity';
 	import {
 		buildJlptStarQuestions,
@@ -22,11 +23,12 @@
 	} from 'lucide-svelte';
 
 	interface Props {
+		grammarPointId?: string;
 		examples: GrammarExample[];
 		onPracticeComplete?: () => void;
 	}
 
-	let { examples, onPracticeComplete }: Props = $props();
+	let { grammarPointId, examples, onPracticeComplete }: Props = $props();
 
 	let round = $state(0);
 	const orderQuestions = $derived(buildSentenceOrderQuestions(examples, String(round)));
@@ -44,6 +46,7 @@
 	let starIndex = $state(0);
 	let starSlotChipIds = $state<(string | null)[]>([null, null, null, null]);
 	let starChecked = $state<'idle' | 'correct' | 'incorrect'>('idle');
+	let starChecking = $state(false);
 	let starCompleted = $state(false);
 
 	let notifiedPracticeComplete = $state(false);
@@ -131,16 +134,34 @@
 		starChecked = 'idle';
 	}
 
-	function handleCheckStar() {
-		if (!currentStarQuestion) return;
+	async function handleCheckStar() {
+		if (!currentStarQuestion || starChecking) return;
 		const placedTexts = starPlacedChips.map((chip) => chip?.text ?? null);
 		const evaluation = evaluateJlptStarAnswer(
 			placedTexts,
 			currentStarQuestion.expectedWindow,
 			currentStarQuestion.starPosition
 		);
-		starChecked = evaluation.allCorrect ? 'correct' : 'incorrect';
-		if (evaluation.allCorrect && starIndex === starQuestions.length - 1) {
+		let isCorrect = evaluation.allCorrect;
+
+		if (grammarPointId && placedTexts.every((t): t is string => t !== null)) {
+			starChecking = true;
+			try {
+				const res = await jlptRepository.checkGrammarStar(
+					grammarPointId,
+					currentStarQuestion.exampleId,
+					placedTexts
+				);
+				isCorrect = res.is_correct;
+			} catch {
+				// Keep local feedback usable if server check fails transiently.
+			} finally {
+				starChecking = false;
+			}
+		}
+
+		starChecked = isCorrect ? 'correct' : 'incorrect';
+		if (isCorrect && starIndex === starQuestions.length - 1) {
 			starCompleted = true;
 			triggerCompleteOnce();
 		}
@@ -167,7 +188,9 @@
 
 {#if hasAnyExercise}
 	<Card.Root data-grammar-exercises>
-		<Card.Header class="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+		<Card.Header
+			class="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:justify-between"
+		>
 			<div>
 				<Card.Title class="flex items-center gap-2 text-lg">
 					<Puzzle class="size-5 text-primary" aria-hidden="true" />
@@ -179,7 +202,11 @@
 				</Card.Description>
 			</div>
 
-			<div class="inline-flex rounded-xl border bg-muted/40 p-1" role="tablist" aria-label="Mode latihan bunpou">
+			<div
+				class="inline-flex rounded-xl border bg-muted/40 p-1"
+				role="tablist"
+				aria-label="Mode latihan bunpou"
+			>
 				<button
 					type="button"
 					role="tab"
@@ -222,7 +249,13 @@
 						<Badge variant="outline" class="text-xs font-semibold tabular-nums">
 							Soal {orderIndex + 1} / {orderQuestions.length}
 						</Badge>
-						<Button type="button" variant="ghost" size="sm" onclick={handleResetOrder} class="h-7 gap-1 text-xs">
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							onclick={handleResetOrder}
+							class="h-7 gap-1 text-xs"
+						>
 							<RotateCcw class="size-3.5" />
 							Acak Ulang
 						</Button>
@@ -344,7 +377,13 @@
 						<Badge variant="outline" class="text-xs font-semibold tabular-nums">
 							Soal ★ {starIndex + 1} / {starQuestions.length}
 						</Badge>
-						<Button type="button" variant="ghost" size="sm" onclick={handleResetStar} class="h-7 gap-1 text-xs">
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							onclick={handleResetStar}
+							class="h-7 gap-1 text-xs"
+						>
 							<RotateCcw class="size-3.5" />
 							Acak Ulang
 						</Button>
@@ -356,7 +395,10 @@
 						</p>
 						<p class="text-sm text-muted-foreground">{currentStarQuestion.indonesian}</p>
 
-						<div class="flex flex-wrap items-center gap-2 text-lg font-bold text-foreground" lang="ja">
+						<div
+							class="flex flex-wrap items-center gap-2 text-lg font-bold text-foreground"
+							lang="ja"
+						>
 							{#if currentStarQuestion.prefixText}
 								<span>{currentStarQuestion.prefixText}</span>
 							{/if}
@@ -419,7 +461,9 @@
 							<div class="flex items-center gap-2 font-semibold">
 								<CheckCircle2 class="size-4 shrink-0" />
 								<span>
-									Tepat! Posisi ★ berisi “{currentStarQuestion.expectedWindow[currentStarQuestion.starPosition]}”.
+									Tepat! Posisi ★ berisi “{currentStarQuestion.expectedWindow[
+										currentStarQuestion.starPosition
+									]}”.
 								</span>
 							</div>
 							{#if starIndex + 1 < starQuestions.length}

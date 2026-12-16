@@ -22,13 +22,100 @@
 	interface Props {
 		modules?: Module[];
 		activeLessonId?: string;
+		isVisible?: boolean;
 		onLessonSelect?: (lessonId: string) => void;
 	}
 
-	let { modules = [], activeLessonId = '', onLessonSelect }: Props = $props();
+	let { modules = [], activeLessonId = '', isVisible = true, onLessonSelect }: Props = $props();
 
 	// Track which modules are collapsed
 	let collapsedModules = $state<Set<string>>(new Set());
+	let listRef = $state<HTMLDivElement | null>(null);
+	let syncedLessonId = '';
+	let expandedForLessonId = '';
+	let hasSyncedOnce = false;
+
+	function findParentModuleId(lessonId: string): string | null {
+		for (const mod of modules) {
+			if (mod.lessons.some((lesson) => lesson.id === lessonId)) {
+				return mod.id;
+			}
+		}
+		return null;
+	}
+
+	function isElementVisible(element: HTMLElement): boolean {
+		return element.getClientRects().length > 0;
+	}
+
+	function scrollActiveLessonIntoView(button: HTMLButtonElement, smooth: boolean): void {
+		const behavior: ScrollBehavior =
+			smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+
+		const scrollContainer =
+			listRef?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]') ??
+			(listRef && listRef.scrollHeight > listRef.clientHeight ? listRef : null);
+
+		if (scrollContainer && scrollContainer.scrollHeight > scrollContainer.clientHeight) {
+			const containerRect = scrollContainer.getBoundingClientRect();
+			const buttonRect = button.getBoundingClientRect();
+			const offsetTop = buttonRect.top - containerRect.top + scrollContainer.scrollTop;
+			const maxScrollTop = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
+			const targetScrollTop = Math.min(
+				maxScrollTop,
+				Math.max(0, offsetTop - (scrollContainer.clientHeight - button.offsetHeight) / 2)
+			);
+			scrollContainer.scrollTo({ top: targetScrollTop, behavior });
+			return;
+		}
+
+		button.scrollIntoView({ block: 'center', inline: 'nearest', behavior });
+	}
+
+	$effect(() => {
+		const targetLessonId = activeLessonId;
+		const visible = isVisible;
+
+		if (!visible || !targetLessonId || modules.length === 0) {
+			if (!visible) {
+				syncedLessonId = '';
+				hasSyncedOnce = false;
+			}
+			if (!targetLessonId) {
+				syncedLessonId = '';
+				expandedForLessonId = '';
+			}
+			return;
+		}
+
+		if (syncedLessonId === targetLessonId) return;
+
+		const parentModuleId = findParentModuleId(targetLessonId);
+		if (!parentModuleId) return;
+
+		if (expandedForLessonId !== targetLessonId && collapsedModules.has(parentModuleId)) {
+			expandedForLessonId = targetLessonId;
+			const next = new SvelteSet(collapsedModules);
+			next.delete(parentModuleId);
+			collapsedModules = next;
+			return;
+		}
+
+		const activeButton = listRef?.querySelector<HTMLButtonElement>(
+			`[data-lesson-id="${CSS.escape(targetLessonId)}"]`
+		);
+		if (!activeButton || !isElementVisible(activeButton)) return;
+
+		const shouldUseSmoothScroll = hasSyncedOnce;
+		syncedLessonId = targetLessonId;
+		expandedForLessonId = targetLessonId;
+		hasSyncedOnce = true;
+
+		if (!activeButton.disabled) {
+			activeButton.focus({ preventScroll: true });
+		}
+		scrollActiveLessonIntoView(activeButton, shouldUseSmoothScroll);
+	});
 
 	function toggleModule(moduleId: string) {
 		const next = new SvelteSet(collapsedModules);
@@ -41,7 +128,7 @@
 	}
 </script>
 
-<div class="min-h-0 flex-1 overflow-y-auto">
+<div bind:this={listRef} class="min-h-0 flex-1 overflow-y-auto">
 	{#each modules as mod (mod.id)}
 		{@const isExpanded = !collapsedModules.has(mod.id)}
 
@@ -74,7 +161,9 @@
 						<button
 							type="button"
 							disabled={isLocked}
-							class="flex w-full items-start gap-2.5 bg-transparent py-2.5 text-left transition-colors {isLocked
+							data-lesson-id={lesson.id}
+							aria-current={isActive ? 'page' : undefined}
+							class="flex w-full items-start gap-2.5 bg-transparent py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset {isLocked
 								? 'cursor-not-allowed opacity-50'
 								: 'cursor-pointer hover:bg-accent'} {isActive
 								? 'border-l-[3px] border-solid border-y-transparent border-r-transparent border-l-kelp-500 bg-accent! pr-4 pl-[17px] dark:bg-kelp-900/40'
