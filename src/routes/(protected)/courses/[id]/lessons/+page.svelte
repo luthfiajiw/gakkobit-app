@@ -12,6 +12,7 @@
 
 <LessonView
 	courseId={data.courseId}
+	requestedLessonId={data.requestedLessonId}
 	moduleLessons={data.moduleLessons}
 	moduleExams={data.moduleExams}
 	errorMessage={data.moduleLessonsError}

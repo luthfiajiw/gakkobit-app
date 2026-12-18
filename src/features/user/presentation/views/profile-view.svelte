@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import ActivityHistory from '$features/activity/presentation/components/activity-history.svelte';
+	import type { ActivityHistoryPage } from '$features/activity/domain/entities/activity-history.entity';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { AlertCircle, CheckCircle2 } from 'lucide-svelte';
 	import ProfileSidebarNav from '../components/profile-sidebar-nav.svelte';
@@ -20,6 +23,8 @@
 		data: {
 			profile: UserProfileData;
 			placementStatus?: PlacementStatusData | null;
+			history?: ActivityHistoryPage | null;
+			historyQuery?: string;
 		};
 		form?: {
 			success?: boolean;
@@ -36,13 +41,24 @@
 
 	function resolveInitialTab(): string {
 		const tabParam = page.url.searchParams.get('tab');
-		if (tabParam === 'learning' || tabParam === 'security' || tabParam === 'profile') {
+		if (
+			tabParam === 'learning' ||
+			tabParam === 'security' ||
+			tabParam === 'profile' ||
+			tabParam === 'history'
+		) {
 			return tabParam;
 		}
 		return 'profile';
 	}
 
-	let activeTab = $state(resolveInitialTab());
+	const activeTab = $derived(resolveInitialTab());
+	function selectTab(value: string) {
+		if (value === activeTab) return;
+		const url = new URL(page.url);
+		url.search = value === 'profile' ? '' : new URLSearchParams({ tab: value }).toString();
+		void goto(url, { noScroll: true, keepFocus: true });
+	}
 	let avatarDialogOpen = $state(false);
 	let currentAvatar = $derived(data.profile.avatar_url || '');
 
@@ -95,7 +111,11 @@
 	{/if}
 
 	<!-- Layout Grid with Vertical Sidebar Navigation -->
-	<Tabs.Root bind:value={activeTab} class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+	<Tabs.Root
+		value={activeTab}
+		onValueChange={selectTab}
+		class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
+	>
 		<!-- Left Sidebar Menu -->
 		<ProfileSidebarNav />
 
@@ -125,13 +145,19 @@
 
 				<ProfileSecurityBanner
 					sessionsCount={data.profile.sessions?.length || 1}
-					onManageSessions={() => (activeTab = 'security')}
+					onManageSessions={() => selectTab('security')}
 				/>
 			</Tabs.Content>
 
 			<!-- TAB 2: PREFERENSI BELAJAR -->
 			<Tabs.Content value="learning" class="flex flex-col gap-6 focus-visible:outline-none">
 				<ProfileLearningPreferencesForm profile={data.profile} />
+			</Tabs.Content>
+
+			<Tabs.Content value="history" class="focus-visible:outline-none">
+				{#key data.history}
+					<ActivityHistory initial={data.history ?? null} query={data.historyQuery ?? ''} />
+				{/key}
 			</Tabs.Content>
 
 			<!-- TAB 3: KEAMANAN & AKUN -->

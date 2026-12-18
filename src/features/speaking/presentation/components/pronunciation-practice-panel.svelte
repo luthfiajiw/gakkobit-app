@@ -189,6 +189,7 @@
 			assessment = output;
 
 			const saved = await repository.recordResult({
+				result_id: crypto.randomUUID(),
 				source_type: sourceType,
 				item_key: itemKey,
 				...(level ? { level } : {}),

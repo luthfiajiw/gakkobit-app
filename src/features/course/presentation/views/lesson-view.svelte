@@ -23,12 +23,20 @@
 
 	interface Props {
 		courseId: string;
+		requestedLessonId?: string | null;
 		moduleLessons: ModuleLesson[];
 		moduleExams: Record<string, QuestionSet[]>;
 		errorMessage?: string | null;
 	}
 
-	let { courseId, moduleLessons, moduleExams, errorMessage = null }: Props = $props();
+	let {
+		courseId,
+		requestedLessonId = null,
+		moduleLessons,
+		moduleExams,
+		errorMessage = null
+	}: Props = $props();
+	let handledRequestedLessonId = $state<string | null>(null);
 	const courseLearning = getCourseLearningContext();
 	const assessment = getAssessmentContext();
 
@@ -41,6 +49,12 @@
 	}
 
 	function getInitialLessonId(): string {
+		if (requestedLessonId && requestedLessonId !== handledRequestedLessonId) {
+			const requested = moduleLessons
+				.flatMap(({ lessons }) => lessons)
+				.find((lesson) => lesson.id === requestedLessonId && lesson.status !== 'locked');
+			if (requested) return requested.id;
+		}
 		const selectedModule = moduleLessons.find(
 			({ module }) => module.id === courseLearning.module?.id
 		);
@@ -138,6 +152,7 @@
 			.flatMap(({ lessons }) => lessons)
 			.find((candidate) => candidate.id === lessonId);
 		if (!lesson || lesson.status === 'locked') return;
+		handledRequestedLessonId = requestedLessonId;
 
 		const targetModuleLesson = moduleLessons.find(({ lessons }) =>
 			lessons.some((candidate) => candidate.id === lessonId)

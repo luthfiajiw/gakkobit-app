@@ -3,7 +3,14 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
-	import { User as UserIcon, Shield, SlidersHorizontal, LoaderCircle, LogOut } from 'lucide-svelte';
+	import {
+		User as UserIcon,
+		Shield,
+		SlidersHorizontal,
+		History,
+		LoaderCircle,
+		LogOut
+	} from 'lucide-svelte';
 
 	let isSigningOut = $state(false);
 
@@ -61,6 +68,20 @@
 				<span
 					class="h-4 w-1.5 rounded-full bg-primary opacity-0 transition-opacity group-data-[state=active]:opacity-100"
 				></span>
+			</Tabs.Trigger>
+
+			<Tabs.Trigger
+				value="history"
+				class="group flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-semibold transition hover:bg-muted/80 data-[state=active]:bg-muted data-[state=active]:text-foreground"
+			>
+				<span class="flex items-center gap-3">
+					<span
+						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
+					>
+						<History class="size-4" aria-hidden="true" />
+					</span>
+					Riwayat Belajar
+				</span>
 			</Tabs.Trigger>
 
 			<Tabs.Trigger

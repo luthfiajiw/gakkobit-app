@@ -164,6 +164,7 @@ export interface MistakeReviewItem {
 }
 
 export interface MistakeReviewSession {
+	session_id?: string;
 	total_active: number;
 	items: MistakeReviewItem[];
 }
@@ -176,7 +177,11 @@ export interface MistakeReviewQuery {
 	limit?: number;
 }
 
-export type MistakeReviewAnswerPayload = { selected_index: number } | { placed_tokens: string[] };
+export type MistakeReviewAnswerPayload = (
+	{ selected_index: number } | { placed_tokens: string[] }
+) & {
+	session_id?: string;
+};
 
 export interface MistakeReviewSubmitResult {
 	mistake_id: string;

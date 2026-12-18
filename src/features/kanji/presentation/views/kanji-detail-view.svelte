@@ -35,7 +35,8 @@
 		try {
 			const result = await activityRepository.completePractice({
 				kind: 'kanji_practice',
-				item_id: detail.id
+				item_id: detail.id,
+				completion_id: crypto.randomUUID()
 			});
 			if (result.recorded && result.xp_awarded > 0) {
 				showXpToast(result, `Latihan menulis ${detail.character}`);

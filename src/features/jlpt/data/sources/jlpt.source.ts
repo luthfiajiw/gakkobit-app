@@ -215,14 +215,15 @@ export class JlptSource {
 
 	async checkReadingAnswers(
 		readingId: string,
-		answers: ReadingCheckAnswerInput[]
+		answers: ReadingCheckAnswerInput[],
+		completionId?: string
 	): Promise<ReadingCheckResponse> {
 		return (
 			await this.request<ReadingCheckResponse>(
 				`/api/v1/readings/${encodeURIComponent(readingId)}/check`,
 				{
 					method: 'POST',
-					body: JSON.stringify({ answers })
+					body: JSON.stringify({ answers, completion_id: completionId })
 				}
 			)
 		).data;

@@ -134,14 +134,18 @@
 		});
 	}
 
-	async function recordReadingComplete() {
+	let manualCompletionId: string | undefined;
+	async function recordReadingComplete(manual = false) {
 		if (recordingPractice) return;
 		recordingPractice = true;
 		try {
+			if (manual) manualCompletionId ??= crypto.randomUUID();
 			const result = await activityRepository.completePractice({
 				kind: 'reading_complete',
-				item_id: detail.id
+				item_id: detail.id,
+				...(manual ? { completion_id: manualCompletionId } : {})
 			});
+			if (manual) manualCompletionId = undefined;
 			completedToday = true;
 			if (result.recorded && result.xp_awarded > 0) {
 				showXpToast(result, `Bacaan ${detail.title} selesai`);
@@ -456,7 +460,7 @@
 					<Button
 						type="button"
 						disabled={recordingPractice}
-						onclick={() => void recordReadingComplete()}
+						onclick={() => void recordReadingComplete(true)}
 						class="gap-2"
 					>
 						<CheckCircle2 class="size-4" />

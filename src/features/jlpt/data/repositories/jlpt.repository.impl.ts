@@ -101,9 +101,10 @@ export class JlptRepositoryImpl implements JlptRepository, JlptAdminRepository {
 
 	checkReadingAnswers(
 		readingId: string,
-		answers: ReadingCheckAnswerInput[]
+		answers: ReadingCheckAnswerInput[],
+		completionId?: string
 	): Promise<ReadingCheckResponse> {
-		return this.source.checkReadingAnswers(readingId, answers);
+		return this.source.checkReadingAnswers(readingId, answers, completionId);
 	}
 
 	checkGrammarStar(

@@ -43,6 +43,9 @@ export type PracticeCompleteKind =
 export interface PracticeCompletePayload {
 	kind: PracticeCompleteKind;
 	item_id: string;
+	completion_id?: string;
+	exercise_type?: 'sentence_order' | 'grammar_star';
+	attempt_count?: number;
 }
 
 export interface PracticeCompleteResult extends ActivityAwardSummary {

@@ -7,12 +7,16 @@ import '../../../../routes/layout.css';
 
 const mock = vi.hoisted(() => ({
 	completePractice: vi.fn(),
+	checkReadingAnswers: vi.fn(),
 	toastSuccess: vi.fn()
 }));
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('$dependencies/activity.dependency', () => ({
 	activityRepository: { completePractice: mock.completePractice }
+}));
+vi.mock('$dependencies/jlpt.dependency', () => ({
+	jlptRepository: { checkReadingAnswers: mock.checkReadingAnswers }
 }));
 vi.mock('svelte-sonner', () => ({
 	toast: { success: mock.toastSuccess }
@@ -95,6 +99,8 @@ let target: HTMLDivElement | null = null;
 beforeEach(() => {
 	localStorage.removeItem(DOKKAI_FURIGANA_STORAGE_KEY);
 	mock.completePractice.mockReset();
+	mock.checkReadingAnswers.mockReset();
+	mock.checkReadingAnswers.mockResolvedValue({ total: 1, correct_count: 1, results: [] });
 	mock.completePractice.mockResolvedValue({
 		recorded: true,
 		kind: 'reading_complete',
@@ -145,7 +151,9 @@ describe('ReadingDetailView', () => {
 		expect(popup?.querySelector('[data-kotoba-match]')).not.toBeNull();
 
 		// Answer quiz and submit
-		const firstOption = target.querySelector('[data-reading-question="q-1"] button[role="radio"]') as HTMLButtonElement;
+		const firstOption = target.querySelector(
+			'[data-reading-question="q-1"] button[role="radio"]'
+		) as HTMLButtonElement;
 		firstOption.click();
 		flushSync();
 
@@ -153,7 +161,7 @@ describe('ReadingDetailView', () => {
 			(btn) => btn.textContent?.trim() === 'Periksa Jawaban'
 		) as HTMLButtonElement;
 		submitBtn.click();
-		flushSync();
+		await vi.waitFor(() => expect(target?.querySelector('[data-quiz-score]')).not.toBeNull());
 
 		expect(target.querySelector('[data-quiz-score]')?.textContent).toContain('1/1 (100%)');
 		expect(target.querySelector('[data-question-explanation]')?.textContent).toContain('日本語');
@@ -161,5 +169,10 @@ describe('ReadingDetailView', () => {
 			kind: 'reading_complete',
 			item_id: 'r-1'
 		});
+		expect(mock.checkReadingAnswers).toHaveBeenCalledWith(
+			'r-1',
+			[{ question_id: 'q-1', selected_index: 0 }],
+			expect.any(String)
+		);
 	});
 });

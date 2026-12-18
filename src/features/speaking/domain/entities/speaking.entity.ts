@@ -35,6 +35,7 @@ export interface SpeakingAssessmentTokenData {
 }
 
 export interface RecordSpeakingResultPayload {
+	result_id?: string;
 	source_type: SpeakingSourceType;
 	item_key: string;
 	level?: string;

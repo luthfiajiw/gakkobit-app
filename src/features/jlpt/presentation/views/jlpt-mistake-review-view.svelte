@@ -99,7 +99,10 @@
 				? { placed_tokens: starSlotTokens as string[] }
 				: { selected_index: selectedOptionIndex as number };
 
-			const res = await jlptRepository.submitMistakeReviewAnswer(currentItem.mistake_id, payload);
+			const res = await jlptRepository.submitMistakeReviewAnswer(currentItem.mistake_id, {
+				...payload,
+				session_id: session.session_id
+			});
 			currentResult = res;
 
 			if (res.is_correct) {

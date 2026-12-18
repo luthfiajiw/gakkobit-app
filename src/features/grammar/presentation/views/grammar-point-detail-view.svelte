@@ -85,6 +85,20 @@
 		});
 	}
 
+	async function recordSolvedQuestion(type: 'sentence_order' | 'grammar_star', attempts: number) {
+		try {
+			await activityRepository.completePractice({
+				kind: 'grammar_practice',
+				item_id: detail.id,
+				completion_id: crypto.randomUUID(),
+				exercise_type: type,
+				attempt_count: attempts
+			});
+		} catch {
+			practiceXpMessage = 'Jawaban benar, tetapi riwayat latihan gagal disimpan.';
+		}
+	}
+
 	async function handlePracticeComplete() {
 		if (recordingPractice) return;
 		recordingPractice = true;
@@ -313,6 +327,7 @@
 			grammarPointId={detail.id}
 			examples={detail.examples}
 			onPracticeComplete={() => void handlePracticeComplete()}
+			onQuestionSolved={recordSolvedQuestion}
 		/>
 		{#if practiceXpMessage}
 			<div

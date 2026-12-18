@@ -114,6 +114,7 @@ describe('PronunciationPracticePanel', () => {
 		await waitTick();
 
 		expect(recordResult).toHaveBeenCalledWith({
+			result_id: expect.any(String),
 			source_type: 'kotoba',
 			item_key: 'word:vocab-1',
 			level: 'N5',

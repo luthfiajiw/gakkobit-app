@@ -26,9 +26,10 @@
 		grammarPointId?: string;
 		examples: GrammarExample[];
 		onPracticeComplete?: () => void;
+		onQuestionSolved?: (type: 'sentence_order' | 'grammar_star', attempts: number) => void;
 	}
 
-	let { grammarPointId, examples, onPracticeComplete }: Props = $props();
+	let { grammarPointId, examples, onPracticeComplete, onQuestionSolved }: Props = $props();
 
 	let round = $state(0);
 	const orderQuestions = $derived(buildSentenceOrderQuestions(examples, String(round)));
@@ -41,6 +42,7 @@
 	let selectedOrderChipIds = $state<string[]>([]);
 	let orderChecked = $state<'idle' | 'correct' | 'incorrect'>('idle');
 	let orderCompleted = $state(false);
+	let orderAttempts = 0;
 
 	// JLPT Star state
 	let starIndex = $state(0);
@@ -48,6 +50,7 @@
 	let starChecked = $state<'idle' | 'correct' | 'incorrect'>('idle');
 	let starChecking = $state(false);
 	let starCompleted = $state(false);
+	let starAttempts = 0;
 
 	let notifiedPracticeComplete = $state(false);
 
@@ -89,10 +92,12 @@
 	}
 
 	function handleCheckOrder() {
-		if (!currentOrderQuestion) return;
+		if (!currentOrderQuestion || orderChecked === 'correct') return;
 		const texts = selectedOrderChips.map((chip) => chip.text);
 		const ok = evaluateSentenceOrderAnswer(texts, currentOrderQuestion.expectedTokens);
 		orderChecked = ok ? 'correct' : 'incorrect';
+		orderAttempts += 1;
+		if (ok) onQuestionSolved?.('sentence_order', orderAttempts);
 		if (ok && orderIndex === orderQuestions.length - 1) {
 			orderCompleted = true;
 			triggerCompleteOnce();
@@ -102,6 +107,7 @@
 	function handleNextOrder() {
 		if (orderIndex + 1 < orderQuestions.length) {
 			orderIndex += 1;
+			orderAttempts = 0;
 			selectedOrderChipIds = [];
 			orderChecked = 'idle';
 		}
@@ -112,6 +118,7 @@
 		selectedOrderChipIds = [];
 		orderChecked = 'idle';
 		orderCompleted = false;
+		orderAttempts = 0;
 		round += 1;
 	}
 
@@ -135,7 +142,7 @@
 	}
 
 	async function handleCheckStar() {
-		if (!currentStarQuestion || starChecking) return;
+		if (!currentStarQuestion || starChecking || starChecked === 'correct') return;
 		const placedTexts = starPlacedChips.map((chip) => chip?.text ?? null);
 		const evaluation = evaluateJlptStarAnswer(
 			placedTexts,
@@ -161,6 +168,8 @@
 		}
 
 		starChecked = isCorrect ? 'correct' : 'incorrect';
+		starAttempts += 1;
+		if (isCorrect) onQuestionSolved?.('grammar_star', starAttempts);
 		if (isCorrect && starIndex === starQuestions.length - 1) {
 			starCompleted = true;
 			triggerCompleteOnce();
@@ -170,6 +179,7 @@
 	function handleNextStar() {
 		if (starIndex + 1 < starQuestions.length) {
 			starIndex += 1;
+			starAttempts = 0;
 			starSlotChipIds = [null, null, null, null];
 			starChecked = 'idle';
 		}
@@ -180,6 +190,7 @@
 		starSlotChipIds = [null, null, null, null];
 		starChecked = 'idle';
 		starCompleted = false;
+		starAttempts = 0;
 		round += 1;
 	}
 

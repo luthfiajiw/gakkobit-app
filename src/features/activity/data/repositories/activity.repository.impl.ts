@@ -11,6 +11,10 @@ import { ActivitySource } from '../sources/activity.source';
 export class ActivityRepositoryImpl implements ActivityRepository {
 	constructor(private readonly source: ActivitySource) {}
 
+	getHistory(query: URLSearchParams, detail = false) {
+		return this.source.getHistory(query, detail);
+	}
+
 	getToday(): Promise<ActivityTodaySummary> {
 		return this.source.getToday();
 	}

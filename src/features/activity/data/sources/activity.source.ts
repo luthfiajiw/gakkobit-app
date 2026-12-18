@@ -1,4 +1,5 @@
 import { requestJson } from '$lib/http/request-json';
+import type { ActivityHistoryPage } from '../../domain/entities/activity-history.entity';
 import type {
 	ActivityHeatmap,
 	ActivityTodaySummary,
@@ -12,9 +13,16 @@ type ApiPayload<T> = { success?: boolean; data: T; error?: string; message?: str
 export class ActivitySource {
 	constructor(private readonly fetcher: typeof fetch) {}
 
-	async getToday(): Promise<ActivityTodaySummary> {
-		return (await requestJson<ApiPayload<ActivityTodaySummary>>(this.fetcher, '/api/v1/activity/today'))
+	async getHistory(query: URLSearchParams, detail = false): Promise<ActivityHistoryPage> {
+		const path = detail ? '/api/v1/activity/history/srs' : '/api/v1/activity/history';
+		return (await requestJson<ApiPayload<ActivityHistoryPage>>(this.fetcher, `${path}?${query}`))
 			.data;
+	}
+
+	async getToday(): Promise<ActivityTodaySummary> {
+		return (
+			await requestJson<ApiPayload<ActivityTodaySummary>>(this.fetcher, '/api/v1/activity/today')
+		).data;
 	}
 
 	async getHeatmap(days = 365): Promise<ActivityHeatmap> {

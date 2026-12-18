@@ -71,7 +71,8 @@ export interface JlptRepository {
 
 	checkReadingAnswers(
 		readingId: string,
-		answers: ReadingCheckAnswerInput[]
+		answers: ReadingCheckAnswerInput[],
+		completionId?: string
 	): Promise<ReadingCheckResponse>;
 	checkGrammarStar(
 		grammarPointId: string,

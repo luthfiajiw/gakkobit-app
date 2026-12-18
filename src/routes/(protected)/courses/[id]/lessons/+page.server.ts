@@ -2,7 +2,7 @@ import { getCourseModulesUseCase } from '$dependencies/course.dependency';
 import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, fetch }) => {
+export const load: PageServerLoad = async ({ params, fetch, url }) => {
 	try {
 		const response = await getCourseModulesUseCase.exec(params.id);
 		const moduleExams: Record<string, QuestionSet[]> = {};
@@ -20,6 +20,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 
 		return {
 			courseId: params.id,
+			requestedLessonId: url.searchParams.get('lesson'),
 			moduleLessons: response.data,
 			moduleExams,
 			moduleLessonsError: null
@@ -27,6 +28,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 	} catch (error) {
 		return {
 			courseId: params.id,
+			requestedLessonId: null,
 			moduleLessons: [],
 			moduleExams: {},
 			moduleLessonsError:

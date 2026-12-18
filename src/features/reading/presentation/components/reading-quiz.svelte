@@ -21,12 +21,13 @@
 	let submitted = $state(false);
 	let checking = $state(false);
 	let serverResults = $state<Record<string, ReadingCheckResultItem>>({});
-	let notifiedComplete = $state(false);
+	let completionId: string | undefined;
+	let submitError = $state(false);
 
 	const grade = $derived(gradeReadingQuiz(questions, selectedByQuestionId));
 
 	function handleSelectOption(questionId: string, optionIndex: number) {
-		if (submitted || checking) return;
+		if (submitted || checking || submitError) return;
 		selectedByQuestionId = {
 			...selectedByQuestionId,
 			[questionId]: optionIndex
@@ -36,6 +37,7 @@
 	async function handleSubmit() {
 		if (!grade.allAnswered || submitted || checking) return;
 		checking = true;
+		submitError = false;
 		let finalPercent = grade.percent;
 		try {
 			if (readingId) {
@@ -43,7 +45,8 @@
 					question_id: q.id,
 					selected_index: selectedByQuestionId[q.id]
 				}));
-				const res = await jlptRepository.checkReadingAnswers(readingId, answers);
+				completionId ??= crypto.randomUUID();
+				const res = await jlptRepository.checkReadingAnswers(readingId, answers, completionId);
 				const map: Record<string, ReadingCheckResultItem> = {};
 				for (const item of res.results) {
 					map[item.question_id] = item;
@@ -53,15 +56,12 @@
 					finalPercent = Math.round((res.correct_count / res.total) * 100);
 				}
 			}
+			submitted = true;
+			onComplete?.(finalPercent);
 		} catch {
-			// Keep quiz usable even if server-verified check fails transiently.
+			submitError = true;
 		} finally {
 			checking = false;
-			submitted = true;
-		}
-		if (!notifiedComplete) {
-			notifiedComplete = true;
-			onComplete?.(finalPercent);
 		}
 	}
 
@@ -69,6 +69,8 @@
 		selectedByQuestionId = {};
 		serverResults = {};
 		submitted = false;
+		completionId = undefined;
+		submitError = false;
 	}
 </script>
 
@@ -97,6 +99,11 @@
 		</Card.Header>
 
 		<Card.Content class="flex flex-col gap-6 pt-6">
+			{#if submitError}
+				<p role="alert" class="text-sm text-destructive">
+					Jawaban gagal dikumpulkan. Silakan coba lagi.
+				</p>
+			{/if}
 			{#each questions as question, qIndex (question.id)}
 				{@const serverItem = serverResults[question.id]}
 				{@const qGrade = grade.perQuestion[question.id]}
