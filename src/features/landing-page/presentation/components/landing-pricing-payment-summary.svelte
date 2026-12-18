@@ -173,7 +173,7 @@
 						Total Pembayaran
 					</p>
 					<p class="font-label-sm text-[12px] text-on-surface-variant">
-						Termasuk PPN & sertifikat kelulusan
+						Termasuk PPN
 					</p>
 				</div>
 				<div class="text-right">

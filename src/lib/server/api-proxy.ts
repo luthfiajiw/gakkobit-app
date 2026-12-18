@@ -34,6 +34,10 @@ export function isPublicApiRequest(url: URL, base: URL, method = 'GET'): boolean
 	const prefix = `${base.pathname.replace(/\/$/, '')}/v1`;
 	if (isPublicAuthRequest(url, base)) return true;
 	if (method === 'GET' && path === `${prefix}/levels`) return true;
+	if (method === 'GET' && path.startsWith(prefix + '/')) {
+		const suffix = path.slice(prefix.length);
+		if (/^\/certificates\/verify\/[^/]+$/.test(suffix) || /^\/profiles\/[^/]+$/.test(suffix)) return true;
+	}
 	if (method === 'GET' && (path === `${prefix}/pricing` || path.startsWith(`${prefix}/pricing/`)))
 		return true;
 	if ((method === 'GET' || method === 'POST') && path === `${prefix}/notifications/unsubscribe`)

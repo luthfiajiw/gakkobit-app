@@ -56,6 +56,15 @@ export interface CourseDetail {
 	total_lessons: number;
 	level: CourseLevel;
 	modules: Module[];
+	progress?: {
+		mandatory_modules: number;
+		completed_mandatory_modules: number;
+		optional_modules: number;
+		completed_optional_modules: number;
+		is_completed: boolean;
+		completed_at: string | null;
+		completion_percentage: number;
+	};
 }
 
 export interface ListCourseResponse {

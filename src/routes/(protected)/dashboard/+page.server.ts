@@ -9,6 +9,7 @@ import type {
 import type { PlacementStatusData } from '$features/jlpt/domain/entities/jlpt-placement.entity';
 import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 import type { PageServerLoad } from './$types';
+import { v4Request } from '$lib/api/v4-request';
 
 export const load: PageServerLoad = async () => {
 	let srsSummary: SrsSummary | null = null;
@@ -19,14 +20,15 @@ export const load: PageServerLoad = async () => {
 	let placementStatus: PlacementStatusData | null = null;
 	let errorMessage: string | null = null;
 
-	const [srsResult, activityResult, statsResult, heatmapResult, progressResult, placementResult] =
+	const [srsResult, activityResult, statsResult, heatmapResult, progressResult, placementResult, xpResult] =
 		await Promise.allSettled([
 			srsRepository.getSummary(),
 			activityRepository.getToday(),
 			srsRepository.getStats(),
 			activityRepository.getHeatmap(365),
 			activityRepository.getLearningProgress(),
-			jlptRepository.getPlacementStatus()
+			jlptRepository.getPlacementStatus(),
+			v4Request<{ total_xp: number; weekly_league_xp: number; league_participating: boolean }>('/activity/xp-summary')
 		]);
 
 	if (srsResult.status === 'fulfilled') {
@@ -70,6 +72,7 @@ export const load: PageServerLoad = async () => {
 		activityHeatmap,
 		learningProgress,
 		placementStatus,
+		xpSummary: xpResult.status === 'fulfilled' ? xpResult.value : null,
 		errorMessage
 	};
 };

@@ -58,7 +58,10 @@
 		{ name: 'Paket Mock JLPT', url: '/admin/jlpt/packages', icon: Package },
 		{ name: 'Question Sets', url: '/admin/question-sets', icon: ClipboardCheck },
 		{ name: 'Template Kana', url: '/admin/kana-templates', icon: FileText },
-		{ name: 'Pengguna', url: '/admin/users', icon: Users }
+		{ name: 'Pengguna', url: '/admin/users', icon: Users },
+		{ name: 'Moderasi Liga', url: '/admin/leagues', icon: ChartColumn },
+		{ name: 'Pencapaian', url: '/admin/achievements', icon: Award },
+		{ name: 'Sertifikat', url: '/admin/certificates', icon: Award }
 	];
 
 	const mainNav = [
@@ -121,7 +124,10 @@
 			name: 'Progress',
 			url: '/progress',
 			icon: ChartColumn
-		}
+		},
+		{ name: 'Liga', url: '/league', icon: ChartColumn },
+		{ name: 'Pencapaian', url: '/achievements', icon: Award },
+		{ name: 'Sertifikat', url: '/certificates', icon: FileText }
 	];
 
 	const sidebar = Sidebar.useSidebar();

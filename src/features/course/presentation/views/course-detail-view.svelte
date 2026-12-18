@@ -22,13 +22,16 @@
 	const courseLearning = getCourseLearningContext();
 
 	const modules = $derived(course?.modules ?? []);
+	const requiredCount = $derived(course?.progress?.mandatory_modules ?? modules.length);
 	const completedCount = $derived(
-		modules.filter((courseModule) => courseModule.status === 'completed').length
+		course?.progress?.completed_mandatory_modules ??
+			modules.filter((courseModule) => courseModule.status === 'completed').length
 	);
 	const progressPercentage = $derived(
-		modules.length === 0 ? 0 : Math.round((completedCount / modules.length) * 100)
+		course?.progress?.completion_percentage ??
+			(requiredCount === 0 ? 0 : Math.round((completedCount / requiredCount) * 100))
 	);
-	const isAllCompleted = $derived(modules.length > 0 && completedCount === modules.length);
+	const isAllCompleted = $derived(course?.progress?.is_completed ?? (requiredCount > 0 && completedCount === requiredCount));
 	const nextModule = $derived(
 		modules.find((courseModule) => courseModule.status === 'in_progress') ??
 			modules.find((courseModule) => courseModule.status === 'unlocked' && courseModule.is_entry) ??
@@ -121,7 +124,7 @@
 				<CourseDetailProgressCard
 					{course}
 					{completedCount}
-					totalModules={modules.length}
+					totalModules={requiredCount}
 					{progressPercentage}
 				/>
 			</div>
@@ -135,6 +138,15 @@
 						{openingModuleId}
 					/>
 					<CourseDetailMotivationBanner />
+					{#if course.progress?.is_completed}
+						<div class="rounded-xl border bg-card p-5">
+							<h2 class="font-semibold">Sertifikat kursus tersedia</h2>
+							{#if course.progress.optional_modules > 0}
+								<p class="mb-3 text-sm text-muted-foreground">{course.progress.completed_optional_modules}/{course.progress.optional_modules} modul pengayaan selesai</p>
+							{/if}
+							<Button class="mt-2" href={resolve('/certificates') + '?course=' + encodeURIComponent(course.id)}>Buat atau lihat sertifikat</Button>
+						</div>
+					{/if}
 				</div>
 			</div>
 
@@ -145,7 +157,7 @@
 					{isOpeningLessons}
 					{isAllCompleted}
 					{completedCount}
-					totalModules={modules.length}
+					totalModules={requiredCount}
 					onBrowseCourses={() => goto(resolve('/courses'))}
 				/>
 			</div>

@@ -74,8 +74,7 @@
 						</InputGroup.Addon>
 					</InputGroup.Root>
 					<Field.FieldDescription class="text-[11px]">
-						Nama ini akan ditampilkan pada sertifikat kelulusan materi, forum komunitas, dan header
-						aplikasi.
+						Nama ini ditampilkan di aplikasi dan kepada anggota grup saat kamu mengikuti liga.
 					</Field.FieldDescription>
 				</Field.Field>
 
