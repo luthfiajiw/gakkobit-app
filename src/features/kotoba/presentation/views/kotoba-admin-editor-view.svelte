@@ -33,6 +33,9 @@
 	import Cover from '$features/kotoba/presentation/components/kotoba-admin-cover.svelte';
 	import MediaInput from '$features/kotoba/presentation/components/kotoba-admin-media-input.svelte';
 	import VocabularyEditor from '$features/kotoba/presentation/components/kotoba-admin-vocabulary-editor.svelte';
+	import KotobaAIGenerator from '../components/kotoba-ai-generator.svelte';
+	import type { KotobaGenerationRequest, KotobaGenerationResult } from '../../domain/entities/kotoba-ai.entity';
+	import type { KotobaLevel } from '../../data/kotoba-topics';
 	import { getKotobaAdminState } from '$features/kotoba/presentation/contexts/kotoba-admin-context.svelte';
 	import {
 		cloneKotobaAdminTopic,
@@ -65,6 +68,23 @@
 	const flipDurationMs = $derived(reducedMotion.current ? 0 : 220);
 	type SortableWord = KotobaAdminVocabulary & { isDndShadowItem?: boolean };
 	const words = $derived(item.vocabulary as SortableWord[]);
+
+	function applyGeneratedVocabulary(result: KotobaGenerationResult, request: KotobaGenerationRequest) {
+		if (id === 'new') {
+			item.level = request.level as KotobaLevel;
+			item.title ||= result.title;
+			item.description ||= result.description;
+		}
+		const added = result.vocabulary.map((word) => ({ ...word, id: crypto.randomUUID() }));
+		const first = item.vocabulary[0];
+		if (item.vocabulary.length === 1 && first.id === 'new-word' &&
+			![first.kanji, first.hiragana, first.romaji, first.translation, first.example.japanese, first.example.indonesian].some(Boolean) &&
+			!first.furigana.length && first.type === emptyKotobaAdminVocabulary('new-word').type) {
+			item.vocabulary = [];
+		}
+		item.vocabulary = [...item.vocabulary, ...added];
+		if (added[0]) expanded[added[0].id] = true;
+	}
 
 	function addWord(source?: KotobaAdminVocabulary) {
 		const word = source
@@ -202,7 +222,19 @@
 	<ManagementPageHeader
 		title={id === 'new' ? 'Buat Topik Kotoba' : 'Edit Topik Kotoba'}
 		description="Susun informasi topik dan daftar kosakata."
-	/>
+		class="items-start gap-3 sm:flex-nowrap"
+	>
+		{#snippet actions()}
+			<KotobaAIGenerator
+				title={item.title}
+				currentLevel={item.level}
+				vocabulary={item.vocabulary}
+				isNew={id === 'new'}
+				disabled={saving || dragging}
+				apply={applyGeneratedVocabulary}
+			/>
+		{/snippet}
+	</ManagementPageHeader>
 	<form bind:this={formElement} onsubmit={save} novalidate class="flex flex-col space-y-6">
 		{#if message}<div class="admin-notice border-destructive text-destructive" role="alert">
 				{message}

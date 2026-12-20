@@ -1,19 +1,22 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { cn } from '$lib/utils';
 	let {
 		title,
 		description,
 		children,
-		actions
+		actions,
+		class: className
 	}: {
 		title: string;
 		description?: string;
 		children?: Snippet;
 		actions?: Snippet;
+		class?: string;
 	} = $props();
 </script>
 
-<header class="flex flex-wrap items-center justify-between">
+<header class={cn('flex flex-wrap items-center justify-between', className)}>
 	<div class="flex min-w-0 items-center gap-2">
 		<div class="min-w-0 space-y-1">
 			<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h1>

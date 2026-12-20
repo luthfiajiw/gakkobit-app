@@ -12,6 +12,8 @@
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { cn } from '$lib/utils.js';
+	import ReadingAIGenerator from '../components/reading-ai-generator.svelte';
+	import type { ReadingGenerationRequest, ReadingGenerationResult } from '../../domain/entities/reading-ai.entity';
 	import {
 		READING_LEVELS,
 		ReadingApiError,
@@ -107,14 +109,17 @@
 
 	async function runPreview(customOverrides?: typeof draft.tokenOverrides) {
 		if (!draft.bodyRaw.trim() || previewing) return;
+		const body = draft.bodyRaw.trim();
+		const target = draft;
 		previewing = true;
 		formError = null;
 		fieldErrors = {};
 		try {
 			const result = await readingAdminRepository.previewAdmin({
-				body_raw: draft.bodyRaw.trim(),
+				body_raw: body,
 				token_overrides: customOverrides ?? draft.tokenOverrides
 			});
+			if (draft !== target || draft.bodyRaw.trim() !== body) return;
 			previewAnnotation = result.annotation;
 			draft.translations = alignTranslationsToParagraphs(draft.translations, result.paragraph_count);
 		} catch (cause) {
@@ -177,6 +182,34 @@
 
 	function addQuestion() {
 		draft.questions = [...draft.questions, emptyReadingQuestionDraft()];
+	}
+
+	function applyGeneratedReading(result: ReadingGenerationResult, request: ReadingGenerationRequest) {
+		const questions = result.questions.map((question) => ({
+			promptText: question.prompt_text,
+			options: question.options.map((option) => option.label),
+			correctIndex: question.correct_index,
+			explanation: question.explanation
+		}));
+		if (request.mode === 'questions') {
+			draft.questions = [...draft.questions, ...questions];
+		} else {
+			const hasContent = draft.bodyRaw.trim() || draft.title.trim() ||
+				draft.questions.length || draft.translations.some((text) => text.trim());
+			if (hasContent && !window.confirm('Ganti judul, bacaan, terjemahan, dan daftar soal di editor dengan hasil AI?')) return false;
+			if (draft.bodyRaw.trim() !== result.body_raw) {
+				draft.tokenOverrides = [];
+				draft.overridesModified = true;
+			}
+			draft.level = request.level;
+			draft.title = result.title;
+			draft.bodyRaw = result.body_raw;
+			draft.translations = result.translations;
+			draft.questions = questions;
+			previewAnnotation = null;
+			editingToken = null;
+			void runPreview();
+		}
 	}
 
 	function removeQuestion(index: number) {
@@ -255,7 +288,19 @@
 		description={currentDetail
 			? `Versi ${currentDetail.version} · ${currentDetail.char_count} karakter · ${currentDetail.paragraph_count} paragraf`
 			: 'Masukkan teks Jepang, jalankan tokenisasi otomatis Kagome, koreksi bacaan/arti per token bila perlu, dan susun soal pemahaman.'}
-	/>
+		class="items-start gap-3 sm:flex-nowrap"
+	>
+		{#snippet actions()}
+			<ReadingAIGenerator
+				title={draft.title}
+				currentLevel={draft.level}
+				body={draft.bodyRaw}
+				questions={draft.questions.map((question) => question.promptText)}
+				disabled={saving || previewing}
+				apply={applyGeneratedReading}
+			/>
+		{/snippet}
+	</ManagementPageHeader>
 
 	{#if conflictError}
 		<div

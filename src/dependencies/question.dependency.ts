@@ -4,6 +4,12 @@ import { ManageQuestionAdminContentUseCase } from '$features/question/domain/use
 import { GetQuestionAdminEditorUseCase } from '$features/question/domain/usecases/question-admin-editor.usecase';
 import { courseAdminCatalogReader } from './course.dependency';
 import { requestFetch } from '#request-fetch';
+import { requestGeneration } from '$lib/http/ai-generation';
+import type {
+	GeneratedQuestion,
+	QuestionGenerationRequest
+} from '$features/question/domain/entities/question-ai.entity';
+
 import { QuestionRepositoryImpl } from '$features/question/data/repositories/question.repository.impl';
 import { QuestionSource } from '$features/question/data/sources/question.source';
 import { AbandonQuestionSetAttemptUseCase } from '$features/question/domain/usecases/abandon-question-set-attempt.usecase';
@@ -13,6 +19,14 @@ import { SubmitQuestionSetAttemptUseCase } from '$features/question/domain/useca
 
 const questionSource = new QuestionSource(requestFetch);
 const questionRepository = new QuestionRepositoryImpl(questionSource);
+
+export const generateQuestions = (input: QuestionGenerationRequest, signal: AbortSignal) =>
+	requestGeneration<{ questions: GeneratedQuestion[] }>(
+		requestFetch,
+		'/api/v1/admin/question-sets/ai/generate',
+		input,
+		signal
+	);
 
 export const getQuestionSetDetailUseCase = new GetQuestionSetDetailUseCase(questionRepository);
 export const startQuestionSetAttemptUseCase = new StartQuestionSetAttemptUseCase(

@@ -2,6 +2,7 @@
 	import type { ManagementFormResult } from '$lib/models/management-form.model';
 
 	import QuestionSetQuestionsEditor from '$features/question/presentation/components/question-set-questions-editor.svelte';
+	import QuestionAIGenerator from './question-ai-generator.svelte';
 	import { untrack } from 'svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import { enhance } from '$app/forms';
@@ -93,7 +94,20 @@
 	<Button variant="outline" size="icon" type="button" onclick={() => window.history.back()}>
 		<ArrowLeft />
 	</Button>
-	<ManagementPageHeader title={`${isNew ? 'Buat' : 'Edit'} ${title}`}>
+	<ManagementPageHeader
+		title={`${isNew ? 'Buat' : 'Edit'} ${title}`}
+		class="items-start gap-3 sm:flex-nowrap"
+	>
+		{#snippet actions()}
+			{#if item.skill === 'reading' && !archived}
+				<QuestionAIGenerator
+					title={item.title}
+					questions={item.questions}
+					disabled={pendingAction !== null}
+					apply={(questions) => (item.questions = [...item.questions, ...questions])}
+				/>
+			{/if}
+		{/snippet}
 		<div class="flex items-center gap-2">
 			<StatusBadge item={{ archived_at: archived, is_published: published }} />
 			{#if hasDraft}

@@ -17,6 +17,7 @@ import {
 } from './admin-lesson-editor.mjs';
 import { createKanaTemplateFixture, testKanaTemplates } from './admin-kana-templates.mjs';
 import { testKotoba, createKotobaFixture } from './admin-kotoba.mjs';
+import { createAIFixture, testAIGeneration } from './admin-ai-generation.mjs';
 
 const course = {
 	id: '11111111-1111-4111-8111-111111111111',
@@ -118,6 +119,7 @@ let mutationGate = null;
 let failNextMutation = false;
 const kanaFixture = createKanaTemplateFixture();
 const kotobaFixture = createKotobaFixture(mutations);
+const aiFixture = createAIFixture();
 const contentCollections = { courses: [course], modules, lessons, 'question-sets': [set] };
 function paginate(items, url) {
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
@@ -136,12 +138,16 @@ const api = createServer(async (request, response) => {
 		await kotobaFixture.handle(request, response, url);
 		return;
 	}
-	if (request.headers.authorization !== 'Bearer fixture')
-		transportViolations.push('Missing admin bearer');
+	const publicLevels = request.method === 'GET' && url.pathname === '/api/v1/levels';
+	if (publicLevels && request.headers.authorization)
+		transportViolations.push('Bearer reached the public levels endpoint');
+	else if (!publicLevels && request.headers.authorization !== 'Bearer fixture')
+		transportViolations.push(`Missing admin bearer for ${url.pathname}`);
 	if (request.headers.cookie) transportViolations.push('App cookie reached upstream');
 	backendRequests.push(url.pathname + url.search);
 	allBackendRequests.push(url.pathname + url.search);
 	await new Promise((resolve) => setTimeout(resolve, 150));
+	if (await aiFixture(request, response, url.pathname)) return;
 	if (/^\/api\/v1\/(admin\/)?kotoba\//.test(url.pathname)) {
 		await kotobaFixture.handle(request, response, url);
 		return;
@@ -494,7 +500,7 @@ async function submitContentWithLoading(action) {
 	});
 	assert.equal(mutations.length, countBefore + 1, 'Only one mutation is sent');
 }
-try {
+smoke: try {
 	let ready = false;
 	const startupDeadline = Date.now() + 180000;
 	while (Date.now() < startupDeadline) {
@@ -567,6 +573,19 @@ try {
 	);
 	await page.getByText(course.title).waitFor();
 	await mkdir(screenshotDir, { recursive: true });
+	const courseRequests = backendRequests;
+	backendRequests = [];
+	const mutationsBeforeAI = mutations.length;
+	await testAIGeneration(page, origin);
+	assert.equal(
+		mutations.length,
+		mutationsBeforeAI,
+		'Using AI results must not save or publish content'
+	);
+	assert.deepEqual(errors, [], 'AI editor flows must not produce browser errors');
+	assert.deepEqual(transportViolations, [], 'AI requests must use the authenticated server proxy');
+	if (process.argv.includes('--ai-only')) break smoke;
+	backendRequests = courseRequests;
 	await testKotoba({
 		page,
 		origin,
