@@ -418,7 +418,7 @@
 	<div class="p-6">
 		<Card.Root>
 			<Card.Content class="py-10 text-center">
-				<p class="font-semibold text-kelp-900 dark:text-kelp-100">Materi kursus tidak tersedia</p>
+				<p class="font-semibold text-dusk-900 dark:text-dusk-100">Materi kursus tidak tersedia</p>
 				<p class="mt-1 text-sm text-red-600 dark:text-red-400">{errorMessage}</p>
 				<Button class="mt-5" type="button" onclick={() => goto(resolve('/courses'))}>
 					Kembali ke daftar kursus
@@ -430,7 +430,7 @@
 	<div class="p-6">
 		<Card.Root>
 			<Card.Content class="py-10 text-center">
-				<p class="font-semibold text-kelp-900 dark:text-kelp-100">Belum ada materi</p>
+				<p class="font-semibold text-dusk-900 dark:text-dusk-100">Belum ada materi</p>
 				<p class="mt-1 text-sm text-muted-foreground">
 					Modul dan materi untuk kursus ini belum tersedia.
 				</p>
@@ -446,7 +446,7 @@
 				<div class="flex h-full items-center justify-center p-6">
 					<Card.Root class="w-full max-w-lg">
 						<Card.Content class="py-10 text-center">
-							<p class="font-semibold text-kelp-900 dark:text-kelp-100">
+							<p class="font-semibold text-dusk-900 dark:text-dusk-100">
 								Materi tidak dapat dimuat
 							</p>
 							<p class="mt-1 text-sm text-red-600 dark:text-red-400">{lessonDetailError}</p>

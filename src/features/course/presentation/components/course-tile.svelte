@@ -57,14 +57,14 @@
 			</div>
 		{:else}
 			<div
-				class="course-tile-placeholder flex h-48 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/70 p-4"
+				class="flex h-48 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/70 bg-seigaiha bg-size-[32px_16px] p-4"
 			>
 				<span
-					class="inline-flex size-12 items-center justify-center rounded-full bg-background text-primary shadow-xs"
+					class="inline-flex size-12 items-center justify-center rounded-full bg-background text-primary-ink shadow-xs"
 				>
 					<LanguagesIcon class="size-6" aria-hidden="true" />
 				</span>
-				<span class="text-xs font-semibold text-primary">
+				<span class="text-xs font-semibold text-primary-ink">
 					{level.name || `Level ${level.code}`}
 				</span>
 			</div>
@@ -115,11 +115,11 @@
 
 		<div class="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
 			<div class="flex items-center gap-1.5">
-				<ClockIcon class="size-4 text-primary" aria-hidden="true" />
+				<ClockIcon class="size-4 text-primary-ink" aria-hidden="true" />
 				<span class="tabular-nums">{formattedHours}</span>
 			</div>
 			<div class="flex items-center gap-1.5">
-				<BookOpenIcon class="size-4 text-primary" aria-hidden="true" />
+				<BookOpenIcon class="size-4 text-primary-ink" aria-hidden="true" />
 				<span class="tabular-nums">{formattedLessons}</span>
 			</div>
 		</div>
@@ -134,25 +134,3 @@
 		{/if}
 	</Card.Footer>
 </Card.Root>
-
-<style>
-	.course-tile-placeholder {
-		background-image:
-			radial-gradient(
-				circle at 100% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 0% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 50% 100%,
-				color-mix(in oklch, var(--color-primary), transparent 95%) 34%,
-				transparent 35%
-			);
-		background-size: 32px 16px;
-	}
-</style>

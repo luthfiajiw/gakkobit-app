@@ -35,7 +35,7 @@
 	<Card.Header class="pb-3">
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<Card.Title class="flex items-center gap-2 text-base">
-				<Compass class="size-4 text-primary" aria-hidden="true" />
+				<Compass class="size-4 text-primary-ink" aria-hidden="true" />
 				Level Saat Ini (Placement Test)
 			</Card.Title>
 			{#if effectiveLevel}

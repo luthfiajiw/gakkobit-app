@@ -313,7 +313,7 @@
 					{:else}
 						<button
 							type="button"
-							class="font-medium text-primary hover:underline disabled:opacity-50"
+							class="font-medium text-primary-ink hover:underline disabled:opacity-50"
 							disabled={isLoading}
 							onclick={handleRequestCode}
 						>
@@ -352,7 +352,7 @@
 
 				{#if isLoading}
 					<div class="flex items-center gap-2 text-xs text-muted-foreground">
-						<LoaderCircle class="size-4 animate-spin text-primary" />
+						<LoaderCircle class="size-4 animate-spin text-primary-ink" />
 						<span>Menautkan akun Google...</span>
 					</div>
 				{/if}

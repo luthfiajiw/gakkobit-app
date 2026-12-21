@@ -39,7 +39,7 @@
 						</Badge>
 					</div>
 					<h2 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-						Level Saat Ini: <span class="text-primary">{result.current_level}</span>
+						Level Saat Ini: <span class="text-primary-ink">{result.current_level}</span>
 					</h2>
 					<p class="text-xs text-muted-foreground">
 						Selesai pada {formatAttemptDate(result.completed_at)}
@@ -50,7 +50,7 @@
 					class="rounded-xl border border-primary/30 bg-background px-4 py-3 text-left sm:text-right"
 				>
 					<p class="text-[11px] font-medium text-muted-foreground uppercase">Rekomendasi Mulai</p>
-					<p class="text-xl font-extrabold text-primary">{result.recommended_level}</p>
+					<p class="text-xl font-extrabold text-primary-ink">{result.recommended_level}</p>
 				</div>
 			</div>
 		</Card.Header>
@@ -91,7 +91,7 @@
 			{#if result.skill_breakdown.length > 0}
 				<div class="space-y-3">
 					<h3 class="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-						<Award class="size-4 text-primary" />
+						<Award class="size-4 text-primary-ink" />
 						Akurasi per Kemampuan
 					</h3>
 					<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -144,7 +144,7 @@
 										Akurasi: {formatAccuracyPct(cta.accuracy_pct)}
 									</p>
 								</div>
-								<ArrowRight class="size-4 shrink-0 text-primary" />
+								<ArrowRight class="size-4 shrink-0 text-primary-ink" />
 							</Button>
 						{/each}
 					</div>

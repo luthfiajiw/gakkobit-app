@@ -58,7 +58,7 @@
 >
 	<Card.Header class="w-full gap-2 px-0 text-center">
 		<Card.Title
-			class="w-full! text-center text-2xl font-semibold tracking-tight text-kelp-600 md:text-3xl"
+			class="w-full! text-center text-2xl font-semibold tracking-tight text-dusk-600 md:text-3xl"
 		>
 			Buat Akun Baru
 		</Card.Title>

@@ -17,7 +17,7 @@
 </script>
 
 <header
-	class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3 sm:px-6"
+	class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-app-background px-3 sm:px-6"
 >
 	<div class="flex min-w-0 items-center gap-2 sm:gap-3">
 		<button
@@ -32,10 +32,10 @@
 	</div>
 
 	<div
-		class="flex shrink-0 items-center gap-2 text-xs font-semibold text-primary sm:gap-2 sm:text-sm"
+		class="flex shrink-0 items-center gap-2 text-xs font-semibold text-primary-ink sm:gap-2 sm:text-sm"
 	>
 		<span class="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 sm:px-3">
-			<CircleQuestionMarkIcon class="size-4 text-kelp-500" />
+			<CircleQuestionMarkIcon class="size-4 text-dusk-500" />
 			<span>
 				{questionCount}
 				<span class="ml-1 hidden sm:inline">Soal</span>
@@ -43,7 +43,7 @@
 		</span>
 		<Separator orientation="vertical" class="data-[orientation=vertical]:h-5" />
 		<span class="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 sm:px-3">
-			<TargetIcon class="size-4 text-kelp-500" />
+			<TargetIcon class="size-4 text-dusk-500" />
 			<span>
 				<span class="mr-1 hidden sm:inline">KKM</span>
 				{passingScore}

@@ -5,7 +5,7 @@ import { createLessonReader } from './reader';
 import { LessonSpeechPlayer } from './player';
 import { blockRange, collectReadableBlocks, speechChunks } from './text';
 import type { Synthesize, SynthesizedSpeech } from './azure';
-import './reader.css';
+import '../../routes/layout.css';
 
 class FakeSource {
 	onended: (() => void) | null = null;
@@ -41,12 +41,12 @@ afterEach(() => {
 
 function setup(html: string) {
 	const wrapper = document.createElement('div');
-	wrapper.className = 'lesson-reader';
+	wrapper.className = 'relative isolate box-border pl-8';
 	wrapper.style.cssText = 'width:600px;margin:40px;';
 	const root = document.createElement('div');
 	root.innerHTML = html;
 	const overlay = document.createElement('div');
-	overlay.className = 'lesson-reader-overlay';
+	overlay.className = 'pointer-events-none absolute inset-0 z-[2]';
 	wrapper.append(root, overlay);
 	document.body.append(wrapper);
 	return { wrapper, root, overlay };
@@ -149,16 +149,16 @@ describe('lesson speech reader', () => {
 		expect(synthesize.mock.calls.map(([text]) => text)).toEqual(['Halo dunia']);
 		expect(root.innerHTML).toBe(before);
 		root.querySelector('strong')!.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-		expect(overlay.querySelectorAll('.is-hovered')).toHaveLength(1);
+		expect(overlay.querySelectorAll('[data-hovered]')).toHaveLength(1);
 		button.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-		expect(button.classList.contains('is-hovered')).toBe(true);
+		expect(button.hasAttribute('data-hovered')).toBe(true);
 		root.querySelector('h2')!.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-		expect(headingButton.classList.contains('is-hovered')).toBe(true);
-		expect(overlay.querySelectorAll('.is-hovered')).toHaveLength(1);
+		expect(headingButton.hasAttribute('data-hovered')).toBe(true);
+		expect(overlay.querySelectorAll('[data-hovered]')).toHaveLength(1);
 		root.querySelector('div')!.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-		expect(overlay.querySelectorAll('.is-hovered')).toHaveLength(0);
+		expect(overlay.querySelectorAll('[data-hovered]')).toHaveLength(0);
 		wrapper.dispatchEvent(new PointerEvent('pointerleave'));
-		expect(overlay.querySelectorAll('.is-hovered')).toHaveLength(0);
+		expect(overlay.querySelectorAll('[data-hovered]')).toHaveLength(0);
 		button.focus();
 		expect(document.activeElement).toBe(button);
 	});
@@ -188,23 +188,23 @@ describe('lesson speech reader', () => {
 		disposals.push(() => controller.destroy());
 		overlay.querySelector<HTMLButtonElement>('[data-scope="block"]')!.click();
 		await vi.waitFor(() => expect(clock.sources).toHaveLength(1));
-		expect(overlay.querySelectorAll('.lesson-speech-word-rect')).toHaveLength(0);
+		expect(overlay.querySelectorAll('[data-speech-word]')).toHaveLength(0);
 		clock.currentTime = 0.4;
 		await vi.waitFor(() =>
-			expect(overlay.querySelectorAll('.lesson-speech-word-rect')).toHaveLength(1)
+			expect(overlay.querySelectorAll('[data-speech-word]')).toHaveLength(1)
 		);
-		const oldLeft = overlay.querySelector<HTMLElement>('.lesson-speech-word-rect')!.style.left;
+		const oldLeft = overlay.querySelector<HTMLElement>('[data-speech-word]')!.style.left;
 		root.style.paddingLeft = '80px';
 		window.dispatchEvent(new Event('resize'));
 		window.dispatchEvent(new Event('scroll'));
 		await vi.waitFor(() =>
-			expect(overlay.querySelector<HTMLElement>('.lesson-speech-word-rect')!.style.left).not.toBe(
+			expect(overlay.querySelector<HTMLElement>('[data-speech-word]')!.style.left).not.toBe(
 				oldLeft
 			)
 		);
 		clock.currentTime = 0.8;
 		await vi.waitFor(() =>
-			expect(overlay.querySelectorAll('.lesson-speech-word-rect')).toHaveLength(0)
+			expect(overlay.querySelectorAll('[data-speech-word]')).toHaveLength(0)
 		);
 	});
 

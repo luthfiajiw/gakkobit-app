@@ -14,7 +14,7 @@
 	style="background-image: url('{bgImg}')"
 >
 	<div
-		class="absolute top-3 left-5 text-5xl font-bold text-kelp-600"
+		class="absolute top-3 left-5 text-5xl font-bold text-dusk-600"
 		style="writing-mode: vertical-rl;"
 	>
 		<img src={logo} alt="Logo Gakkobit" class="mx-auto h-14 object-contain" />

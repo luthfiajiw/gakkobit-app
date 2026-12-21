@@ -30,21 +30,22 @@
 	});
 
 	const activeTooltip = $derived(hoveredCell ? formatHeatmapTooltip(hoveredCell) : null);
+	const legendIntensities = [0, 1, 2, 3, 4] as const;
 
 	function cellColorClass(intensity: HeatmapIntensity): string {
 		switch (intensity) {
 			case 'frozen':
-				return 'bg-sky-500 border-sky-600/30 dark:bg-sky-400 dark:border-sky-300/30';
+				return 'bg-dusk-400 border-dusk-500/30';
 			case 4:
-				return 'bg-kelp-900 border-kelp-950/20 dark:bg-emerald-400';
+				return 'bg-primary border-primary';
 			case 3:
-				return 'bg-kelp-700 border-kelp-800/20 dark:bg-emerald-500';
+				return 'bg-dusk-peach border-primary/40';
 			case 2:
-				return 'bg-kelp-500 border-kelp-600/20 dark:bg-emerald-600';
+				return 'bg-dusk-200 border-primary/30 dark:bg-primary/45';
 			case 1:
-				return 'bg-kelp-300 border-kelp-400/30 dark:bg-emerald-800';
+				return 'bg-dusk-100 border-primary/20 dark:bg-primary/20';
 			default:
-				return 'bg-muted/80 border-border/50 dark:bg-muted/50';
+				return 'bg-muted/45 border-border/50';
 		}
 	}
 
@@ -60,7 +61,7 @@
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="flex items-start gap-3">
 				<span
-					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary-ink"
 				>
 					<CalendarDays class="size-5" aria-hidden="true" />
 				</span>
@@ -86,7 +87,7 @@
 				{#if grid.totalFrozenDays > 0}
 					<Badge
 						variant="outline"
-						class="h-auto gap-1 border-sky-300 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 tabular-nums dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300"
+						class="h-auto gap-1 border-border bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground tabular-nums"
 					>
 						<Snowflake class="size-3.5" aria-hidden="true" />
 						{grid.totalFrozenDays} freeze
@@ -184,31 +185,17 @@
 				<div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
 					<div class="flex items-center gap-1.5">
 						<span>Sedikit</span>
-						<span
-							class="size-3 rounded-[3px] border border-border/50 bg-muted/80"
-							aria-hidden="true"
-						></span>
-						<span
-							class="size-3 rounded-[3px] border border-kelp-400/30 bg-kelp-300 dark:bg-emerald-800"
-							aria-hidden="true"
-						></span>
-						<span
-							class="size-3 rounded-[3px] border border-kelp-600/20 bg-kelp-500 dark:bg-emerald-600"
-							aria-hidden="true"
-						></span>
-						<span
-							class="size-3 rounded-[3px] border border-kelp-800/20 bg-kelp-700 dark:bg-emerald-500"
-							aria-hidden="true"
-						></span>
-						<span
-							class="size-3 rounded-[3px] border border-kelp-950/20 bg-kelp-900 dark:bg-emerald-400"
-							aria-hidden="true"
-						></span>
+						{#each legendIntensities as intensity (intensity)}
+							<span
+								class={cn('size-3 rounded-[3px] border', cellColorClass(intensity))}
+								aria-hidden="true"
+							></span>
+						{/each}
 						<span>Banyak</span>
 					</div>
 					<div class="flex items-center gap-1.5">
 						<span
-							class="size-3 rounded-[3px] border border-sky-600/30 bg-sky-500 dark:bg-sky-400"
+							class={cn('size-3 rounded-[3px] border', cellColorClass('frozen'))}
 							aria-hidden="true"
 						></span>
 						<span>Streak Freeze</span>

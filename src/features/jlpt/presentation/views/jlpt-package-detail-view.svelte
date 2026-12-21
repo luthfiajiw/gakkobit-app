@@ -85,7 +85,7 @@
 			<!-- Timed Sessions Breakdown -->
 			<div class="space-y-3">
 				<h2 class="flex items-center gap-2 text-sm font-semibold text-foreground">
-					<Clock class="size-4 text-primary" />
+					<Clock class="size-4 text-primary-ink" />
 					Struktur Sesi Berwaktu ({pkg.total_duration_minutes} menit total · {pkg.total_questions} soal)
 				</h2>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -105,7 +105,7 @@
 			<!-- Official Scoring Blueprint -->
 			<div class="space-y-3">
 				<h2 class="flex items-center gap-2 text-sm font-semibold text-foreground">
-					<Award class="size-4 text-primary" />
+					<Award class="size-4 text-primary-ink" />
 					Skema Penilaian Estimasi (Skala Resmi JLPT {pkg.level})
 				</h2>
 				<div class="rounded-xl border border-border bg-card p-4 text-xs">

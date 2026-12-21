@@ -55,7 +55,7 @@
 	}
 </script>
 
-<div class="admin-stack pt-6 pb-6">
+<div class="space-y-4 pt-6 pb-6">
 	<h2 class="text-xl font-semibold">Soal ({questions.length})</h2>
 	{#each questions as question, i (question)}
 		<Card.Root size="sm" class="gap-4 px-(--card-spacing)">
@@ -81,7 +81,7 @@
 					class="mt-2 h-10"
 				/>
 			</label>
-			<div class="admin-fields">
+			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="block text-sm">
 					Poin
 					<Input bind:value={question.points} type="number" min="1" class="mt-2 h-10" />
@@ -147,7 +147,7 @@
 					</RadioGroup.Root>
 					<button
 						type="button"
-						class="text-sm text-primary"
+						class="text-sm text-primary-ink"
 						onclick={() => question.options.push({ label: '', media_url: null, is_correct: false })}
 					>
 						Tambah pilihan

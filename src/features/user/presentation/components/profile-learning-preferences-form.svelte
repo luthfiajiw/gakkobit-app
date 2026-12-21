@@ -122,7 +122,7 @@
 							Batas Kata Baru Harian
 						</Field.FieldLabel>
 						<Badge variant="secondary" class="gap-1.5 font-semibold">
-							<Sparkles class="size-3.5 text-primary" />
+							<Sparkles class="size-3.5 text-primary-ink" />
 							{dailyNewLimit} kata / hari
 						</Badge>
 					</div>
@@ -250,7 +250,7 @@
 					</div>
 
 					{#if detectedNotice}
-						<p class="text-xs font-medium text-primary" role="status">{detectedNotice}</p>
+						<p class="text-xs font-medium text-primary-ink" role="status">{detectedNotice}</p>
 					{/if}
 
 					<Field.FieldDescription class="text-xs">
@@ -264,7 +264,7 @@
 					<div class="flex items-start justify-between gap-4">
 						<div class="space-y-1">
 							<div class="flex items-center gap-2">
-								<Mail class="size-4 text-primary" aria-hidden="true" />
+								<Mail class="size-4 text-primary-ink" aria-hidden="true" />
 								<h3 class="text-sm font-semibold text-foreground">Pengingat Email Harian</h3>
 							</div>
 							<p class="text-xs leading-relaxed text-muted-foreground">

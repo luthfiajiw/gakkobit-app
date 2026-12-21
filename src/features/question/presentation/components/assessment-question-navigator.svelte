@@ -57,7 +57,7 @@
 				aria-valuenow={progressPercentage}
 			>
 				<div
-					class="h-full rounded-full bg-kelp-500 transition-[width] duration-300"
+					class="h-full rounded-full bg-primary transition-[width] duration-300"
 					style:width={`${progressPercentage}%`}
 				></div>
 			</div>
@@ -75,6 +75,7 @@
 				)}
 				{@const isDone = answered(question)}
 				{@const active = activeIndex === index && !disabled}
+				{@const hasFeedback = status === 'correct' || status === 'incorrect'}
 				<Button
 					type="button"
 					variant="outline"
@@ -91,13 +92,14 @@
 					aria-current={active ? 'step' : undefined}
 					class={cn(
 						'aspect-square h-auto w-full rounded-md border p-0 text-sm font-bold transition-colors',
-						active
-							? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
+						active && hasFeedback && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+						active && !hasFeedback
+							? 'border-primary bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground'
 							: status === 'correct' || status === 'answered'
 								? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 dark:hover:bg-emerald-900 dark:hover:text-emerald-200'
 								: status === 'incorrect'
 									? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800 dark:border-red-700 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900 dark:hover:text-red-200'
-									: 'border-border bg-muted text-card-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary'
+									: 'border-border bg-muted text-card-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary-ink'
 					)}
 				>
 					{index + 1}
@@ -150,7 +152,7 @@
 		</div>
 
 		<div
-			class="mt-4 flex items-start gap-3 rounded-xl bg-kelp-50 p-4 text-kelp-700 dark:bg-kelp-950 dark:text-kelp-300"
+			class="mt-4 flex items-start gap-3 rounded-xl bg-dusk-50 p-4 text-dusk-700 dark:bg-dusk-950 dark:text-dusk-300"
 		>
 			<InfoIcon class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
 			<div>

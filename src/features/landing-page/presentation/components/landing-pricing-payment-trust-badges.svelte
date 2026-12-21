@@ -11,7 +11,7 @@
 			use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
 		>
 			<div
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary"
+				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-ink"
 			>
 				{#if badge.icon === 'verified'}
 					<ShieldCheck class="size-4.5" />

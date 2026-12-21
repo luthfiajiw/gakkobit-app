@@ -16,7 +16,7 @@
 	use:viewportReveal={{ direction: 'zoom' }}
 >
 	<div
-		class="mx-auto flex size-16 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-sm"
+		class="mx-auto flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
 	>
 		<CheckCircle2 class="size-9" />
 	</div>
@@ -33,7 +33,7 @@
 	<div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
 		<a
 			href={resolve('/dashboard')}
-			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-primary-container px-6 py-3.5 font-label-lg text-sm font-bold text-on-primary shadow-md transition-all hover:bg-landing-primary active:scale-[0.99]"
+			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-label-lg text-sm font-bold text-primary-foreground shadow-md transition-all hover:bg-primary-hover active:scale-[0.99]"
 		>
 			<span>Mulai Belajar Sekarang</span>
 			<ArrowRight class="size-4" />

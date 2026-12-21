@@ -86,11 +86,11 @@
 	/>
 
 	{#if errorMessage}
-		<p class="admin-notice border-destructive text-destructive" role="alert">{errorMessage}</p>
+		<p class="rounded-lg border p-4 text-sm border-destructive text-destructive" role="alert">{errorMessage}</p>
 	{/if}
 	{#if noticeMessage}
 		<p
-			class="admin-notice border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+			class="rounded-lg border p-4 text-sm border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
 			role="status"
 		>
 			{noticeMessage}

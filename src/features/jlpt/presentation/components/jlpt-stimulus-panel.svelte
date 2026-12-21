@@ -16,7 +16,7 @@
 <div class="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" data-jlpt-stimulus>
 	{#if stimulus.title}
 		<div class="flex items-center gap-2 border-b border-border/60 pb-2.5">
-			<BookOpenText class="size-4 text-primary" aria-hidden="true" />
+			<BookOpenText class="size-4 text-primary-ink" aria-hidden="true" />
 			<h3 class="text-sm font-semibold text-foreground">{stimulus.title}</h3>
 		</div>
 	{/if}

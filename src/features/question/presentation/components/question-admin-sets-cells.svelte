@@ -28,7 +28,7 @@
 		onclick={() => goto(resolve(`/admin/content/question_set/${props.row.id}` as Pathname))}
 	>
 		<div class="min-w-0 flex-1">
-			<span class="block truncate text-sm font-semibold text-foreground group-hover:text-primary">
+			<span class="block truncate text-sm font-semibold text-foreground group-hover:text-primary-ink">
 				{props.row.title}
 			</span>
 			<span class="block text-sm text-muted-foreground">

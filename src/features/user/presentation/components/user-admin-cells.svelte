@@ -29,7 +29,7 @@
 	<span
 		class="inline-flex items-center rounded-md px-2 py-0.5 text-sm font-medium {props.row.role ===
 		'Admin'
-			? 'border border-primary/20 bg-primary/10 text-primary'
+			? 'border border-primary/20 bg-primary/10 text-primary-ink'
 			: 'border border-border bg-muted text-muted-foreground'}"
 	>
 		{props.row.role}

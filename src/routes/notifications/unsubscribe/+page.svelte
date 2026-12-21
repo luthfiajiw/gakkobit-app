@@ -18,7 +18,7 @@
 </svelte:head>
 
 <main
-	class="flex min-h-svh flex-col items-center justify-center bg-kelp-50 px-4 py-10 dark:bg-muted"
+	class="flex min-h-svh flex-col items-center justify-center bg-dusk-50 px-4 py-10 dark:bg-muted"
 >
 	<div class="flex w-full max-w-md flex-col items-center gap-6">
 		<a href={resolve('/')} aria-label="Beranda Gakkobit">

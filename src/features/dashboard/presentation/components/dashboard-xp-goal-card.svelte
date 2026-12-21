@@ -81,7 +81,7 @@
 						stroke-dashoffset={strokeDashoffset}
 						class={goalMet
 							? 'text-emerald-600 transition-[stroke-dashoffset] duration-500 dark:text-emerald-400'
-							: 'text-primary transition-[stroke-dashoffset] duration-500'}
+							: 'text-primary-ink transition-[stroke-dashoffset] duration-500'}
 					/>
 				</svg>
 				<div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -112,7 +112,7 @@
 			<span class="text-xs text-muted-foreground">Target dapat disesuaikan kapan saja</span>
 			<a
 				href={`${resolve('/profile')}?tab=learning`}
-				class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:underline"
+				class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary-ink transition-colors hover:underline"
 			>
 				<Settings2 class="size-3.5" aria-hidden="true" />
 				Ubah target

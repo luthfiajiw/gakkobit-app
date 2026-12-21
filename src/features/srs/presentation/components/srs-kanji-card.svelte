@@ -140,7 +140,7 @@
 						{character}
 					</h2>
 					{#if meanings.length > 0}
-						<p class="text-2xl font-bold text-primary sm:text-3xl">{meanings.join(', ')}</p>
+						<p class="text-2xl font-bold text-primary-ink sm:text-3xl">{meanings.join(', ')}</p>
 					{/if}
 				</div>
 

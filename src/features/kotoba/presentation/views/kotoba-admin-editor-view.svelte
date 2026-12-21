@@ -236,7 +236,7 @@
 		{/snippet}
 	</ManagementPageHeader>
 	<form bind:this={formElement} onsubmit={save} novalidate class="flex flex-col space-y-6">
-		{#if message}<div class="admin-notice border-destructive text-destructive" role="alert">
+		{#if message}<div class="rounded-lg border p-4 text-sm border-destructive text-destructive" role="alert">
 				{message}
 				{#if conflict}<p class="mt-2">
 						Isian belum disimpan. Muat ulang form untuk mengambil versi terbaru.
@@ -245,10 +245,10 @@
 						Muat ulang form
 					</Button>{/if}
 			</div>{/if}
-		{#if saving}<p class="admin-notice" role="status">{progress}</p>{/if}
+		{#if saving}<p class="rounded-lg border p-4 text-sm" role="status">{progress}</p>{/if}
 		<fieldset disabled={saving} class="contents">
 			{#if submitted && Object.keys(errors).length}<p
-					class="admin-notice border-destructive text-destructive"
+					class="rounded-lg border p-4 text-sm border-destructive text-destructive"
 					role="alert"
 				>
 					Periksa kembali kolom yang ditandai sebelum menyimpan.

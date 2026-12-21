@@ -75,11 +75,11 @@
 			<!-- Top Row: Badge & Price -->
 			<div class="flex items-center justify-between">
 				<span
-					class="inline-flex items-center rounded-md bg-primary-container px-2.5 py-1 font-label-sm text-xs font-bold text-on-primary shadow-xs"
+					class="inline-flex items-center rounded-md bg-primary px-2.5 py-1 font-label-sm text-xs font-bold text-primary-foreground shadow-xs"
 				>
 					{detail.code}
 				</span>
-				<span class="font-headline-sm text-lg font-extrabold text-landing-primary sm:text-xl">
+				<span class="font-headline-sm text-lg font-extrabold text-primary-ink sm:text-xl">
 					{formatRupiah(detail.price)}
 				</span>
 			</div>
@@ -101,7 +101,7 @@
 				<ul class="mt-4 flex flex-col gap-2.5 font-body-sm text-xs text-on-surface sm:text-sm">
 					{#each detail.points as point (point)}
 						<li class="flex items-start gap-2.5">
-							<CheckCircle2 class="mt-0.5 size-4.5 shrink-0 text-primary-container" />
+							<CheckCircle2 class="mt-0.5 size-4.5 shrink-0 text-primary-ink" />
 							<span class="leading-snug">{point}</span>
 						</li>
 					{/each}
@@ -152,7 +152,7 @@
 					</Button>
 				</div>
 				{#if voucherError}
-					<p class="font-body-sm text-xs text-error">{voucherError}</p>
+					<p class="font-body-sm text-xs text-destructive">{voucherError}</p>
 				{/if}
 			{/if}
 		</div>
@@ -178,7 +178,7 @@
 				</div>
 				<div class="text-right">
 					<span
-						class="font-headline-lg text-2xl font-extrabold tracking-tight text-primary sm:text-3xl"
+						class="font-headline-lg text-2xl font-extrabold tracking-tight text-primary-ink sm:text-3xl"
 					>
 						{formatRupiah(summary.total)}
 					</span>
@@ -190,7 +190,7 @@
 		<div class="flex flex-col gap-2.5 pt-2">
 			<button
 				type="button"
-				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary-container px-6 py-4 font-headline-sm text-sm font-bold text-on-primary shadow-md transition-all hover:bg-landing-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 sm:text-base"
+				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-headline-sm text-sm font-bold text-primary-foreground shadow-md transition-all hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 sm:text-base"
 				disabled={isProcessing}
 				onclick={onPay}
 			>
@@ -232,7 +232,7 @@
 		<div class="flex items-center justify-between rounded-xl bg-surface-container p-3">
 			<div class="flex items-center gap-2.5">
 				<div
-					class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary"
+					class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
 				>
 					<Headset class="size-4" />
 				</div>
@@ -246,7 +246,7 @@
 			<a
 				target="_blank"
 				rel="noopener noreferrer"
-				class="rounded-md bg-surface-container-lowest px-3 py-1.5 font-label-sm text-xs font-bold text-primary shadow-sm transition-colors hover:bg-surface-bright"
+				class="rounded-md bg-surface-container-lowest px-3 py-1.5 font-label-sm text-xs font-bold text-primary-ink shadow-sm transition-colors hover:bg-surface-bright"
 			>
 				Chat WA
 			</a>

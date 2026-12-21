@@ -207,7 +207,7 @@
 						</p>
 					{/if}
 					<section class="my-6 space-y-3" aria-labelledby="question-set-heading">
-						<div class="divide-y divide-border overflow-hidden rounded-2xl border border-kelp-950">
+						<div class="divide-y divide-border overflow-hidden rounded-2xl border border-dusk-950">
 							{#each questionSets as questionSet (questionSet.id)}
 								<div
 									class="flex flex-col gap-3 bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
@@ -291,22 +291,22 @@
 
 				{#if moduleExams.length > 0}
 					<section
-						class="my-6 space-y-3 rounded-2xl border border-kelp-200 bg-kelp-50 p-5"
+						class="my-6 space-y-3 rounded-2xl border border-border bg-background p-5"
 						aria-label="Ujian akhir module"
 					>
-						<h2 class="text-lg font-bold text-kelp-900">Ujian akhir module</h2>
+						<h2 class="text-lg font-bold text-dusk-900">Ujian akhir module</h2>
 						{#if !canStartModuleExam}
-							<p class="text-sm text-kelp-600">
+							<p class="text-sm text-dusk-600">
 								Selesaikan seluruh lesson dalam module ini untuk membuka ujian.
 							</p>
 						{/if}
 						{#each moduleExams as exam (exam.id)}
 							<div
-								class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-3"
+								class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-card p-3"
 							>
 								<div>
 									<p class="font-semibold">{exam.title}</p>
-									<p class="text-sm text-kelp-500">
+									<p class="text-sm text-muted-foreground">
 										{exam.skill === 'writing' ? 'Writing' : 'Reading'} · {exam.question_count} soal ·
 										{exam.is_passed ? 'Lulus' : 'Belum lulus'}
 									</p>

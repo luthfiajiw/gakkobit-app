@@ -137,7 +137,7 @@
 
 				<!-- Translation -->
 				<div class="space-y-1">
-					<p class="text-2xl font-bold text-primary sm:text-3xl">{card.translation}</p>
+					<p class="text-2xl font-bold text-primary-ink sm:text-3xl">{card.translation}</p>
 				</div>
 
 				<!-- Audio Button -->

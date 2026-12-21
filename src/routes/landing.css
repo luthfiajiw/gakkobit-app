@@ -1,51 +1,26 @@
+@theme inline {
+	--color-surface: var(--background);
+	--color-surface-bright: var(--card);
+	--color-surface-container-lowest: var(--card);
+	--color-surface-container-low: var(--surface-low);
+	--color-surface-container: var(--muted);
+	--color-surface-container-high: var(--surface-high);
+	--color-surface-container-highest: var(--surface-highest);
+	--color-on-surface: var(--foreground);
+	--color-on-surface-variant: var(--muted-foreground);
+	--color-outline: var(--muted-foreground);
+	--color-outline-variant: var(--border);
+	--color-primary-fixed: var(--dusk-peach);
+	--color-on-primary-fixed: var(--dusk-navy);
+	--color-secondary-container: var(--secondary);
+	--color-on-secondary-container: var(--secondary-foreground);
+	--color-secondary-fixed: var(--dusk-300);
+	--color-on-secondary-fixed: var(--dusk-navy);
+	--color-tertiary-fixed: var(--dusk-200);
+	--color-on-tertiary-fixed: var(--dusk-navy);
+}
+
 @theme {
-	--color-surface: #faf7eb;
-	--color-surface-dim: #e3d7a4;
-	--color-surface-bright: #fcfaf2;
-	--color-surface-container-lowest: #ffffff;
-	--color-surface-container-low: #f6f2e1;
-	--color-surface-container: #f0ead1;
-	--color-surface-container-high: #eae2c0;
-	--color-surface-container-highest: #e3d7a4;
-	--color-on-surface: #08130f;
-	--color-on-surface-variant: #2b443a;
-	--color-inverse-surface: #15332f;
-	--color-inverse-on-surface: #f8f5eb;
-	--color-outline: #51664d;
-	--color-outline-variant: #c6be88;
-	--color-surface-tint: #51664d;
-
-	--color-landing-primary: #15332f;
-	--color-on-primary: #ffffff;
-	--color-primary-container: #51664d;
-	--color-on-primary-container: #f8f5eb;
-	--color-inverse-primary: #a5a36e;
-	--color-primary-fixed: #e3d7a4;
-	--color-primary-fixed-dim: #c6be88;
-	--color-on-primary-fixed: #08130f;
-	--color-on-primary-fixed-variant: #15332f;
-
-	--color-landing-secondary: #6e6c3f;
-	--color-on-secondary: #ffffff;
-	--color-secondary-container: #e3d7a4;
-	--color-on-secondary-container: #15332f;
-	--color-secondary-fixed: #f0ead1;
-	--color-secondary-fixed-dim: #a5a36e;
-	--color-on-secondary-fixed: #08130f;
-	--color-on-secondary-fixed-variant: #3e5442;
-
-	--color-tertiary: #15332f;
-	--color-on-tertiary: #ffffff;
-	--color-tertiary-container: #2b443a;
-	--color-on-tertiary-container: #f0ead1;
-	--color-tertiary-fixed: #d9e3d5;
-	--color-tertiary-fixed-dim: #a5a36e;
-	--color-on-tertiary-fixed: #08130f;
-	--color-on-tertiary-fixed-variant: #15332f;
-
-	--color-error: #ba1a1a;
-	--color-on-error: #ffffff;
-
 	--spacing-gutter: 1.5rem;
 	--spacing-gutter-sm: 1rem;
 	--spacing-space-xs: 0.25rem;
@@ -56,7 +31,6 @@
 	--spacing-margin: 2rem;
 	--spacing-margin-mobile: 1rem;
 
-	--font-display: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
 	--font-headline-lg: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
 	--font-headline-md: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
 	--font-headline-sm: 'Inter Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
@@ -127,24 +101,6 @@
 }
 
 @layer utilities {
-	.landing-scope {
-		font-family: var(--font-sans);
-	}
-
-	.landing-btn-primary {
-		background-color: var(--color-primary-container);
-		color: #ffffff !important;
-	}
-
-	.landing-btn-primary:hover {
-		background-color: var(--color-landing-primary);
-		color: #ffffff !important;
-	}
-
-	.landing-btn-primary * {
-		color: #ffffff !important;
-	}
-
 	/* Viewport Reveal Animations (Slide in / Fade in, Slide out / Fade out) */
 	[data-reveal] {
 		--reveal-distance: 28px;

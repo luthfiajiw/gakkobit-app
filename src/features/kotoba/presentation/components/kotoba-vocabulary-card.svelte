@@ -35,7 +35,7 @@
 		class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 gap-y-4 px-3 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-x-3 sm:px-4"
 	>
 		<span
-			class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+			class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-ink"
 			aria-label={`Kosakata ${number}`}
 		>
 			{number}
@@ -65,7 +65,7 @@
 					</h2>
 					<div class="min-w-0 pb-0.5">
 						<p class="text-sm text-muted-foreground">{vocabulary.romaji}</p>
-						<p class="mt-0.5 text-base font-semibold text-primary sm:text-lg">
+						<p class="mt-0.5 text-base font-semibold text-primary-ink sm:text-lg">
 							{vocabulary.translation}
 						</p>
 					</div>
@@ -132,7 +132,7 @@
 						type="button"
 						variant="ghost"
 						size="icon"
-						class="size-8 shrink-0 text-muted-foreground hover:text-primary"
+						class="size-8 shrink-0 text-muted-foreground hover:text-primary-ink"
 						aria-label={`Latih pelafalan contoh kalimat ${vocabulary.romaji}`}
 						title="Latih pelafalan contoh kalimat"
 						data-practice-kotoba-example={vocabulary.id}

@@ -45,7 +45,7 @@
 		if (event.currentTarget.open && !loaded && !error) void load();
 	}}
 >
-	<summary class="w-fit cursor-pointer text-sm font-medium text-primary">
+	<summary class="w-fit cursor-pointer text-sm font-medium text-primary-ink">
 		Lihat rincian ulasan
 	</summary>
 	<ul class="mt-2 space-y-1">

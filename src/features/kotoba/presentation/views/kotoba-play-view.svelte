@@ -274,7 +274,7 @@
 				<div class="flex items-center justify-between gap-4">
 					<div class="flex items-center gap-2.5">
 						<Badge class="px-2.5 py-1 text-xs font-bold tracking-wider">{topic.level}</Badge>
-						<Card.Title class="text-xs font-bold tracking-widest text-primary uppercase sm:text-sm">
+						<Card.Title class="text-xs font-bold tracking-widest text-primary-ink uppercase sm:text-sm">
 							{topic.title}
 						</Card.Title>
 					</div>
@@ -315,7 +315,7 @@
 				class="my-auto flex flex-col items-center justify-center gap-6 px-4 text-center sm:px-8"
 			>
 				<!-- Romaji Prompt -->
-				<p class="max-w-xl text-lg font-semibold text-primary sm:text-2xl">
+				<p class="max-w-xl text-lg font-semibold text-primary-ink sm:text-2xl">
 					{currentWord.romaji}
 				</p>
 
@@ -370,7 +370,7 @@
 					<Button
 						variant="ghost"
 						size="sm"
-						class="h-8 gap-2 font-bold tracking-wider text-primary uppercase"
+						class="h-8 gap-2 font-bold tracking-wider text-primary-ink uppercase"
 						disabled={!canReplayCurrent}
 						aria-busy={isLoadingCurrent}
 						onclick={replayCurrentWord}

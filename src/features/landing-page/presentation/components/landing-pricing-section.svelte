@@ -33,7 +33,7 @@
 				<div
 					class="mt-4 inline-flex items-center gap-2 rounded-full bg-surface-container-highest px-4 py-1.5 text-label-sm font-semibold text-on-surface"
 				>
-					<BadgeCheck class="size-4 text-primary-container" />
+					<BadgeCheck class="size-4 text-primary-ink" />
 					Akses Sekali Bayar (Lifetime Access) • Garansi Update Materi
 				</div>
 			</div>
@@ -86,7 +86,7 @@
 								>
 									{#each plan.points as point (point)}
 										<div class="flex items-start gap-1.5">
-											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-container" />
+											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-ink" />
 											<span>{point}</span>
 										</div>
 									{/each}

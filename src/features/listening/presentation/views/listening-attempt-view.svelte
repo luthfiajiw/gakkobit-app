@@ -180,7 +180,7 @@
 			<Badge variant="outline" class="font-semibold">{overview.level}</Badge>
 			<Badge
 				variant="secondary"
-				class="border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-300"
+				class="border-border bg-secondary text-secondary-foreground"
 			>
 				{setTypeMeta.japaneseLabel} · {setTypeMeta.indonesianLabel}
 			</Badge>
@@ -213,7 +213,7 @@
 				<Card.Root>
 					<Card.Content class="flex items-center gap-3 p-4">
 						<span
-							class="inline-flex size-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+							class="inline-flex size-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
 						>
 							<ListChecks class="size-5" aria-hidden="true" />
 						</span>
@@ -264,7 +264,7 @@
 					<Card.Header class="space-y-2">
 						<div class="flex items-center gap-2">
 							<span
-								class="inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"
+								class="inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-ink"
 							>
 								<GraduationCap class="size-5" aria-hidden="true" />
 							</span>

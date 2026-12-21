@@ -18,7 +18,7 @@
 
 <aside class="sticky top-24 w-full space-y-6 lg:col-span-4">
 	<div
-		class="relative overflow-hidden rounded-xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-7"
+		class="relative overflow-hidden rounded-xl border border-outline-variant/30 bg-card p-6 shadow-md sm:p-7"
 		use:viewportReveal={{ direction: 'right', delay: 150 }}
 	>
 		<!-- Card Header & Pricing -->
@@ -39,7 +39,7 @@
 
 		<!-- Payment Type Badge -->
 		<div class="mt-4 flex items-center gap-2 rounded-xl bg-surface-container p-3 text-on-surface">
-			<LockOpen class="size-4.5 shrink-0 text-primary" />
+			<LockOpen class="size-4.5 shrink-0 text-primary-ink" />
 			<span class="font-label-sm text-xs font-medium">
 				Sekali Bayar • Bebas Akses Selamanya (Lifetime)
 			</span>
@@ -48,7 +48,7 @@
 		<!-- CTAs -->
 		<div class="mt-6 space-y-3">
 			<button
-				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary-container px-6 py-3.5 font-label-lg text-sm font-bold text-on-primary shadow-md transition-all duration-200 hover:bg-landing-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75"
+				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-label-lg text-sm font-bold text-primary-foreground shadow-md transition-all duration-200 hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75"
 				type="button"
 				disabled={isNavigating}
 				onclick={onBuyPackage}
@@ -97,7 +97,7 @@
 				<ul class="space-y-2.5 font-body-sm text-xs text-on-surface-variant sm:text-sm">
 					{#each detail.points as point (point)}
 						<li class="flex items-start gap-2">
-							<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-primary" />
+							<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-primary-ink" />
 							<span class="text-on-surface">{point}</span>
 						</li>
 					{/each}

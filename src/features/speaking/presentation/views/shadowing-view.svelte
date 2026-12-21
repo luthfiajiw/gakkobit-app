@@ -125,7 +125,7 @@
 				class="flex items-center gap-2.5 self-start rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-xs sm:self-auto"
 				data-speaking-quota-badge
 			>
-				<Gauge class="size-4 text-primary" aria-hidden="true" />
+				<Gauge class="size-4 text-primary-ink" aria-hidden="true" />
 				<div>
 					<p class="font-semibold text-foreground tabular-nums">
 						Kuota Harian: {quota.used_today}/{quota.daily_limit}

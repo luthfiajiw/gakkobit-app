@@ -67,10 +67,11 @@
 	});
 </script>
 
-<div class="field min-w-0 space-y-2">
+<div class="min-w-0 space-y-2">
 	<label for={id} class={hideLabel ? 'sr-only' : 'block text-sm font-medium'}>{label}</label>
 	<Select
 		{id}
+		class="[--height:2.5rem] [--background:var(--card)] [--border:1px_solid_var(--input)] [--border-hover:1px_solid_var(--input)] [--border-focused:1px_solid_var(--ring)] [--border-radius:var(--radius-md)] [--padding:0_0_0_0.75rem] [--font-size:0.875rem] [--input-color:var(--foreground)] [--placeholder-color:var(--muted-foreground)] [--icons-color:var(--muted-foreground)] [--chevron-height:auto] [--list-background:var(--popover)] [--list-border-radius:var(--radius-md)] [--item-color:var(--popover-foreground)] [--item-hover-bg:var(--accent)] [--item-is-active-bg:var(--accent)] [--item-is-active-color:var(--accent-foreground)]"
 		{placeholder}
 		{loading}
 		bind:filterText
@@ -114,29 +115,6 @@
 		{/snippet}
 	</Select>
 	{#if description}
-		<p id={`${id}-description`} class="text-sm text-kelp-500">{description}</p>
+		<p id={`${id}-description`} class="text-sm text-muted-foreground">{description}</p>
 	{/if}
 </div>
-
-<style>
-	.field :global(.svelte-select) {
-		--height: 2.5rem;
-		--background: var(--card);
-		--border: 1px solid var(--input);
-		--border-hover: 1px solid var(--input);
-		--border-focused: 1px solid var(--ring);
-		--border-radius: var(--radius-md);
-		--padding: 0 0 0 0.75rem;
-		--font-size: 0.875rem;
-		--input-color: var(--foreground);
-		--placeholder-color: var(--muted-foreground);
-		--icons-color: var(--muted-foreground);
-		--chevron-height: auto;
-		--list-background: var(--popover);
-		--list-border-radius: var(--radius-md);
-		--item-color: var(--popover-foreground);
-		--item-hover-bg: var(--accent);
-		--item-is-active-bg: var(--accent);
-		--item-is-active-color: var(--accent-foreground);
-	}
-</style>

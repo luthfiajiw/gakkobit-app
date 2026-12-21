@@ -160,7 +160,7 @@
 										#{idx + 1}
 									</span>
 									<h2 class="text-xl font-bold text-foreground" lang="ja">{point.pattern}</h2>
-									<span class="text-sm font-semibold text-primary">{point.meaning_short}</span>
+									<span class="text-sm font-semibold text-primary-ink">{point.meaning_short}</span>
 								</div>
 								{#if point.formula.length > 0}
 									<p class="text-xs text-muted-foreground">
@@ -171,7 +171,7 @@
 
 							<div class="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
 								<span>{point.example_count} contoh</span>
-								<span class="inline-flex items-center gap-1 font-semibold text-primary">
+								<span class="inline-flex items-center gap-1 font-semibold text-primary-ink">
 									Pelajari
 									<ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" />
 								</span>

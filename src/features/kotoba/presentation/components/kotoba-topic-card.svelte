@@ -8,12 +8,9 @@
 	let { topic }: { topic: KotobaTopic } = $props();
 
 	const categoryClasses: Record<KotobaCategory, string> = {
-		Dasar:
-			'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300',
-		Populer:
-			'border-pink-200 bg-pink-50 text-pink-600 dark:border-pink-900 dark:bg-pink-950/40 dark:text-pink-300',
-		Pemula:
-			'border-kelp-200 bg-kelp-50 text-kelp-700 dark:border-kelp-900 dark:bg-kelp-950/40 dark:text-kelp-300'
+		Dasar: 'border-border bg-secondary text-secondary-foreground',
+		Populer: 'border-primary/35 bg-primary/10 text-primary-ink',
+		Pemula: 'border-border bg-accent text-accent-foreground'
 	};
 </script>
 
@@ -21,7 +18,7 @@
 	<Card.Content>
 		<div class="mb-3.5 flex items-center justify-between gap-2">
 			<span
-				class="rounded-lg bg-kelp-500 px-3 py-1 text-xs font-bold tracking-wide text-white shadow-xs shadow-kelp-500/30"
+				class="rounded-lg bg-primary px-3 py-1 text-xs font-bold tracking-wide text-primary-foreground shadow-xs shadow-dusk-500/30"
 			>
 				{topic.level}
 			</span>

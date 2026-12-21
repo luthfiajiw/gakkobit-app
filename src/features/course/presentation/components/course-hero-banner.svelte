@@ -12,12 +12,12 @@
 	let { class: className = '' }: Props = $props();
 </script>
 
-<Card.Root class={cn('course-seigaiha-accent w-full justify-center', className)}>
+<Card.Root class={cn('w-full justify-center bg-seigaiha bg-size-[32px_16px]', className)}>
 	<Card.Content class="lg:px-8">
 		<div class="grid grid-cols-1 items-center gap-5 md:grid-cols-12">
 			<div class="flex flex-col gap-3 md:col-span-7">
 				<Badge variant="secondary" class="h-auto gap-1.5 px-3 py-1 text-xs font-semibold">
-					<BookOpenIcon class="size-3.5 text-primary" aria-hidden="true" />
+					<BookOpenIcon class="size-3.5 text-primary-ink" aria-hidden="true" />
 					Kursus
 				</Badge>
 
@@ -47,25 +47,3 @@
 		</div>
 	</Card.Content>
 </Card.Root>
-
-<style>
-	:global(.course-seigaiha-accent) {
-		background-image:
-			radial-gradient(
-				circle at 100% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 0% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 50% 100%,
-				color-mix(in oklch, var(--color-primary), transparent 95%) 34%,
-				transparent 35%
-			);
-		background-size: 32px 16px;
-	}
-</style>

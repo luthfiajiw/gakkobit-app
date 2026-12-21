@@ -34,7 +34,7 @@
 			<Button
 				variant="link"
 				size="sm"
-				class="h-auto p-0 text-xs font-bold text-primary underline underline-offset-2"
+				class="h-auto p-0 text-xs font-bold text-primary-ink underline underline-offset-2"
 				onclick={onManageSessions}
 			>
 				Kelola Sesi

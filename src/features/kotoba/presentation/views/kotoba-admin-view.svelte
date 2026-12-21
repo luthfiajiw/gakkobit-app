@@ -108,13 +108,13 @@
 	<ManagementPageHeader title="Kotoba" description="Kelola topik dan susun kosakata untuk siswa." />
 
 	{#if message}
-		<p class="admin-notice border-destructive text-destructive" role="alert">
+		<p class="rounded-lg border p-4 text-sm border-destructive text-destructive" role="alert">
 			{message}
 		</p>
 	{/if}
 	{#if kotoba.notice}
 		<p
-			class="admin-notice border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+			class="rounded-lg border p-4 text-sm border-emerald-200 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
 			role="status"
 		>
 			{kotoba.notice}

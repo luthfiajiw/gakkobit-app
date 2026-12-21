@@ -25,7 +25,7 @@
 
 <!-- Prasyarat & Target Peserta -->
 <section
-	class="rounded-xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
+	class="rounded-xl border border-outline-variant/20 bg-card p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<h2 class="mb-6 font-headline-lg text-xl font-bold text-on-surface sm:text-2xl">
@@ -37,13 +37,13 @@
 			use:viewportReveal={{ direction: 'left', delay: 100 }}
 		>
 			<div class="mb-3 flex items-center gap-2">
-				<Info class="size-5 text-primary" />
+				<Info class="size-5 text-primary-ink" />
 				<h3 class="font-headline-sm text-base font-bold text-on-surface">Prasyarat Belajar</h3>
 			</div>
 			<ul class="space-y-2.5 font-body-md text-sm text-on-surface-variant">
 				{#each prerequisites as item (item)}
 					<li class="flex items-start gap-2">
-						<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-primary" />
+						<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-primary-ink" />
 						<span>{item}</span>
 					</li>
 				{/each}
@@ -55,7 +55,7 @@
 			use:viewportReveal={{ direction: 'right', delay: 200 }}
 		>
 			<div class="mb-3 flex items-center gap-2">
-				<UserCheck class="size-5 text-primary" />
+				<UserCheck class="size-5 text-primary-ink" />
 				<h3 class="font-headline-sm text-base font-bold text-on-surface">Cocok Untuk Siapa?</h3>
 			</div>
 			<ul class="space-y-2.5 font-body-md text-sm text-on-surface-variant">

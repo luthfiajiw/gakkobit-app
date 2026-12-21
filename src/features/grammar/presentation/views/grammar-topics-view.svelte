@@ -267,7 +267,7 @@
 							<div class="grid grid-cols-4 gap-2 rounded-xl border bg-muted/30 p-3 text-center text-xs">
 								<div>
 									<p class="text-muted-foreground">Jatuh Tempo</p>
-									<p class="mt-0.5 text-sm font-bold text-primary tabular-nums">{topic.due_cards}</p>
+									<p class="mt-0.5 text-sm font-bold text-primary-ink tabular-nums">{topic.due_cards}</p>
 								</div>
 								<div>
 									<p class="text-muted-foreground">Baru</p>

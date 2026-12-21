@@ -146,9 +146,9 @@
 					<span class="text-xs text-muted-foreground/70">{mod.completedCount}</span>
 				</div>
 				{#if isExpanded}
-					<ChevronDownIcon class="size-4 shrink-0 text-kelp-400" />
+					<ChevronDownIcon class="size-4 shrink-0 text-dusk-400" />
 				{:else}
-					<ChevronRightIcon class="size-4 shrink-0 text-kelp-400" />
+					<ChevronRightIcon class="size-4 shrink-0 text-dusk-400" />
 				{/if}
 			</button>
 
@@ -166,7 +166,7 @@
 							class="flex w-full items-start gap-2.5 bg-transparent py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset {isLocked
 								? 'cursor-not-allowed opacity-50'
 								: 'cursor-pointer hover:bg-accent'} {isActive
-								? 'border-l-[3px] border-solid border-y-transparent border-r-transparent border-l-kelp-500 bg-accent! pr-4 pl-[17px] dark:bg-kelp-900/40'
+								? 'border-l-[3px] border-solid border-y-transparent border-r-transparent border-l-dusk-500 bg-accent! pr-4 pl-[17px] dark:bg-dusk-900/40'
 								: 'border-none px-4'}"
 							onclick={() => !isLocked && onLessonSelect?.(lesson.id)}
 						>
@@ -174,16 +174,16 @@
 								{#if lesson.status === 'completed'}
 									<CheckCircle2Icon class="size-4 text-emerald-500" />
 								{:else if lesson.status === 'in_progress'}
-									<CircleIcon class="size-4 text-kelp-500" />
+									<CircleIcon class="size-4 text-dusk-500" />
 								{:else}
-									<CircleIcon class="size-4 text-kelp-300 dark:text-kelp-600" />
+									<CircleIcon class="size-4 text-dusk-300 dark:text-dusk-600" />
 								{/if}
 							</span>
 
 							<div class="flex min-w-0 flex-col gap-0.5">
 								<span
 									class="text-sm leading-snug {isActive
-										? 'font-semibold text-kelp-700 dark:text-kelp-400'
+										? 'font-semibold text-dusk-700 dark:text-dusk-400'
 										: 'font-normal text-foreground'}"
 								>
 									{lesson.title}
@@ -192,7 +192,7 @@
 									{lesson.order}
 									{#if lesson.isFree}
 										<span
-											class="rounded bg-kelp-100 px-1.5 py-0.5 text-xs font-semibold text-kelp-700 dark:bg-kelp-950/60 dark:text-kelp-400"
+											class="rounded bg-dusk-100 px-1.5 py-0.5 text-xs font-semibold text-dusk-700 dark:bg-dusk-950/60 dark:text-dusk-400"
 										>
 											Gratis
 										</span>

@@ -222,7 +222,7 @@
 		<!-- Writing SVG Canvas -->
 		<div
 			class={cn(
-				'mx-auto w-full overflow-hidden rounded-2xl border border-kelp-200 bg-white shadow-xs dark:border-border dark:bg-zinc-950',
+				'mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card shadow-xs',
 				compact ? 'max-w-64' : 'max-w-80 sm:max-w-96'
 			)}
 		>
@@ -253,7 +253,7 @@
 						orient="auto"
 						markerUnits="userSpaceOnUse"
 					>
-						<path d="M0,0 L4,2 L0,4 Z" fill="var(--color-primary)" />
+						<path d="M0,0 L4,2 L0,4 Z" class="fill-primary" />
 					</marker>
 				</defs>
 
@@ -263,8 +263,7 @@
 					x2={viewBox / 2}
 					y1="0"
 					y2={viewBox}
-					stroke="currentColor"
-					class="text-zinc-200 dark:text-zinc-800"
+					class="stroke-border"
 					stroke-dasharray="2.5 2.5"
 					stroke-width="0.6"
 				/>
@@ -273,8 +272,7 @@
 					x2={viewBox}
 					y1={viewBox / 2}
 					y2={viewBox / 2}
-					stroke="currentColor"
-					class="text-zinc-200 dark:text-zinc-800"
+					class="stroke-border"
 					stroke-dasharray="2.5 2.5"
 					stroke-width="0.6"
 				/>
@@ -284,8 +282,7 @@
 					width={viewBox - 8}
 					height={viewBox - 8}
 					fill="none"
-					stroke="currentColor"
-					class="text-zinc-100 dark:text-zinc-900"
+					class="stroke-border/60"
 					stroke-width="0.5"
 				/>
 
@@ -299,7 +296,7 @@
 							<path
 								d={stroke.path}
 								fill="none"
-								stroke={isCurrent ? 'var(--color-primary)' : '#9ca3af'}
+								class={isCurrent ? 'stroke-primary' : 'stroke-muted-foreground'}
 								stroke-width={isCurrent ? 4 : 3.6}
 								stroke-linecap="round"
 								stroke-linejoin="round"
@@ -310,14 +307,14 @@
 									cx={stroke.points[0].x}
 									cy={stroke.points[0].y}
 									r={isCurrent ? 3 : 2}
-									fill={isCurrent ? 'var(--color-primary)' : '#6b7280'}
+									class={isCurrent ? 'fill-primary' : 'fill-muted-foreground'}
 									opacity={isDone ? 0.25 : isCurrent ? 0.95 : 0.45}
 								/>
 							{/if}
 							<text
 								x={labelPos.x}
 								y={labelPos.y}
-								fill={isCurrent ? 'var(--color-primary)' : '#6b7280'}
+								class={isCurrent ? 'fill-primary-ink' : 'fill-muted-foreground'}
 								font-size="6.5"
 								font-weight="700"
 								text-anchor="middle"
@@ -331,7 +328,7 @@
 									y1={stroke.points[25].y}
 									x2={stroke.points[28].x}
 									y2={stroke.points[28].y}
-									stroke="var(--color-primary)"
+									class="stroke-primary"
 									stroke-width="1.2"
 									marker-end={`url(#${arrowMarkerId})`}
 								/>
@@ -358,7 +355,7 @@
 					<polyline
 						points={formatStrokePolyline(rejectedPoints)}
 						fill="none"
-						stroke="#e11d48"
+						class="stroke-destructive"
 						stroke-width="2.6"
 						stroke-dasharray="3 2"
 						stroke-linecap="round"
@@ -428,7 +425,7 @@
 				{:else if practiceState.lastOutcome === 'correct'}
 					<CheckCircle2 class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 				{:else}
-					<Sparkles class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+					<Sparkles class="mt-0.5 size-4 shrink-0 text-primary-ink" aria-hidden="true" />
 				{/if}
 				<span>
 					{practiceState.lastMessage ||

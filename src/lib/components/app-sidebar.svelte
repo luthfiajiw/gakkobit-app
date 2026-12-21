@@ -158,12 +158,12 @@
 			!active && 'bg-transparent',
 			!active &&
 				!compact &&
-				'rounded-lg text-sm font-medium text-kelp-600 transition-colors hover:bg-kelp-100/80 hover:text-kelp-900 dark:text-kelp-300 dark:hover:bg-kelp-800',
+				'rounded-lg text-sm font-medium text-dusk-600 transition-colors hover:bg-dusk-100/80 hover:text-dusk-900 dark:text-dusk-300 dark:hover:bg-dusk-800',
 			active && buttonVariants({ variant: 'default' }),
 			'justify-start group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!',
 			compact ? 'h-8 px-1.5 py-1.5' : 'h-10 px-2.5',
 			active &&
-				'hover:text-primary-foreground active:bg-primary active:text-primary-foreground data-active:bg-primary data-active:font-semibold data-active:text-primary-foreground data-active:hover:bg-[color-mix(in_oklch,var(--color-primary),var(--color-primary-foreground)_10%)]'
+				'hover:text-primary-foreground active:bg-primary active:text-primary-foreground data-active:bg-primary data-active:font-semibold data-active:text-primary-foreground data-active:hover:bg-primary-hover'
 		);
 	}
 
@@ -263,7 +263,7 @@
 										<item.icon
 											class={cn(
 												'mr-1 size-4 shrink-0 transition-colors group-data-[collapsible=icon]:mr-0',
-												!active && 'text-kelp-600 dark:text-kelp-400'
+												!active && 'text-dusk-600 dark:text-dusk-400'
 											)}
 										/>
 									{/if}
@@ -295,11 +295,11 @@
 			</Sidebar.Menu>
 		</Sidebar.Group>
 
-		<div class="mt-5 border-t border-kelp-100 pt-5">
+		<div class="mt-5 border-t border-sidebar-border pt-5">
 			<button
 				type="button"
 				onclick={() => {}}
-				class="flex w-full items-center gap-3 rounded-lg border border-yellow-500 px-3 py-3 text-sm font-medium text-yellow-500 group-data-[collapsible=icon]:justify-center hover:bg-kelp-50"
+				class="flex w-full items-center gap-3 rounded-lg border border-primary px-3 py-3 text-sm font-medium text-primary-ink group-data-[collapsible=icon]:justify-center hover:bg-primary/10"
 			>
 				<Store class="size-4 shrink-0" />
 				<span class="group-data-[collapsible=icon]:hidden">Beli Kursus</span>
@@ -307,7 +307,7 @@
 		</div>
 
 		{#if isAdmin}
-			<div class="border-kelp-100 pt-4">
+			<div class="pt-4">
 				<button
 					type="button"
 					onclick={() => {
@@ -317,7 +317,7 @@
 							goto(resolve('/admin'));
 						}
 					}}
-					class="flex w-full items-center gap-2 rounded-lg border border-kelp-200 px-3 py-3 text-sm font-medium text-kelp-500 group-data-[collapsible=icon]:justify-center hover:bg-kelp-50"
+					class="flex w-full items-center gap-2 rounded-lg border border-sidebar-border px-3 py-3 text-sm font-medium text-muted-foreground group-data-[collapsible=icon]:justify-center hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
 				>
 					{#if mode !== 'admin'}
 						<ArrowDownLeft class="size-4 shrink-0" />

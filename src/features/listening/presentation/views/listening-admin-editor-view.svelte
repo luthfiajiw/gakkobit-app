@@ -403,7 +403,7 @@
 	{/if}
 
 	{#if formError}
-		<p class="admin-notice border-destructive text-destructive" role="alert">{formError}</p>
+		<p class="rounded-lg border p-4 text-sm border-destructive text-destructive" role="alert">{formError}</p>
 	{/if}
 
 	{#if noticeMessage}

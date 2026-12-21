@@ -10,9 +10,9 @@
 	let trial = $state<StrokeInput>([]);
 </script>
 
-<div class="admin-stack">
+<div class="space-y-4">
 	<h2 class="text-xl font-semibold">Pratinjau {guide.character} · {guide.romaji}</h2>
-	<p class="text-sm text-kelp-600">
+	<p class="text-sm text-dusk-600">
 		{guide.strokes.length} goresan. Nomor menunjukkan urutan dan panah menunjukkan arah awal.
 	</p>
 	<svg

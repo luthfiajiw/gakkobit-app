@@ -22,7 +22,7 @@
 				</p>
 				<div class="mb-space-lg space-y-space-md">
 					<div class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-3.5 shadow-sm">
-						<CalendarSync class="mt-0.5 size-5 shrink-0 text-primary-container" />
+						<CalendarSync class="mt-0.5 size-5 shrink-0 text-primary-ink" />
 						<div>
 							<h4 class="font-label-lg text-label-lg font-bold text-on-surface">AI Adaptive Rescheduling</h4>
 							<p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -31,7 +31,7 @@
 						</div>
 					</div>
 					<div class="flex items-start gap-3 rounded-xl bg-surface-container-lowest p-3.5 shadow-sm">
-						<MessageSquare class="mt-0.5 size-5 shrink-0 text-primary-container" />
+						<MessageSquare class="mt-0.5 size-5 shrink-0 text-primary-ink" />
 						<div>
 							<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Tanya Sensei AI 24/7</h4>
 							<p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -41,7 +41,7 @@
 					</div>
 				</div>
 				<a
-					class="inline-flex items-center gap-2 font-label-lg text-label-lg font-semibold text-primary-container hover:underline"
+					class="inline-flex items-center gap-2 font-label-lg text-label-lg font-semibold text-primary-ink hover:underline"
 					href={resolve('/register')}
 				>
 					<span>Uji Coba Rencana Belajar AI Gratis</span>
@@ -66,7 +66,7 @@
 				<!-- Weekly Schedule Card Grid -->
 				<div class="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
 					<div class="rounded-xl bg-surface-container p-3 text-on-surface shadow-xs">
-						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-container">
+						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-ink">
 							<span>SENIN</span>
 							<CircleCheck class="size-3.5" />
 						</div>
@@ -74,20 +74,20 @@
 						<div class="mt-0.5 text-[11px] text-outline">Selesai • 25 mnt</div>
 					</div>
 					<div class="rounded-xl bg-surface-container p-3 text-on-surface shadow-xs">
-						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-container">
+						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-ink">
 							<span>SELASA</span>
 							<CircleCheck class="size-3.5" />
 						</div>
 						<div class="font-label-md text-label-md font-semibold text-on-surface">Choukai Audio</div>
 						<div class="mt-0.5 text-[11px] text-outline">Selesai • 30 mnt</div>
 					</div>
-					<div class="rounded-xl bg-primary-container p-3 text-white shadow-sm">
-						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-white/90">
+					<div class="rounded-xl bg-primary p-3 text-primary-foreground shadow-sm">
+						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-primary-foreground/90">
 							<span>HARI INI (RABU)</span>
 							<span class="size-2 animate-ping rounded-full bg-secondary-fixed"></span>
 						</div>
-						<div class="font-label-md text-label-md font-bold text-white">Tata Bahasa 'wa/ga'</div>
-						<div class="mt-0.5 text-[11px] text-white/80">3 Modul • 30 mnt</div>
+						<div class="font-label-md text-label-md font-bold text-primary-foreground">Tata Bahasa 'wa/ga'</div>
+						<div class="mt-0.5 text-[11px] text-primary-foreground">3 Modul • 30 mnt</div>
 					</div>
 					<div class="rounded-xl bg-surface-container-low p-3 text-on-surface">
 						<div class="mb-1 flex items-center justify-between text-[11px] font-bold text-outline">
@@ -117,10 +117,10 @@
 
 				<!-- Sensei AI Chat Pill Input Simulation -->
 				<div class="flex items-center gap-2 rounded-2xl bg-surface-container-low p-3">
-					<Bot class="size-5 shrink-0 text-primary-container" />
+					<Bot class="size-5 shrink-0 text-primary-ink" />
 					<span class="truncate font-body-sm text-body-sm text-outline">"Sensei, jelaskan perbedaan penggunaan これ (kore) dan この (kono)..."</span>
 					<button
-						class="ml-auto rounded-full bg-primary-container px-3 py-1 font-semibold whitespace-nowrap text-label-sm !text-white text-white transition-colors hover:bg-landing-primary"
+						class="ml-auto rounded-full bg-primary px-3 py-1 font-semibold whitespace-nowrap text-label-sm text-primary-foreground transition-colors hover:bg-primary-hover"
 						type="button"
 					>
 						Tanyakan

@@ -115,7 +115,7 @@
 			<Button
 				type="button"
 				variant="secondary"
-				class="w-full gap-2.5 group-hover:bg-[color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_5%)] group-active:translate-y-1 group-active:shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]"
+				class="w-full gap-2.5 group-hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] group-active:translate-y-1 group-active:shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]"
 				{isLoading}
 				disabled={isLoading}
 				onclick={handleClick}

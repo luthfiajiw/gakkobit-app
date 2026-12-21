@@ -285,7 +285,7 @@
 						{#if selectedToken.token.vocabulary_id}
 							<Badge
 								variant="outline"
-								class="gap-1 border-kelp-200 bg-kelp-50 text-[11px] font-semibold text-kelp-700 dark:border-kelp-800 dark:bg-kelp-950/50 dark:text-kelp-300"
+								class="gap-1 border-dusk-200 bg-dusk-50 text-[11px] font-semibold text-dusk-700 dark:border-dusk-800 dark:bg-dusk-950/50 dark:text-dusk-300"
 								data-kotoba-match
 							>
 								<BookMarked class="size-3" />
@@ -294,7 +294,7 @@
 						{/if}
 					</div>
 
-					<p class="text-base font-bold text-primary">
+					<p class="text-base font-bold text-primary-ink">
 						{selectedToken.token.gloss_id || 'Belum ada arti tercatat untuk kata ini.'}
 					</p>
 
@@ -353,7 +353,7 @@
 												data-reading-token={key}
 												class={cn(
 													'inline rounded px-0.5 transition-colors hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-													isSelected && 'bg-primary/20 text-primary',
+													isSelected && 'bg-primary/20 text-primary-ink',
 													token.gloss_id &&
 														'underline decoration-primary/30 decoration-dotted underline-offset-4'
 												)}
@@ -382,13 +382,13 @@
 										type="button"
 										variant="ghost"
 										size="icon"
-										class="size-8 text-muted-foreground hover:text-primary"
+										class="size-8 text-muted-foreground hover:text-primary-ink"
 										aria-label={`Putar kalimat ${sIdx + 1}`}
 										aria-pressed={isSentencePlaying}
 										onclick={() => playJapaneseText(sentenceKey, sentence.text)}
 									>
 										{#if isSentencePlaying}
-											<Square class="size-3.5 fill-current text-primary" />
+											<Square class="size-3.5 fill-current text-primary-ink" />
 										{:else}
 											<Volume2 class="size-4" />
 										{/if}
@@ -397,7 +397,7 @@
 										type="button"
 										variant="ghost"
 										size="icon"
-										class="size-8 text-muted-foreground hover:text-primary"
+										class="size-8 text-muted-foreground hover:text-primary-ink"
 										aria-label={`Latih pelafalan kalimat ${sIdx + 1}`}
 										title="Latih pelafalan kalimat"
 										data-practice-reading-sentence={readingSentenceItemKey(detail.id, pIdx, sIdx)}

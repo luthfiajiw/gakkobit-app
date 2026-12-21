@@ -54,7 +54,7 @@
 >
 	<Card.Header class="w-full gap-3 px-0 text-center">
 		<!-- <img src={logo} alt="Logo Gakkobit" class="mx-auto h-12 object-contain" /> -->
-		<Card.Title class="w-full! text-center text-3xl font-semibold tracking-tight text-kelp-600">
+		<Card.Title class="w-full! text-center text-3xl font-semibold tracking-tight text-foreground">
 			<p class="hidden md:block">Selamat Datang</p>
 			<img src={logo} alt="Logo Gakkobit" class="mx-auto block h-14 object-contain md:hidden" />
 		</Card.Title>

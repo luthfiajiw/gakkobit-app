@@ -50,7 +50,7 @@
 
 <!-- Kurikulum Terstruktur Header Card -->
 <section
-	class="relative overflow-hidden rounded-2xl border border-outline-variant/30 bg-white p-6 shadow-md sm:p-8"
+	class="relative overflow-hidden rounded-2xl border border-outline-variant/30 bg-card p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -58,7 +58,7 @@
 			<div
 				class="flex items-center gap-2 font-label-md text-xs font-semibold tracking-wider text-on-surface-variant uppercase"
 			>
-				<BookOpen class="size-4 text-primary" />
+				<BookOpen class="size-4 text-primary-ink" />
 				Kurikulum Terstruktur
 			</div>
 			<h2
@@ -105,12 +105,12 @@
 										class="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant"
 									>
 										<span class="inline-flex items-center gap-1">
-											<BookOpen class="size-3.5 text-primary" />
+											<BookOpen class="size-3.5 text-primary-ink" />
 											{module.lesson_count} Pelajaran
 										</span>
 										<span>•</span>
 										<span class="inline-flex items-center gap-1">
-											<Clock class="size-3.5 text-primary" />
+											<Clock class="size-3.5 text-primary-ink" />
 											{duration}
 										</span>
 									</div>

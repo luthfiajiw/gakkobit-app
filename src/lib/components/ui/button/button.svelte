@@ -10,16 +10,16 @@
 		variants: {
 			variant: {
 				default:
-					'border-[color-mix(in_oklch,var(--color-primary),black_25%)] bg-primary text-primary-foreground [--button-shadow:color-mix(in_oklch,var(--color-primary),black_35%)] hover:bg-[color-mix(in_oklch,var(--color-primary),var(--color-primary-foreground)_10%)] aria-expanded:bg-primary/90',
+					'border-[color-mix(in_oklch,var(--primary),var(--dusk-navy)_25%)] bg-primary text-primary-foreground [--button-shadow:color-mix(in_oklch,var(--primary),var(--dusk-navy)_35%)] hover:bg-primary-hover aria-expanded:bg-primary-hover',
 				outline:
-					'border-kelp-400 bg-background text-foreground [--button-shadow:var(--color-kelp-400)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-kelp-500 dark:[--button-shadow:var(--color-kelp-600)]',
+					'border-dusk-400 bg-background text-foreground [--button-shadow:var(--dusk-400)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-dusk-500 dark:[--button-shadow:var(--dusk-600)]',
 				secondary:
-					'border-border bg-secondary text-secondary-foreground [--button-shadow:color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_25%)] hover:bg-[color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+					'border-border bg-secondary text-secondary-foreground [--button-shadow:color-mix(in_oklch,var(--secondary),var(--foreground)_25%)] hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
 				ghost:
 					'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground',
 				destructive:
-					'border-destructive/40 bg-destructive/10 text-destructive [--button-shadow:color-mix(in_oklch,var(--color-destructive),var(--color-background)_45%)] hover:bg-destructive/20 focus-visible:ring-destructive dark:bg-destructive/20 dark:hover:bg-destructive/30',
-				link: 'text-primary underline-offset-4 hover:underline'
+					'border-destructive/40 bg-destructive/10 text-destructive [--button-shadow:color-mix(in_oklch,var(--destructive),var(--background)_45%)] hover:bg-destructive/20 focus-visible:ring-destructive dark:bg-destructive/20 dark:hover:bg-destructive/30',
+				link: 'text-primary-ink underline-offset-4 hover:underline'
 			},
 			size: {
 				default: 'h-10 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',

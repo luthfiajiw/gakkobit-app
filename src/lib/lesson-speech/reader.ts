@@ -37,10 +37,10 @@ export function createLessonReader(
 	const highlightName = `lesson-speech-word-${nextHighlight++}`;
 	const supportsHighlight = typeof Highlight !== 'undefined' && !!CSS.highlights;
 	const style = document.createElement('style');
-	style.textContent = `::highlight(${highlightName}) { background-color: #fde047; color: #1c1917; }`;
+	style.textContent = `::highlight(${highlightName}) { background-color: var(--dusk-peach); color: var(--dusk-navy); }`;
 	overlay.append(style);
 	const wordLayer = document.createElement('div');
-	wordLayer.className = 'lesson-speech-word-layer';
+	wordLayer.className = 'pointer-events-none';
 	wordLayer.setAttribute('aria-hidden', 'true');
 	overlay.append(wordLayer);
 
@@ -53,7 +53,8 @@ export function createLessonReader(
 			const base = overlay.getBoundingClientRect();
 			for (const rect of highlight.getClientRects()) {
 				const mark = document.createElement('span');
-				mark.className = 'lesson-speech-word-rect';
+				mark.dataset.speechWord = '';
+				mark.className = 'absolute rounded-[3px] bg-dusk-peach/45';
 				Object.assign(mark.style, {
 					left: `${rect.left - base.left}px`,
 					top: `${rect.top - base.top}px`,
@@ -110,7 +111,17 @@ export function createLessonReader(
 	function addControl(block: ReadableBlock) {
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.className = 'lesson-speech-control';
+		button.className = [
+			'pointer-events-none absolute z-[2] grid size-6 cursor-pointer place-items-center rounded-[10px] border border-border bg-card p-0 text-card-foreground opacity-0 shadow-sm',
+			'transition-opacity duration-120 ease-linear motion-reduce:transition-none [&>svg]:size-[18px]',
+			'after:absolute after:inset-[0_-8px_0_0]',
+			'focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring',
+			'data-hovered:pointer-events-auto data-hovered:opacity-100',
+			'data-[state=loading]:pointer-events-auto data-[state=loading]:border-2 data-[state=loading]:border-dashed data-[state=loading]:border-primary data-[state=loading]:opacity-100',
+			'motion-safe:data-[state=loading]:[&>svg]:animate-[spin_900ms_linear_infinite]',
+			'data-[state=playing]:pointer-events-auto data-[state=playing]:bg-primary data-[state=playing]:text-primary-foreground data-[state=playing]:opacity-100',
+			'[@media(hover:none),(pointer:coarse)]:pointer-events-auto [@media(hover:none),(pointer:coarse)]:opacity-100 [@media(hover:none),(pointer:coarse)]:before:absolute [@media(hover:none),(pointer:coarse)]:before:-inset-2.5'
+		].join(' ');
 		button.dataset.scope = 'block';
 		const label = `${block.element.tagName === 'P' ? 'paragraf' : 'judul'}: ${block.text.slice(0, 70)}`;
 		const control = { element: block.element, button, block, label };
@@ -180,10 +191,10 @@ export function createLessonReader(
 			controls.find((control) => control.button.contains(target)) ??
 			controls.find((control) => control.element.contains(target));
 		for (const control of controls)
-			control.button.classList.toggle('is-hovered', control === hovered);
+			control.button.toggleAttribute('data-hovered', control === hovered);
 	}
 	function leave() {
-		for (const control of controls) control.button.classList.remove('is-hovered');
+		for (const control of controls) control.button.removeAttribute('data-hovered');
 	}
 	wrapper.addEventListener('pointermove', hover);
 	wrapper.addEventListener('pointerleave', leave);

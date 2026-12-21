@@ -38,11 +38,11 @@
 		<div class="flex flex-col gap-2.5 rounded-xl border border-border/60 bg-secondary/60 p-3.5">
 			<div class="flex items-center justify-between gap-2">
 				<span class="text-xs text-muted-foreground">Kursus saat ini:</span>
-				<span class="text-xs font-semibold text-primary tabular-nums">18 / 54 materi</span>
+				<span class="text-xs font-semibold text-primary-ink tabular-nums">18 / 54 materi</span>
 			</div>
 			<div class="flex items-baseline justify-between gap-2">
 				<span class="text-lg font-bold tracking-tight text-foreground">JLPT N5</span>
-				<span class="font-mono text-sm font-bold text-primary tabular-nums">33%</span>
+				<span class="font-mono text-sm font-bold text-primary-ink tabular-nums">33%</span>
 			</div>
 			<Progress value={33} class="h-2 bg-background" aria-label="Progress belajar 33%" />
 		</div>

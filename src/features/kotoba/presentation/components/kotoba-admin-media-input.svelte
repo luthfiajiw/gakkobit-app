@@ -75,7 +75,7 @@
 		<div
 			class="flex min-w-0 flex-col justify-center gap-2 rounded-xl border border-dashed bg-muted/30 p-3 sm:p-4"
 		>
-			<ImagePlus class="size-5 text-primary" aria-hidden="true" />
+			<ImagePlus class="size-5 text-primary-ink" aria-hidden="true" />
 			<p class="text-xs leading-relaxed text-muted-foreground">
 				PNG atau JPG, maksimal 2 MiB. Rekomendasi 1200 × 400.
 			</p>

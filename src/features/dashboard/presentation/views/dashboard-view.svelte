@@ -65,7 +65,7 @@
 				variant="outline"
 				class="h-auto gap-2 self-start rounded-full border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground tabular-nums sm:self-auto"
 			>
-				<Library class="size-4 text-primary" aria-hidden="true" />
+				<Library class="size-4 text-primary-ink" aria-hidden="true" />
 				<span>
 					{srsSummary.enrolled_topics_count} topik terdaftar · {srsSummary.total_cards} kartu
 				</span>

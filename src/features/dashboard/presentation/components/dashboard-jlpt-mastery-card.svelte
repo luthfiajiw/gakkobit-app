@@ -36,7 +36,7 @@
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="flex items-start gap-3">
 				<span
-					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary-ink"
 				>
 					<GraduationCap class="size-5" aria-hidden="true" />
 				</span>

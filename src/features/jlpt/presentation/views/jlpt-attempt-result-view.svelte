@@ -173,7 +173,7 @@
 									<div
 										class="flex items-center gap-2 rounded-lg border border-border bg-muted/20 p-3"
 									>
-										<Volume2 class="size-4 shrink-0 text-primary" />
+										<Volume2 class="size-4 shrink-0 text-primary-ink" />
 										<audio controls src={q.audio_url} class="h-8 flex-1"></audio>
 									</div>
 								{/if}

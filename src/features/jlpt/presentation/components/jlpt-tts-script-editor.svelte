@@ -78,7 +78,7 @@
 <div class="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div class="flex items-center gap-2">
-			<Volume2 class="size-4 text-primary" aria-hidden="true" />
+			<Volume2 class="size-4 text-primary-ink" aria-hidden="true" />
 			<h3 class="text-sm font-semibold text-foreground">{title}</h3>
 		</div>
 

@@ -280,7 +280,7 @@
 					</div>
 				{:else}
 					<div
-						class="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+						class="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary-ink"
 					>
 						<BookOpen class="size-8" />
 					</div>

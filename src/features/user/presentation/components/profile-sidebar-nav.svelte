@@ -42,7 +42,7 @@
 			>
 				<div class="flex items-center gap-3">
 					<span
-						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
+						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-ink transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
 					>
 						<UserIcon class="size-4" />
 					</span>
@@ -59,7 +59,7 @@
 			>
 				<div class="flex items-center gap-3">
 					<span
-						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
+						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-ink transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
 					>
 						<SlidersHorizontal class="size-4" />
 					</span>
@@ -76,7 +76,7 @@
 			>
 				<span class="flex items-center gap-3">
 					<span
-						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
+						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-ink group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
 					>
 						<History class="size-4" aria-hidden="true" />
 					</span>
@@ -90,7 +90,7 @@
 			>
 				<div class="flex items-center gap-3">
 					<span
-						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
+						class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary-ink transition group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground"
 					>
 						<Shield class="size-4" />
 					</span>

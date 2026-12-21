@@ -14,28 +14,28 @@
 			label: 'Kursus',
 			href: '/admin/courses',
 			icon: BookOpen,
-			color: 'bg-kelp-50 text-kelp-500'
+			color: 'bg-primary/15 text-primary-ink'
 		},
 		{
 			key: 'modules',
 			label: 'Module',
 			href: '/admin/courses',
 			icon: Layers,
-			color: 'bg-violet-50 text-violet-600'
+			color: 'bg-secondary text-secondary-foreground'
 		},
 		{
 			key: 'lessons',
 			label: 'Lesson',
 			href: '/admin/courses',
 			icon: FileText,
-			color: 'bg-rose-50 text-rose-500'
+			color: 'bg-dusk-peach text-dusk-950'
 		},
 		{
 			key: 'question_sets',
 			label: 'Question Sets',
 			href: '/admin/question-sets',
 			icon: ClipboardCheck,
-			color: 'bg-emerald-50 text-emerald-600'
+			color: 'bg-dusk-400 text-dusk-950'
 		}
 	] as const;
 </script>
@@ -50,7 +50,7 @@
 		title="Ringkasan Admin"
 		description="Ruang kerja untuk materi dan penilaian siswa."
 	/>
-	<div class="admin-fields xl:grid-cols-4">
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{#each cards as card (card.key)}
 			<button
 				type="button"
@@ -66,7 +66,7 @@
 					<span class="flex size-11 items-center justify-center rounded-xl {card.color}">
 						<card.icon class="size-5" />
 					</span>
-					<ArrowUpRight class="size-4 text-muted-foreground/50 group-hover:text-kelp-500" />
+					<ArrowUpRight class="size-4 text-muted-foreground/50 group-hover:text-primary-ink" />
 				</div>
 				<p class="mt-4 text-3xl font-bold tracking-tight">{data.catalog[card.key]?.length ?? 0}</p>
 				<p class="mt-1 text-sm text-muted-foreground">{card.label}</p>
@@ -75,7 +75,7 @@
 	</div>
 	<Card.Root class="flex-row flex-wrap items-center justify-between px-(--card-spacing)">
 		<div>
-			<p class="text-xs font-semibold tracking-wider text-kelp-500 uppercase">
+			<p class="text-xs font-semibold tracking-wider text-primary-ink uppercase">
 				Kelola pembelajaran
 			</p>
 			<h2 class="mt-2 text-xl font-bold text-foreground">

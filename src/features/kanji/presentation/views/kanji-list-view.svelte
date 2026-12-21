@@ -341,7 +341,7 @@
 											Urutan #{kanji.order_index}
 										{/if}
 									</span>
-									<span class="inline-flex items-center gap-1 font-semibold text-primary">
+									<span class="inline-flex items-center gap-1 font-semibold text-primary-ink">
 										Detail
 										<ArrowRight class="size-3.5 transition-transform group-hover:translate-x-0.5" />
 									</span>
@@ -473,7 +473,7 @@
 									>
 										<div>
 											<p class="text-muted-foreground">Jatuh Tempo</p>
-											<p class="mt-0.5 text-sm font-bold text-primary tabular-nums">
+											<p class="mt-0.5 text-sm font-bold text-primary-ink tabular-nums">
 												{set.due_cards}
 											</p>
 										</div>

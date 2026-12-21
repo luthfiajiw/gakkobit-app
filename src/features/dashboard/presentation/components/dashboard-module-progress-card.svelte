@@ -30,7 +30,7 @@
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="flex items-start gap-3">
 				<span
-					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"
+					class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary-ink"
 				>
 					<LayoutGrid class="size-5" aria-hidden="true" />
 				</span>
@@ -43,7 +43,7 @@
 			</div>
 			<a
 				href={resolve('/(protected)/belajar')}
-				class="text-xs font-semibold text-primary hover:underline"
+				class="text-xs font-semibold text-primary-ink hover:underline"
 			>
 				Buka Hub Belajar →
 			</a>
@@ -63,7 +63,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<Languages class="size-4 text-kelp-600 dark:text-kelp-400" aria-hidden="true" />
+							<Languages class="size-4 text-dusk-600 dark:text-dusk-400" aria-hidden="true" />
 							Kotoba
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -76,7 +76,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-kelp-600"
+								class="h-full bg-dusk-600"
 								style:width={`${clampPct(progress.kotoba.mastered_cards, progress.kotoba.enrolled_cards)}%`}
 							></div>
 						</div>
@@ -89,7 +89,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<PenTool class="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+							<PenTool class="size-4 text-primary-ink" aria-hidden="true" />
 							Kanji
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -102,7 +102,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-amber-500"
+								class="h-full bg-dusk-peach"
 								style:width={`${clampPct(progress.kanji.enrolled_cards, progress.kanji.total_published)}%`}
 							></div>
 						</div>
@@ -115,7 +115,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<BookText class="size-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+							<BookText class="size-4 text-secondary-foreground" aria-hidden="true" />
 							Bunpou
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -128,7 +128,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-sky-500"
+								class="h-full bg-dusk-600 dark:bg-dusk-400"
 								style:width={`${clampPct(progress.grammar.enrolled_cards, progress.grammar.total_published)}%`}
 							></div>
 						</div>
@@ -141,7 +141,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<BookOpenText class="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+							<BookOpenText class="size-4 text-muted-foreground" aria-hidden="true" />
 							Dokkai
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -154,7 +154,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-emerald-600"
+								class="h-full bg-dusk-400"
 								style:width={`${clampPct(progress.reading.completed_count, progress.reading.total_published)}%`}
 							></div>
 						</div>
@@ -167,7 +167,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<Headphones class="size-4 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+							<Headphones class="size-4 text-secondary-foreground" aria-hidden="true" />
 							Choukai
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -181,7 +181,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-violet-600"
+								class="h-full bg-dusk-700 dark:bg-dusk-300"
 								style:width={`${clampPct(progress.listening.completed_sets, progress.listening.total_published_sets)}%`}
 							></div>
 						</div>
@@ -194,7 +194,7 @@
 				>
 					<div class="flex items-center justify-between gap-2">
 						<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-							<Mic class="size-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+							<Mic class="size-4 text-primary-ink" aria-hidden="true" />
 							Shadowing
 						</span>
 						<Badge variant="outline" class="text-[11px] tabular-nums">
@@ -207,7 +207,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-rose-600"
+								class="h-full bg-primary"
 								style:width={`${Math.min(100, Math.max(0, Math.round(progress.speaking.average_best_score)))}%`}
 							></div>
 						</div>

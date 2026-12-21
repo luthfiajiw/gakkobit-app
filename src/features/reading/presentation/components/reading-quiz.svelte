@@ -79,7 +79,7 @@
 		<Card.Header class="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4">
 			<div>
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<ClipboardCheck class="size-5 text-primary" aria-hidden="true" />
+					<ClipboardCheck class="size-5 text-primary-ink" aria-hidden="true" />
 					Soal Pemahaman ({questions.length})
 				</Card.Title>
 				<Card.Description>

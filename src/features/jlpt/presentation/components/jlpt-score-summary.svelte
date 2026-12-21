@@ -119,7 +119,7 @@
 		<!-- Per scored section bars (N1-N3: 3x60, N4-N5: 120+60) -->
 		<div class="space-y-3">
 			<h3 class="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-				<Award class="size-4 text-primary" />
+				<Award class="size-4 text-primary-ink" />
 				Rincian Skor Estimasi per Section Berskor
 			</h3>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

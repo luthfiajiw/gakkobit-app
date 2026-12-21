@@ -12,13 +12,13 @@ export async function testCourseReorder({
 	origin,
 	screenshotDir
 }) {
-	const moduleRows = page.locator('.admin-stack > [data-module-id]');
+	const moduleRows = page.locator('[aria-label="Urutan module"] > [data-module-id]');
 	const moduleIds = () => moduleRows.evaluateAll((rows) => rows.map((row) => row.dataset.moduleId));
 	const lessonRows = page.locator(`[data-module-id="${modules[0].id}"] [data-lesson-id]`);
 	const lessonIds = () => lessonRows.evaluateAll((rows) => rows.map((row) => row.dataset.lessonId));
 	const saved = async () => {
 		await page.getByRole('status').filter({ hasText: 'Urutan berhasil disimpan.' }).waitFor();
-		await page.locator('.admin-stack[aria-busy="false"]').waitFor();
+		await page.locator('[aria-label="Urutan module"][aria-busy="false"]').waitFor();
 	};
 	let verifiedAnimation = false;
 	let capturedPreview = false;
@@ -192,7 +192,7 @@ export async function testCourseReorder({
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
 	await page.getByRole('status').filter({ hasText: 'Fixture: operasi gagal.' }).waitFor();
-	await page.locator('.admin-stack[aria-busy="false"]').waitFor();
+	await page.locator('[aria-label="Urutan module"][aria-busy="false"]').waitFor();
 	assert.deepEqual(
 		await lessonIds(),
 		[lessons[1].id, lessons[0].id],
@@ -267,7 +267,7 @@ export async function testCourseReorder({
 		'Escape cancels a pointer drag after auto-scroll'
 	);
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	await page.locator(`.admin-stack [data-lesson-id="${lessons[0].id}"] > button`).click();
+	await page.locator(`[aria-label="Urutan module"] [data-lesson-id="${lessons[0].id}"] > button`).click();
 	await page.waitForURL(`**/admin/content/lesson/${lessons[0].id}`);
 	await page.goto(`${origin}/admin/courses/${course.id}`, { waitUntil: 'networkidle' });
 }

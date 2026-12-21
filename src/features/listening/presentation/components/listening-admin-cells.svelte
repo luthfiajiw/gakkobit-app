@@ -30,7 +30,7 @@
 	{@const meta = getListeningItemTypeMeta(row.item_type)}
 	<Badge
 		variant="outline"
-		class="border-violet-200 bg-violet-50 text-xs font-medium text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-300"
+		class="border-border bg-secondary text-xs font-medium text-secondary-foreground"
 	>
 		{meta.japaneseLabel} · {meta.shortLabel}
 	</Badge>

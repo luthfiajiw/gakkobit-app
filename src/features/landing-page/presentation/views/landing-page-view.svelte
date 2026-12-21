@@ -106,7 +106,7 @@
 </script>
 
 <div
-	class="landing-scope min-h-screen bg-surface font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"
+	class="min-h-screen bg-surface font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"
 >
 	<LandingHeader {user} {displayName} {avatarUrl} {activeSection} {navSections} {scrollTo} />
 

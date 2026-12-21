@@ -310,7 +310,7 @@
 						<path
 							d={stroke.path}
 							fill="none"
-							stroke="var(--color-primary)"
+							stroke="var(--primary)"
 							stroke-width="4.6"
 							stroke-linecap="round"
 							stroke-linejoin="round"
@@ -333,7 +333,7 @@
 								font-size="6.5"
 								font-weight="700"
 								text-anchor="middle"
-								fill={isActive ? 'var(--color-primary)' : 'currentColor'}
+								fill={isActive ? 'var(--primary)' : 'currentColor'}
 								class={cn(!isActive && 'text-zinc-400 dark:text-zinc-500')}
 							>
 								{index + 1}

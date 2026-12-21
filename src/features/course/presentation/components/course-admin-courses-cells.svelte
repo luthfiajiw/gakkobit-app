@@ -30,7 +30,7 @@
 		<div class="min-w-0 flex-1 space-y-0.5">
 			<button
 				type="button"
-				class="block w-full truncate text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+				class="block w-full truncate text-left text-sm font-semibold text-foreground transition-colors hover:text-primary-ink"
 				onclick={() => goto(resolve(`/admin/courses/${props.row.id}` as Pathname))}
 			>
 				{props.row.title}

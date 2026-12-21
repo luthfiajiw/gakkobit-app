@@ -53,7 +53,7 @@
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div class="space-y-1.5">
 			<div
-				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary uppercase"
+				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
 			>
 				<Award class="size-4" aria-hidden="true" />
 				Persiapan JLPT

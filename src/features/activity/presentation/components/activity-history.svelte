@@ -227,7 +227,7 @@
 									{time}
 								/>
 							{:else if href}
-								<a class="inline-block text-sm font-medium text-primary underline" {href}>
+								<a class="inline-block text-sm font-medium text-primary-ink underline" {href}>
 									{item.action?.type === 'view_result' ? 'Lihat hasil' : 'Buka materi'}
 								</a>
 							{/if}

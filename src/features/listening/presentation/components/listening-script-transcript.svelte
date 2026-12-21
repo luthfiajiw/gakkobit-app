@@ -53,10 +53,10 @@
 	);
 
 	const SPEAKER_STYLES = [
-		'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-200',
-		'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-200',
-		'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200',
-		'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
+		'border-border bg-secondary text-secondary-foreground',
+		'border-dusk-peach bg-dusk-peach text-dusk-950',
+		'border-dusk-400 bg-dusk-300 text-dusk-950',
+		'border-primary/35 bg-primary/10 text-primary-ink'
 	] as const;
 
 	function speakerBadgeClass(speaker: string): string {
@@ -71,7 +71,7 @@
 <div class="flex flex-col gap-4 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div class="flex items-center gap-2">
-			<MessageSquareText class="size-4 text-primary" aria-hidden="true" />
+			<MessageSquareText class="size-4 text-primary-ink" aria-hidden="true" />
 			<h3 class="text-sm font-semibold text-foreground">Naskah Dialog (スクリプト)</h3>
 		</div>
 		{#if hasAnyFurigana}
@@ -116,7 +116,7 @@
 							type="button"
 							size="sm"
 							variant="ghost"
-							class="h-7 shrink-0 gap-1 self-start text-xs text-muted-foreground hover:text-primary"
+							class="h-7 shrink-0 gap-1 self-start text-xs text-muted-foreground hover:text-primary-ink"
 							data-practice-listening-turn={listeningTurnItemKey(itemId, idx)}
 							onclick={() => openTurnPractice(idx, turn)}
 						>

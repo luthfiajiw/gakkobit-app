@@ -199,7 +199,7 @@
 					</div>
 					<div class="rounded-xl border border-border bg-muted/20 p-3">
 						<p class="text-xs text-muted-foreground">XP Harian</p>
-						<p class="text-xl font-bold text-primary">+{sessionTotalXp}</p>
+						<p class="text-xl font-bold text-primary-ink">+{sessionTotalXp}</p>
 					</div>
 				</div>
 				<div class="flex flex-wrap justify-center gap-3 pt-2">
@@ -256,7 +256,7 @@
 
 				{#if currentItem.audio_url}
 					<div class="flex items-center gap-2 rounded-xl border border-border bg-muted/20 p-3">
-						<Volume2 class="size-4 shrink-0 text-primary" />
+						<Volume2 class="size-4 shrink-0 text-primary-ink" />
 						<audio controls src={currentItem.audio_url} class="h-9 flex-1"></audio>
 					</div>
 				{/if}

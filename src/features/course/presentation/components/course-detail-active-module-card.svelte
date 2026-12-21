@@ -58,7 +58,7 @@
 				</Badge>
 
 				<div class="space-y-1.5">
-					<Card.Title class="text-xl font-extrabold text-kelp-950 dark:text-kelp-50">
+					<Card.Title class="text-xl font-extrabold text-dusk-950 dark:text-dusk-50">
 						Selamat!
 					</Card.Title>
 					<Card.Description class="leading-relaxed">
@@ -86,7 +86,7 @@
 			<div class="space-y-4">
 				<Badge
 					variant="secondary"
-					class="border-none bg-kelp-100 font-semibold text-kelp-700 dark:bg-kelp-950/60 dark:text-kelp-300"
+					class="border-none bg-dusk-100 font-semibold text-dusk-700 dark:bg-dusk-950/60 dark:text-dusk-300"
 				>
 					{activeModule.status === 'in_progress' ? 'Lanjutkan' : 'Berikutnya'}
 				</Badge>
@@ -121,7 +121,7 @@
 				</Button>
 			</div>
 		{:else}
-			<p class="py-8 text-center text-sm text-kelp-500 dark:text-kelp-400">
+			<p class="py-8 text-center text-sm text-dusk-500 dark:text-dusk-400">
 				Belum ada modul yang dapat dipelajari.
 			</p>
 		{/if}

@@ -37,7 +37,7 @@
 					type="button"
 					onclick={() => (activeCategory = 'Kata Keterangan')}
 					class="rounded-full px-4 py-2 font-medium text-label-sm transition-colors {activeCategory === 'Kata Keterangan'
-						? 'bg-primary-container !text-white text-white'
+						? 'bg-primary text-primary-foreground'
 						: 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'}"
 				>
 					Kata Keterangan
@@ -46,7 +46,7 @@
 					type="button"
 					onclick={() => (activeCategory = 'Kata Benda')}
 					class="rounded-full px-4 py-2 font-medium text-label-sm transition-colors {activeCategory === 'Kata Benda'
-						? 'bg-primary-container !text-white text-white'
+						? 'bg-primary text-primary-foreground'
 						: 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'}"
 				>
 					Kata Benda
@@ -55,7 +55,7 @@
 					type="button"
 					onclick={() => (activeCategory = 'Kata Kerja')}
 					class="rounded-full px-4 py-2 font-medium text-label-sm transition-colors {activeCategory === 'Kata Kerja'
-						? 'bg-primary-container !text-white text-white'
+						? 'bg-primary text-primary-foreground'
 						: 'bg-surface-container-high text-on-surface hover:bg-surface-container-highest'}"
 				>
 					Kata Kerja
@@ -83,7 +83,7 @@
 						<button
 							aria-label="Audio Play"
 							onclick={playDemoAudio}
-							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary-container hover:!text-white hover:text-white {isAudioPlaying ? 'ring-2 ring-primary-container' : ''}"
+							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground {isAudioPlaying ? 'ring-2 ring-primary' : ''}"
 							type="button"
 						>
 							<Volume2 class="size-[18px]" />
@@ -98,7 +98,7 @@
 					<span class="flex items-center gap-1">
 						<CircleCheck class="size-3.5 text-tertiary" /> Menguasai: Level 4
 					</span>
-					<span class="font-semibold text-primary-container">Review: 5 Hari lagi</span>
+					<span class="font-semibold text-primary-ink">Review: 5 Hari lagi</span>
 				</div>
 			</div>
 
@@ -120,7 +120,7 @@
 						<button
 							aria-label="Audio Play"
 							onclick={playDemoAudio}
-							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary-container hover:!text-white hover:text-white {isAudioPlaying ? 'ring-2 ring-primary-container' : ''}"
+							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground {isAudioPlaying ? 'ring-2 ring-primary' : ''}"
 							type="button"
 						>
 							<Volume2 class="size-[18px]" />
@@ -135,7 +135,7 @@
 					<span class="flex items-center gap-1">
 						<CircleCheck class="size-3.5 text-tertiary" /> Menguasai: Level 3
 					</span>
-					<span class="font-semibold text-primary-container">Review: 2 Hari lagi</span>
+					<span class="font-semibold text-primary-ink">Review: 2 Hari lagi</span>
 				</div>
 			</div>
 
@@ -157,7 +157,7 @@
 						<button
 							aria-label="Audio Play"
 							onclick={playDemoAudio}
-							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary-container hover:!text-white hover:text-white {isAudioPlaying ? 'ring-2 ring-primary-container' : ''}"
+							class="flex size-9 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground {isAudioPlaying ? 'ring-2 ring-primary' : ''}"
 							type="button"
 						>
 							<Volume2 class="size-[18px]" />
@@ -172,7 +172,7 @@
 					<span class="flex items-center gap-1">
 						<CircleCheck class="size-3.5 text-tertiary" /> Menguasai: Baru
 					</span>
-					<span class="font-semibold text-primary-container">Review: Hari ini</span>
+					<span class="font-semibold text-primary-ink">Review: Hari ini</span>
 				</div>
 			</div>
 		</div>

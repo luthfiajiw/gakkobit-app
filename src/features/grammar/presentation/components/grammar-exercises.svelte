@@ -204,7 +204,7 @@
 		>
 			<div>
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<Puzzle class="size-5 text-primary" aria-hidden="true" />
+					<Puzzle class="size-5 text-primary-ink" aria-hidden="true" />
 					Latihan Pola Kalimat
 				</Card.Title>
 				<Card.Description>

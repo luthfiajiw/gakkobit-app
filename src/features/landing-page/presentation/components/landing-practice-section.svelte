@@ -14,7 +14,7 @@
 	<div class="mx-auto max-w-7xl px-gutter">
 		<div class="mx-auto mb-space-xl max-w-2xl text-center" use:viewportReveal={{ direction: 'up' }}>
 			<div class="mb-space-sm inline-flex items-center gap-1.5 rounded-full bg-surface-container-highest px-3 py-1 font-semibold text-label-sm text-on-surface">
-				<ClipboardCheck class="size-4 text-primary-container" />
+				<ClipboardCheck class="size-4 text-primary-ink" />
 				Simulasi Standar Resmi
 			</div>
 			<h2 class="mb-2 font-headline-lg text-headline-lg font-bold tracking-tight text-on-surface">
@@ -44,11 +44,11 @@
 				<div class="mb-2 flex items-center gap-2 text-label-sm text-outline">
 					<span>Soal No. 4 dari 25</span>
 					<span>•</span>
-					<span class="font-semibold text-primary-container">Tipe: Partikel Tata Bahasa</span>
+					<span class="font-semibold text-primary-ink">Tipe: Partikel Tata Bahasa</span>
 				</div>
 				<div class="mb-4 rounded-2xl bg-surface-container-low p-5">
 					<p class="mb-1 font-japanese-kana-md text-japanese-kana-md font-semibold text-on-surface">
-						わたし <span class="mx-1 inline-block rounded-lg bg-surface-container-lowest px-3 py-0.5 font-bold text-primary-container shadow-xs">_____</span> 日本語をべんきょうします。
+						わたし <span class="mx-1 inline-block rounded-lg bg-surface-container-lowest px-3 py-0.5 font-bold text-primary-ink shadow-xs">_____</span> 日本語をべんきょうします。
 					</p>
 					<p class="font-body-sm text-body-sm text-outline">
 						Watashi _____ nihongo o benkyou shimasu. (Saya belajar bahasa Jepang).
@@ -62,11 +62,11 @@
 						type="button"
 						onclick={() => (selectedExamOption = 'A')}
 						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'A'
-							? 'bg-primary-container !text-white text-white shadow-sm'
+							? 'bg-primary text-primary-foreground shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'A' ? 'bg-on-primary text-primary-container' : 'bg-surface-container-highest text-on-surface'}">A</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'A' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">A</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">に (ni)</span>
 						</span>
 					</button>
@@ -76,11 +76,11 @@
 						type="button"
 						onclick={() => (selectedExamOption = 'B')}
 						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'B'
-							? 'bg-primary-container !text-white text-white shadow-sm'
+							? 'bg-primary text-primary-foreground shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'B' ? 'bg-on-primary text-primary-container' : 'bg-surface-container-highest text-on-surface'}">B</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'B' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">B</span>
 							<span class="font-japanese-kana-md text-body-lg font-bold">は (wa)</span>
 						</span>
 						{#if selectedExamOption === 'B'}
@@ -93,11 +93,11 @@
 						type="button"
 						onclick={() => (selectedExamOption = 'C')}
 						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'C'
-							? 'bg-primary-container !text-white text-white shadow-sm'
+							? 'bg-primary text-primary-foreground shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'C' ? 'bg-on-primary text-primary-container' : 'bg-surface-container-highest text-on-surface'}">C</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'C' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">C</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">で (de)</span>
 						</span>
 					</button>
@@ -107,11 +107,11 @@
 						type="button"
 						onclick={() => (selectedExamOption = 'D')}
 						class="flex items-center justify-between rounded-xl p-3.5 text-left transition-colors {selectedExamOption === 'D'
-							? 'bg-primary-container !text-white text-white shadow-sm'
+							? 'bg-primary text-primary-foreground shadow-sm'
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'D' ? 'bg-on-primary text-primary-container' : 'bg-surface-container-highest text-on-surface'}">D</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'D' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">D</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">を (wo)</span>
 						</span>
 					</button>
@@ -120,7 +120,7 @@
 
 			<!-- Feedback & Explanation Inset -->
 			<div class="flex items-start gap-3 rounded-2xl bg-surface-container-high/60 p-4">
-				<Lightbulb class="mt-0.5 size-5 shrink-0 text-primary-container" />
+				<Lightbulb class="mt-0.5 size-5 shrink-0 text-primary-ink" />
 				<div class="font-body-sm text-body-sm text-on-surface">
 					<span class="font-bold">Penjelasan Sensei:</span> Partikel <strong>は (wa)</strong> berfungsi sebagai penanda topik utama kalimat ("Saya"). Sedangkan objek pembelajaran ditandai dengan partikel を (wo).
 				</div>

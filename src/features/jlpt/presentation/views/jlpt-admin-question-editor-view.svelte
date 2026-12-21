@@ -601,7 +601,7 @@
 									class="sr-only"
 									onchange={(e) => void handleOptionImageUpload(idx, e)}
 								/>
-								<span class="text-xs text-primary hover:underline">+ Gambar Opsi</span>
+								<span class="text-xs text-primary-ink hover:underline">+ Gambar Opsi</span>
 							</label>
 						</div>
 

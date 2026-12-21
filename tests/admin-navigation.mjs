@@ -992,12 +992,12 @@ smoke: try {
 		'Mobile layout must not overflow horizontally'
 	);
 	assert.equal(
-		await page.locator('.admin-shell').evaluate((element) => getComputedStyle(element).paddingLeft),
+		await page.locator('[data-admin-shell]').evaluate((element) => getComputedStyle(element).paddingLeft),
 		'16px'
 	);
 	assert.equal(
 		await page
-			.locator('.admin-shell .space-y-6')
+			.locator('[data-admin-shell] .space-y-6')
 			.first()
 			.evaluate((element) => getComputedStyle(element.firstElementChild).marginBottom),
 		'24px'

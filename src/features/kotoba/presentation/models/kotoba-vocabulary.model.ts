@@ -20,22 +20,15 @@ export interface KotobaVocabularyQuery {
 }
 
 export const kotobaTypeBadgeClasses: Record<KotobaType, string> = {
-	noun: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-	verb: 'border-kelp-200 bg-kelp-50 text-kelp-700 dark:border-kelp-800 dark:bg-kelp-950/40 dark:text-kelp-300',
-	adjective:
-		'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-	adverb:
-		'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
-	question_word:
-		'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300',
-	family_member:
-		'border-cyan-200 bg-cyan-50 text-cyan-700 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300',
-	counter:
-		'border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/40 dark:text-orange-300',
-	day_date_month:
-		'border-lime-200 bg-lime-50 text-lime-700 dark:border-lime-800 dark:bg-lime-950/40 dark:text-lime-300',
-	other:
-		'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-300'
+	noun: 'border-border bg-secondary text-secondary-foreground',
+	verb: 'border-primary/35 bg-primary/10 text-primary-ink',
+	adjective: 'border-dusk-peach bg-dusk-peach text-dusk-950',
+	adverb: 'border-dusk-400 bg-dusk-300 text-dusk-950',
+	question_word: 'border-dusk-500 bg-dusk-600 text-dusk-50',
+	family_member: 'border-border bg-accent text-accent-foreground',
+	counter: 'border-primary bg-primary text-primary-foreground',
+	day_date_month: 'border-dusk-400 bg-dusk-400 text-dusk-950',
+	other: 'border-border bg-background text-muted-foreground'
 };
 
 export function filterKotobaVocabulary(

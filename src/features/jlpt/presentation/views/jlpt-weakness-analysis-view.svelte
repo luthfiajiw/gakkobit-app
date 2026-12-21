@@ -91,7 +91,7 @@
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 		<div class="space-y-1.5">
 			<div
-				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary uppercase"
+				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
 			>
 				<BarChart3 class="size-4" aria-hidden="true" />
 				Persiapan JLPT
@@ -246,7 +246,7 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Title class="flex items-center gap-2 text-base">
-					<Layers class="size-4 text-primary" />
+					<Layers class="size-4 text-primary-ink" />
 					Rekomendasi Materi & Enroll ke SRS
 				</Card.Title>
 				<p class="text-xs text-muted-foreground">

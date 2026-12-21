@@ -168,7 +168,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<PlayCircle class="size-5 text-primary" aria-hidden="true" />
+					<PlayCircle class="size-5 text-primary-ink" aria-hidden="true" />
 					Animasi Urutan Goresan
 				</Card.Title>
 				<Card.Description>
@@ -183,7 +183,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<PenTool class="size-5 text-primary" aria-hidden="true" />
+					<PenTool class="size-5 text-primary-ink" aria-hidden="true" />
 					Latihan Menulis
 				</Card.Title>
 				<Card.Description>
@@ -215,7 +215,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<BookOpen class="size-5 text-primary" aria-hidden="true" />
+					<BookOpen class="size-5 text-primary-ink" aria-hidden="true" />
 					Contoh Kata dari Kotoba
 				</Card.Title>
 				<Card.Description>
@@ -251,10 +251,10 @@
 									<Badge variant="outline" class="text-[11px]">{example.level}</Badge>
 								</div>
 								<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-									<span class="font-medium text-primary">{example.translation}</span>
+									<span class="font-medium text-primary-ink">{example.translation}</span>
 									<a
 										href={resolve('/(protected)/kotoba/[id]', { id: example.topic_id })}
-										class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary hover:underline"
+										class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary-ink hover:underline"
 									>
 										{example.topic_title}
 										<ArrowUpRight class="size-3.5" aria-hidden="true" />
@@ -274,7 +274,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<Sparkles class="size-5 text-primary" aria-hidden="true" />
+					<Sparkles class="size-5 text-primary-ink" aria-hidden="true" />
 					Contoh Tambahan
 				</Card.Title>
 				<Card.Description>
@@ -306,7 +306,7 @@
 										<span class="text-xs text-muted-foreground" lang="ja">({example.reading})</span>
 									{/if}
 								</div>
-								<span class="text-sm font-medium text-primary">{example.meaning_id}</span>
+								<span class="text-sm font-medium text-primary-ink">{example.meaning_id}</span>
 							</li>
 						{/each}
 					</ul>

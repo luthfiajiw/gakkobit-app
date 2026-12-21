@@ -164,7 +164,7 @@
 				<h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl" lang="ja">
 					{detail.pattern}
 				</h1>
-				<p class="text-lg font-semibold text-primary sm:text-xl">{detail.meaning_short}</p>
+				<p class="text-lg font-semibold text-primary-ink sm:text-xl">{detail.meaning_short}</p>
 			</div>
 
 			{#if detail.formula.length > 0}
@@ -192,7 +192,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<BookOpen class="size-5 text-primary" aria-hidden="true" />
+					<BookOpen class="size-5 text-primary-ink" aria-hidden="true" />
 					Penjelasan
 				</Card.Title>
 			</Card.Header>
@@ -252,14 +252,14 @@
 									{#each segments as seg, segIdx (segIdx)}
 										{#if seg.highlighted}
 											<mark
-												class="rounded bg-primary/15 px-1 py-0.5 font-bold text-primary"
+												class="rounded bg-primary/15 px-1 py-0.5 font-bold text-primary-ink"
 												data-grammar-highlight
 											>
 												{#if seg.reading}
 													<ruby>
 														{seg.text}
 														<rp>(</rp>
-														<rt class="text-[10px] font-medium text-primary/80">{seg.reading}</rt>
+														<rt class="text-[10px] font-medium text-primary-ink/80">{seg.reading}</rt>
 														<rp>)</rp>
 													</ruby>
 												{:else}
@@ -345,7 +345,7 @@
 		<Card.Root>
 			<Card.Header class="border-b pb-4">
 				<Card.Title class="flex items-center gap-2 text-lg">
-					<Link2 class="size-5 text-primary" aria-hidden="true" />
+					<Link2 class="size-5 text-primary-ink" aria-hidden="true" />
 					Pola Tata Bahasa Terkait
 				</Card.Title>
 			</Card.Header>
@@ -362,7 +362,7 @@
 							</div>
 							<p class="truncate text-xs text-muted-foreground">{related.meaning_short}</p>
 						</div>
-						<ArrowUpRight class="size-4 shrink-0 text-primary" aria-hidden="true" />
+						<ArrowUpRight class="size-4 shrink-0 text-primary-ink" aria-hidden="true" />
 					</a>
 				{/each}
 			</Card.Content>

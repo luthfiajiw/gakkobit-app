@@ -43,7 +43,7 @@
 				<span
 					class="inline-flex items-center gap-1 rounded-full bg-surface-container-highest px-2.5 py-1 font-label-sm text-xs font-medium text-on-surface-variant"
 				>
-					<Zap class="size-3.5 text-primary" />
+					<Zap class="size-3.5 text-primary-ink" />
 					Kurikulum Standar JF 2025
 				</span>
 			</div>
@@ -71,7 +71,7 @@
 					Akses Seumur Hidup
 				</div>
 				<div class="flex items-center gap-1.5">
-					<CheckCircle class="size-4 text-primary" />
+					<CheckCircle class="size-4 text-primary-ink" />
 					100% Online &amp; Terstruktur
 				</div>
 			</div>

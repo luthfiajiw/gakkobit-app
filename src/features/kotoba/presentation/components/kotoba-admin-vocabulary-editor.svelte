@@ -76,7 +76,7 @@
 			<GripVertical class="size-4" />
 		</span>
 		<span
-			class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+			class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-ink"
 		>
 			{number}
 		</span>

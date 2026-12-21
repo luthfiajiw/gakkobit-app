@@ -35,7 +35,7 @@
 			<div class="flex flex-col justify-center lg:col-span-6" use:viewportReveal={{ direction: 'left', delay: 150 }}>
 				<h1 class="mb-space-md font-display text-display leading-[1.12] tracking-tight text-on-surface">
 					Kuasai Bahasa Jepang <br />
-					<span class="relative text-primary-container">
+					<span class="relative text-primary-ink">
 						Lebih Cepat
 						<svg class="absolute -bottom-2 left-0 h-3 w-full text-secondary-fixed opacity-70" preserveAspectRatio="none" viewBox="0 0 100 20">
 							<path d="M0,15 Q50,0 100,15" fill="transparent" stroke="currentColor" stroke-linecap="round" stroke-width="6"></path>
@@ -47,10 +47,10 @@
 				</p>
 				<div class="mb-space-xl flex flex-col items-stretch gap-space-md sm:flex-row sm:items-center">
 					<a
-						class="landing-btn-primary inline-flex items-center justify-center gap-2 rounded-full bg-primary-container px-7 py-3.5 text-center font-label-lg text-label-lg font-bold !text-white text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-landing-primary hover:shadow-lg"
+						class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-center font-label-lg text-label-lg font-bold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg"
 						href={resolve('/register')}
 					>
-						<span class="!text-white text-white">Trial Belajar Gratis 7 Hari</span>
+						<span>Trial Belajar Gratis 7 Hari</span>
 						<ArrowRight class="size-[18px]" />
 					</a>
 					<button
@@ -89,7 +89,7 @@
 							class="absolute inset-0 bg-cover bg-center opacity-90"
 							style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCgLBihWm9knmrrpu3KxtnXskCPiDJGMvbvj9g5JAk5arfgEixLePwwgEae6Ak1u56daIpKD1_fAbd39PWAUkl8Fx8TLTxP4Aw-z7P4VR9Y4AIl5Otiidlh1Af8N6edu2IKxvKKj4NwZEsYpl4EFSIQXmi82jb4iE7mfDfXk9d7BhrPRLbdFFfW0LMyyXzbzUv_9QUvHqEUwOaIjgUYM2lC4mWQCwIat_2ZUsLOJwjU')"
 						></div>
-						<div class="absolute inset-0 bg-gradient-to-r from-on-surface/60 via-on-surface/20 to-transparent"></div>
+						<div class="absolute inset-0 bg-gradient-to-r from-dusk-950/60 via-dusk-950/20 to-transparent"></div>
 
 						<!-- Floating Header Elements -->
 						<div class="relative z-10 flex items-center justify-between">
@@ -112,23 +112,23 @@
 							<div>
 								<div class="mb-2 flex items-center justify-between">
 									<span class="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-on-surface">
-										<TrendingUp class="size-[18px] text-landing-primary" />
+										<TrendingUp class="size-[18px] text-primary-ink" />
 										Progress Belajarmu
 									</span>
-									<span class="font-bold text-label-sm text-primary-container">33%</span>
+									<span class="font-bold text-label-sm text-primary-ink">33%</span>
 								</div>
 								<div class="mb-2 font-body-sm text-body-sm text-on-surface-variant">
 									Kursus saat ini: <strong class="text-on-surface">JLPT N5</strong>
 								</div>
 								<!-- Progress Bar -->
 								<div class="mb-3 h-2.5 w-full overflow-hidden rounded-full bg-outline-variant/40">
-									<div class="h-2.5 rounded-full bg-primary-container transition-all duration-700" style="width: 33%"></div>
+									<div class="h-2.5 rounded-full bg-primary transition-all duration-700" style="width: 33%"></div>
 								</div>
 							</div>
 							<button
 								type="button"
 								onclick={(e) => scrollTo('kursus', e)}
-								class="inline-flex w-full items-center justify-between rounded-lg bg-primary-container px-3 py-2 font-semibold text-label-sm !text-white text-white transition-colors hover:bg-landing-primary"
+								class="inline-flex w-full items-center justify-between rounded-lg bg-primary px-3 py-2 font-semibold text-label-sm text-primary-foreground transition-colors hover:bg-primary-hover"
 							>
 								<span>Lanjut Belajar</span>
 								<ArrowRight class="size-4" />
@@ -142,7 +142,7 @@
 									<span class="rounded-md bg-secondary-fixed px-2 py-0.5 font-label-sm text-label-sm font-semibold text-on-secondary-fixed">N5 Dasar</span>
 									<button
 										aria-label="Audio Play"
-										class="flex size-8 items-center justify-center rounded-full bg-surface-container-highest text-primary-container shadow-sm transition-colors hover:bg-primary-container hover:text-white {isAudioPlaying ? 'ring-2 ring-primary-container' : ''}"
+										class="flex size-8 items-center justify-center rounded-full bg-surface-container-highest text-primary-ink shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground {isAudioPlaying ? 'ring-2 ring-primary' : ''}"
 										type="button"
 										onclick={playDemoAudio}
 									>

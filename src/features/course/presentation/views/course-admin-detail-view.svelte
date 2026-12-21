@@ -271,16 +271,16 @@
 	<p class="sr-only" aria-live="polite">{announcement}</p>
 	{#if message}
 		<p
-			class="admin-notice {saveError
+			class="rounded-lg border p-4 text-sm {saveError
 				? 'border-red-200 bg-red-50 text-red-700'
-				: 'border-kelp-100 bg-kelp-50 text-kelp-700'}"
+				: 'border-dusk-100 bg-dusk-50 text-dusk-700'}"
 			role="status"
 		>
 			{message}
 		</p>
 	{/if}
 	<div
-		class="admin-stack course-sortable-zone"
+		class="space-y-4"
 		aria-label="Urutan module"
 		aria-busy={saving}
 		use:dragHandleZone={{
@@ -312,7 +312,10 @@
 				}}
 				data-slot="card"
 				data-size="default"
-				class={Card.cardVariants({ class: 'group block w-full p-0 text-left' })}
+				class={Card.cardVariants({
+					class:
+						'group block w-full p-0 text-left data-[is-dnd-shadow-item-hint=true]:visible! data-[is-dnd-shadow-item-hint=true]:rounded-xl data-[is-dnd-shadow-item-hint=true]:bg-muted data-[is-dnd-shadow-item-hint=true]:outline-2 data-[is-dnd-shadow-item-hint=true]:-outline-offset-2 data-[is-dnd-shadow-item-hint=true]:outline-dashed data-[is-dnd-shadow-item-hint=true]:outline-input data-[is-dnd-shadow-item-hint=true]:*:invisible'
+				})}
 			>
 				<summary
 					class="flex cursor-pointer list-none flex-wrap items-center gap-3 p-4 sm:px-6 [&::-webkit-details-marker]:hidden"
@@ -367,7 +370,7 @@
 				</summary>
 				{#if lessons.length > 0}
 					<div
-						class="course-sortable-zone px-4 py-4 sm:px-6"
+						class="px-4 py-4 sm:px-6"
 						aria-label={`Urutan lesson ${module.title}`}
 						use:dragHandleZone={{
 							items: lessons,
@@ -390,7 +393,7 @@
 								data-lesson-id={lesson.id}
 								data-is-dnd-shadow-item-hint={lesson[SHADOW_ITEM_MARKER_PROPERTY_NAME]}
 								aria-label={lesson.title}
-								class="flex w-full items-center gap-3 border-b border-border text-sm last:border-0"
+								class="flex w-full items-center gap-3 border-b border-border text-sm last:border-0 data-[is-dnd-shadow-item-hint=true]:visible! data-[is-dnd-shadow-item-hint=true]:rounded-xl data-[is-dnd-shadow-item-hint=true]:bg-muted data-[is-dnd-shadow-item-hint=true]:outline-2 data-[is-dnd-shadow-item-hint=true]:-outline-offset-2 data-[is-dnd-shadow-item-hint=true]:outline-dashed data-[is-dnd-shadow-item-hint=true]:outline-input data-[is-dnd-shadow-item-hint=true]:*:invisible"
 							>
 								<span
 									use:dragHandle
@@ -408,14 +411,14 @@
 									onkeydown={(event) => {
 										if (event.key === ' ' || event.key === 'Enter') event.preventDefault();
 									}}
-									class="flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground/70 hover:bg-muted hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-kelp-500 aria-disabled:cursor-default aria-disabled:opacity-50"
+									class="flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground/70 hover:bg-muted hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-dusk-500 aria-disabled:cursor-default aria-disabled:opacity-50"
 								>
 									<GripVertical class="size-4" />
 								</span>
 								<button
 									type="button"
 									onclick={() => goto(resolve(`/admin/content/lesson/${lesson.id}` as Pathname))}
-									class="flex min-w-0 flex-1 items-center gap-3 py-3 text-left text-sm transition-colors hover:text-kelp-500"
+									class="flex min-w-0 flex-1 items-center gap-3 py-3 text-left text-sm transition-colors hover:text-dusk-500"
 								>
 									<span
 										class="flex h-6 min-w-7 items-center justify-center rounded-lg bg-muted text-xs font-medium text-muted-foreground"
@@ -439,7 +442,7 @@
 		{/each}
 	</div>
 	{#if modules.length === 0}
-		<Card.Root class="admin-empty gap-0">
+		<Card.Root class="px-4 py-12 text-center sm:px-6 gap-0">
 			<Layers class="mx-auto mb-3 size-10 text-muted-foreground/50" />
 			<h3 class="font-semibold">Belum ada module</h3>
 			<p class="mt-2 text-sm text-muted-foreground">
@@ -450,21 +453,11 @@
 </div>
 
 <style>
-	.course-sortable-zone > :global([data-is-dnd-shadow-item-hint='true']) {
-		visibility: visible !important;
-		border-radius: 12px;
-		background: var(--color-kelp-50);
-		outline: 2px dashed var(--color-kelp-300);
-		outline-offset: -2px;
-	}
-	.course-sortable-zone > :global([data-is-dnd-shadow-item-hint='true']) > :global(*) {
-		visibility: hidden;
-	}
 	:global(#dnd-action-dragged-el) {
-		background: white;
+		background: var(--card);
 		border-radius: 12px;
-		box-shadow: 0 18px 40px -12px color-mix(in oklch, var(--color-kelp-900) 25%, transparent);
-		outline: 1px solid var(--color-kelp-200);
+		box-shadow: 0 18px 40px -12px color-mix(in oklch, var(--dusk-900) 25%, transparent);
+		outline: 1px solid var(--border);
 		cursor: grabbing;
 	}
 </style>

@@ -160,7 +160,7 @@
 		title={`${isNew ? 'Tambah' : 'Edit'} Template Kana`}
 		description="Unggah satu SVG KanjiVG dan periksa panduan goresannya."
 	/>
-	{#if form?.message}<p class="admin-notice" role="status">{form.message}</p>{/if}
+	{#if form?.message}<p class="rounded-lg border p-4 text-sm" role="status">{form.message}</p>{/if}
 	{#if !isNew}
 		<p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
 			Perubahan langsung digunakan soal pada attempt berikutnya. Attempt yang sedang dikerjakan
@@ -176,9 +176,9 @@
 			use:enhance={submit}
 			data-slot="card"
 			data-size="default"
-			class={Card.cardVariants({ class: 'admin-stack block px-(--card-spacing)' })}
+			class={Card.cardVariants({ class: 'space-y-4 block px-(--card-spacing)' })}
 		>
-			<fieldset disabled={busy} class="admin-stack min-w-0">
+			<fieldset disabled={busy} class="space-y-4 min-w-0">
 				<div class="space-y-2 text-sm font-medium">
 					<label for="template-script">Script</label>
 					<ManagementSelect
@@ -191,7 +191,7 @@
 					/>
 					<input type="hidden" name="script" value={item.script} />
 				</div>
-				<div class="admin-fields">
+				<div class="grid gap-4 sm:grid-cols-2">
 					<label class="space-y-2 text-sm font-medium">
 						Karakter
 						<Input name="character" bind:value={item.character} required placeholder="あ" />

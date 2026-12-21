@@ -93,7 +93,7 @@
 						{#each clozeParts as part, index (index)}
 							{part}{#if index < clozeParts.length - 1}<span
 									aria-label="bagian kosong"
-									class="mx-1 inline-block min-w-16 rounded-lg border-2 border-dashed border-primary/60 bg-primary/10 px-3 py-0.5 text-primary"
+									class="mx-1 inline-block min-w-16 rounded-lg border-2 border-dashed border-primary/60 bg-primary/10 px-3 py-0.5 text-primary-ink"
 								>
 									&nbsp;
 								</span>{/if}
@@ -125,7 +125,7 @@
 						{pattern}
 					</h2>
 					{#if meaningShort}
-						<p class="text-xl font-bold text-primary sm:text-2xl">{meaningShort}</p>
+						<p class="text-xl font-bold text-primary-ink sm:text-2xl">{meaningShort}</p>
 					{/if}
 				</div>
 

@@ -70,7 +70,7 @@
 			</div>
 			<div class="flex flex-col gap-0.5">
 				<div class="flex items-baseline gap-1.5">
-					<span class="font-mono text-3xl font-bold text-primary tabular-nums">
+					<span class="font-mono text-3xl font-bold text-primary-ink tabular-nums">
 						{currentStreak}
 					</span>
 					<span class="text-sm font-semibold text-foreground">hari berturut-turut</span>

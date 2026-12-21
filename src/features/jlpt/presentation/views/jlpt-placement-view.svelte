@@ -130,7 +130,7 @@
 <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<section class="space-y-1.5">
 		<div
-			class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary uppercase"
+			class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
 		>
 			<Compass class="size-4" aria-hidden="true" />
 			Placement Test Bertingkat (Gratis)
@@ -239,7 +239,7 @@
 
 						{#if q.audio_url}
 							<div class="flex items-center gap-2 rounded-lg border border-border bg-muted/20 p-3">
-								<Volume2 class="size-4 shrink-0 text-primary" />
+								<Volume2 class="size-4 shrink-0 text-primary-ink" />
 								<audio controls src={q.audio_url} class="h-8 flex-1"></audio>
 							</div>
 						{/if}
@@ -337,7 +337,7 @@
 					>
 						<div class="space-y-0.5">
 							<p class="text-xs text-muted-foreground">Level Saat Ini (Hasil Placement Terakhir)</p>
-							<p class="text-xl font-bold text-primary">{status.placement_level}</p>
+							<p class="text-xl font-bold text-primary-ink">{status.placement_level}</p>
 							{#if status.placement_completed_at}
 								<p class="text-xs text-muted-foreground">
 									Diselesaikan pada {formatAttemptDate(status.placement_completed_at)}

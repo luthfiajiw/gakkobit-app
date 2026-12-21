@@ -24,7 +24,7 @@
 		<!-- Section Heading -->
 		<div class="mb-space-xl max-w-2xl" use:viewportReveal={{ direction: 'up' }}>
 			<div class="mb-space-sm inline-flex items-center gap-1.5 rounded-full bg-surface-container-highest px-3 py-1 font-semibold text-label-sm text-on-surface">
-				<GraduationCap class="size-4 text-primary-container" />
+				<GraduationCap class="size-4 text-primary-ink" />
 				Kurikulum Terpadu
 			</div>
 			<h2 class="mb-2 font-headline-lg text-headline-lg font-bold tracking-tight text-on-surface">
@@ -82,7 +82,7 @@
 										<div
 											class="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"
 										>
-											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-container" />
+											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-ink" />
 											<span>{point}</span>
 										</div>
 									{/each}
@@ -100,7 +100,7 @@
 								<button
 									type="button"
 									onclick={(e) => scrollTo('harga', e)}
-									class="rounded-lg bg-primary-container px-3.5 py-1.5 text-center font-semibold !text-white text-white transition-colors hover:bg-landing-primary"
+									class="rounded-lg bg-primary px-3.5 py-1.5 text-center font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
 								>
 									Lihat Detail
 								</button>
@@ -147,7 +147,7 @@
 								<button
 									type="button"
 									onclick={(e) => scrollTo('harga', e)}
-									class="flex items-center gap-0.5 font-semibold text-primary-container hover:underline"
+									class="flex items-center gap-0.5 font-semibold text-primary-ink hover:underline"
 								>
 									Buka Modul <ChevronRight class="size-3.5" />
 								</button>
@@ -191,7 +191,7 @@
 									<button
 										type="button"
 										onclick={(e) => scrollTo('harga', e)}
-										class="mt-2 inline-flex items-center gap-0.5 font-label-sm text-[12px] font-semibold text-primary-container hover:underline"
+										class="mt-2 inline-flex items-center gap-0.5 font-label-sm text-[12px] font-semibold text-primary-ink hover:underline"
 									>
 										Lihat Paket <ChevronRight class="size-3.5" />
 									</button>
@@ -225,7 +225,7 @@
 							<span>Modul Hiragana (1/11)</span>
 						</div>
 						<div class="flex items-center gap-2 rounded-xl bg-surface-container-lowest p-2 font-semibold text-on-surface shadow-sm">
-							<span class="flex size-4 items-center justify-center rounded-full bg-primary-container text-[10px] text-white">1</span>
+							<span class="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">1</span>
 							<span class="truncate">Apa Itu Hiragana?</span>
 						</div>
 						<div class="flex items-center gap-2 rounded-xl p-2 text-on-surface-variant transition-colors hover:bg-surface-container">
@@ -251,7 +251,7 @@
 						<div class="rounded-2xl bg-surface-container-low p-4">
 							<span class="mb-2 inline-block rounded-full bg-surface-container-highest px-2.5 py-0.5 font-semibold text-label-sm text-on-surface">Sistem Penulisan Jepang</span>
 							<h4 class="mb-2 font-headline-md text-headline-md font-bold text-on-surface">
-								Pengenalan Hiragana <span class="font-japanese-kana-md text-japanese-kana-md font-normal text-primary-container">(ひらがな)</span>
+								Pengenalan Hiragana <span class="font-japanese-kana-md text-japanese-kana-md font-normal text-primary-ink">(ひらがな)</span>
 							</h4>
 							<p class="font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
 								Hiragana adalah salah satu dari tiga sistem aksara utama dalam bahasa Jepang. Memiliki bentuk yang luwes dan fleksibel, Hiragana menjadi fondasi penting bagi siapa saja yang baru memulai belajar bahasa Jepang.

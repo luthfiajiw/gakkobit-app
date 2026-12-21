@@ -230,7 +230,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<div class="flex items-center gap-2">
 				<span
-					class="inline-flex size-8 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300"
+					class="inline-flex size-8 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"
 				>
 					<Volume2 class="size-4" aria-hidden="true" />
 				</span>

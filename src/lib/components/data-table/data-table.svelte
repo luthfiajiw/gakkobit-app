@@ -189,7 +189,7 @@
 	</div>
 
 	<div
-		class="relative rounded-lg border-2 border-kelp-950 bg-card shadow-[4px_4px_0_var(--color-kelp-800)]"
+		class="relative rounded-lg border-2 border-dusk-950 bg-card shadow-[4px_4px_0_var(--dusk-800)]"
 		aria-busy={isTableLoading}
 	>
 		{#if isTableLoading}
@@ -202,7 +202,7 @@
 				<div
 					class="flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm font-medium text-foreground shadow-sm"
 				>
-					<LoaderCircle class="size-4 animate-spin text-primary" />
+					<LoaderCircle class="size-4 animate-spin text-primary-ink" />
 					<span>Memuat data...</span>
 				</div>
 			</div>

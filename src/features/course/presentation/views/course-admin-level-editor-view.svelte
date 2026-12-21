@@ -123,7 +123,7 @@
 	{#if form?.message}
 		<p
 			role="status"
-			class="admin-notice rounded-lg border border-kelp-200 bg-kelp-50 p-4 text-sm text-kelp-800 dark:border-kelp-800 dark:bg-kelp-950 dark:text-kelp-200"
+			class="rounded-lg border border-dusk-200 bg-dusk-50 p-4 text-sm text-dusk-800 dark:border-dusk-800 dark:bg-dusk-950 dark:text-dusk-200"
 		>
 			{form.message}
 		</p>

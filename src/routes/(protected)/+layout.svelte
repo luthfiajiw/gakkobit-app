@@ -259,17 +259,17 @@
 			role="progressbar"
 			aria-label="Memuat halaman"
 		>
-			<div class="route-progress-indicator h-full bg-primary"></div>
+			<div class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"></div>
 		</div>
 	{/if}
-	<div class="flex h-svh min-w-0 flex-col overflow-hidden">
+	<div class="flex h-svh min-w-0 flex-col overflow-hidden bg-app-background">
 		<AssessmentAppBar
 			title={activeAssessmentAttempt?.question_set.title ?? 'Assessment Bahasa Jepang'}
 			questionCount={activeAssessmentAttempt?.question_set.question_count ?? 0}
 			passingScore={activeAssessmentAttempt?.question_set.passing_score ?? 0}
 			backHref={assessmentData.backHref ?? '/courses'}
 		/>
-		<section class="min-h-0 flex-1 overflow-y-auto bg-muted">
+		<section class="min-h-0 flex-1 overflow-y-auto bg-app-background">
 			{@render children?.()}
 		</section>
 	</div>
@@ -281,13 +281,13 @@
 				role="progressbar"
 				aria-label="Memuat halaman"
 			>
-				<div class="route-progress-indicator h-full bg-primary"></div>
+				<div class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"></div>
 			</div>
 		{/if}
 		<AppSidebar mode={isAdminRoute ? 'admin' : 'student'} />
-		<Sidebar.Inset class="relative h-svh overflow-hidden">
+		<Sidebar.Inset class="relative h-svh overflow-hidden bg-app-background">
 			<header
-				class="flex shrink-0 items-center justify-between gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
+				class="flex shrink-0 items-center justify-between gap-2 border-b bg-app-background transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
 			>
 				<div class="flex min-w-0 flex-1 items-center gap-2 px-2 md:px-4">
 					<Sidebar.Trigger />
@@ -347,7 +347,7 @@
 			</header>
 			<section
 				aria-busy={Boolean(navigating.to)}
-				class="h-[calc(100svh-4rem)] min-h-0 flex-1 overflow-y-auto bg-kelp-50 group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-3rem)] dark:bg-muted"
+				class="h-[calc(100svh-4rem)] min-h-0 flex-1 overflow-y-auto bg-app-background group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-3rem)]"
 			>
 				{#if showAdminPageSkeleton}
 					<div class="mx-auto max-w-341.5 space-y-8 p-6 md:p-8" role="status" aria-live="polite">
@@ -366,27 +366,3 @@
 		</Sidebar.Inset>
 	</Sidebar.Provider>
 {/if}
-
-<style>
-	.route-progress-indicator {
-		width: 45%;
-		animation: route-progress 1s ease-in-out infinite;
-	}
-
-	@keyframes route-progress {
-		from {
-			transform: translateX(-100%);
-		}
-
-		to {
-			transform: translateX(325%);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.route-progress-indicator {
-			width: 100%;
-			animation: none;
-		}
-	}
-</style>

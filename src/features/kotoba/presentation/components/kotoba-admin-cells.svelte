@@ -22,7 +22,7 @@
 	<div class="max-w-xs min-w-0 space-y-1 sm:max-w-md">
 		<button
 			type="button"
-			class="block w-full truncate text-left text-sm font-semibold text-foreground transition-colors hover:text-primary"
+			class="block w-full truncate text-left text-sm font-semibold text-foreground transition-colors hover:text-primary-ink"
 			onclick={() => goto(resolve('/(protected)/admin/kotoba/[id]', { id: props.row.id }))}
 		>
 			{props.row.title}

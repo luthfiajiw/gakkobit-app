@@ -69,7 +69,7 @@
 					<!-- Radio indicator -->
 					<div
 						class="flex size-5 shrink-0 items-center justify-center rounded-full transition-colors {isSelected
-							? 'bg-primary-container text-on-primary'
+							? 'bg-primary text-primary-foreground'
 							: 'border-2 border-outline-variant'}"
 					>
 						{#if isSelected}
@@ -79,7 +79,7 @@
 
 					<!-- Method Icon Tile -->
 					<div
-						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary"
+						class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-container text-primary-ink"
 					>
 						{#if method.id === 'va'}
 							<Landmark class="size-5" />
@@ -107,7 +107,7 @@
 									variant="default"
 									class="rounded-full px-2 py-0.5 font-label-sm text-[11px] font-semibold {method
 										.badge.tone === 'primary'
-										? 'bg-primary-container text-on-primary'
+										? 'bg-primary text-primary-foreground'
 										: 'bg-secondary text-on-secondary'}"
 								>
 									{method.badge.label}
@@ -148,7 +148,7 @@
 									<label
 										class="flex cursor-pointer items-center justify-between rounded-lg bg-surface-container-lowest p-3 shadow-sm transition-colors hover:bg-surface {selectedBank ===
 										bank.code
-											? 'ring-2 ring-primary-container'
+											? 'ring-2 ring-primary'
 											: 'border border-outline-variant/30'}"
 									>
 										<div class="flex items-center gap-2.5">
@@ -173,7 +173,7 @@
 								{/each}
 							</div>
 							<div class="mt-1 flex items-start gap-2 font-body-sm text-xs text-on-surface-variant">
-								<Info class="mt-0.5 size-4 shrink-0 text-primary" />
+								<Info class="mt-0.5 size-4 shrink-0 text-primary-ink" />
 								<span>
 									Nomor Virtual Account unik akan di-generate otomatis setelah Anda menekan tombol
 									bayar. Konfirmasi tanpa perlu upload bukti transfer.
@@ -262,7 +262,7 @@
 							<div
 								class="flex items-center gap-2 pt-1 font-label-sm text-xs text-on-surface-variant"
 							>
-								<ShieldCheck class="size-4 shrink-0 text-primary" />
+								<ShieldCheck class="size-4 shrink-0 text-primary-ink" />
 								<span>
 									Dilindungi oleh protokol verifikasi Visa Secure & Mastercard Identity Check
 									256-bit.
@@ -286,7 +286,7 @@
 											</span>
 										</div>
 										<span
-											class="mt-1 block font-headline-sm font-mono text-base font-bold text-primary sm:text-lg"
+											class="mt-1 block font-headline-sm font-mono text-base font-bold text-primary-ink sm:text-lg"
 										>
 											{acc.accountNumber}
 										</span>
@@ -297,8 +297,8 @@
 										onclick={() => copyAccountNumber(acc.rawNumber)}
 									>
 										{#if copiedAccount === acc.rawNumber}
-											<Check class="size-3.5 text-primary" />
-											<span class="font-bold text-primary">Tersalin!</span>
+											<Check class="size-3.5 text-primary-ink" />
+											<span class="font-bold text-primary-ink">Tersalin!</span>
 										{:else}
 											<Copy class="size-3.5" />
 											<span>Salin</span>
@@ -336,7 +336,7 @@
 								dalam 1x24 jam sebelum slot promo kedaluwarsa.
 							</p>
 							<div class="flex items-center gap-2 font-label-sm text-xs text-on-surface-variant">
-								<MapPin class="size-4.5 shrink-0 text-primary" />
+								<MapPin class="size-4.5 shrink-0 text-primary-ink" />
 								<span>Ganbare Learning Hub: Gandaria City Office 8th Fl, Jakarta Selatan.</span>
 							</div>
 						</div>

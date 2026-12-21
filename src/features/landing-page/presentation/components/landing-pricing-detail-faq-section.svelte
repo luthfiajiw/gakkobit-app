@@ -40,11 +40,11 @@
 
 <!-- FAQ Calon Pembeli -->
 <section
-	class="rounded-xl border border-outline-variant/20 bg-white p-6 shadow-md sm:p-8"
+	class="rounded-xl border border-outline-variant/20 bg-card p-6 shadow-md sm:p-8"
 	use:viewportReveal={{ direction: 'up' }}
 >
 	<div class="mb-6">
-		<span class="font-label-md text-xs font-semibold tracking-wider text-primary uppercase">
+		<span class="font-label-md text-xs font-semibold tracking-wider text-primary-ink uppercase">
 			Punya Pertanyaan?
 		</span>
 		<h2 class="mt-1 font-headline-lg text-xl font-bold text-on-surface sm:text-2xl">

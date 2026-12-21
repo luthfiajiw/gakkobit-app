@@ -2,7 +2,6 @@
 	import { getLessonSpeechToken } from '../../data/sources/lesson-speech.source';
 	import { AzureLessonSpeech } from '$lib/lesson-speech/azure';
 	import { createLessonReader } from '$lib/lesson-speech/reader';
-	import '$lib/lesson-speech/reader.css';
 
 	let { lessonId, content }: { lessonId: string; content: string } = $props();
 	let root: HTMLDivElement;
@@ -31,12 +30,12 @@
 	});
 </script>
 
-<div class="lesson-reader">
-	<div bind:this={root} class="lesson-reader-content course-lesson-html">
+<div class="relative isolate -ml-6 box-border pl-8">
+	<div bind:this={root} class="course-lesson-html">
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		{@html content}
 	</div>
-	<div bind:this={overlay} class="lesson-reader-overlay"></div>
+	<div bind:this={overlay} class="pointer-events-none absolute inset-0 z-[2]"></div>
 </div>
 {#if error}
 	<div

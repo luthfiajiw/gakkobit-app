@@ -48,7 +48,7 @@
 					onclick={(e) => scrollTo(item.id, e)}
 					class="rounded-full px-3.5 py-1.5 font-label-lg text-label-lg transition-all duration-200 {activeSection ===
 					item.id
-						? 'bg-primary-fixed font-bold text-primary-container shadow-xs'
+						? 'bg-primary-fixed font-bold text-on-primary-fixed shadow-xs'
 						: 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'}"
 				>
 					{item.label}
@@ -61,10 +61,10 @@
 			{#if user}
 				<div class="flex items-center gap-3">
 					<a
-						class="landing-btn-primary inline-flex items-center justify-center rounded-full bg-primary-container px-space-lg py-space-sm font-label-lg text-label-lg font-bold !text-white text-white shadow-sm transition-colors duration-200 hover:bg-landing-primary"
+						class="inline-flex items-center justify-center rounded-full bg-primary px-space-lg py-space-sm font-label-lg text-label-lg font-bold text-primary-foreground shadow-sm transition-colors duration-200 hover:bg-primary-hover"
 						href={resolve('/dashboard')}
 					>
-						<span class="!text-white text-white">Dashboard</span>
+						<span>Dashboard</span>
 					</a>
 					<a
 						href={resolve('/profile')}
@@ -73,7 +73,7 @@
 					>
 						<Avatar.Root class="size-10 cursor-pointer border border-outline-variant/50 shadow-xs">
 							<Avatar.Image src={avatarUrl} alt={displayName} />
-							<Avatar.Fallback class="bg-primary-container font-bold !text-white text-white">
+							<Avatar.Fallback class="bg-primary font-bold text-primary-foreground">
 								{displayName.charAt(0).toUpperCase()}
 							</Avatar.Fallback>
 						</Avatar.Root>
@@ -81,10 +81,10 @@
 				</div>
 			{:else}
 				<a
-					class="landing-btn-primary inline-flex items-center justify-center rounded-full bg-primary-container px-space-lg py-space-sm font-label-lg text-label-lg font-bold !text-white text-white shadow-sm transition-colors duration-200 hover:bg-landing-primary"
+					class="inline-flex items-center justify-center rounded-full bg-primary px-space-lg py-space-sm font-label-lg text-label-lg font-bold text-primary-foreground shadow-sm transition-colors duration-200 hover:bg-primary-hover"
 					href={resolve('/signin')}
 				>
-					<span class="!text-white text-white">Login</span>
+					<span>Login</span>
 				</a>
 			{/if}
 		</div>

@@ -23,7 +23,7 @@
 	const isAllDoneToday = $derived(hasEnrolledTopics && totalReadyNow === 0);
 </script>
 
-<Card.Root class="seigaiha-accent relative py-6 lg:py-8">
+<Card.Root class="relative bg-seigaiha bg-size-[32px_16px] py-6 lg:py-8">
 	<Card.Content class="relative lg:px-8">
 		<div class="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
 			<div class="flex h-full flex-col justify-between gap-5 md:col-span-7">
@@ -92,7 +92,7 @@
 							<h2
 								class="text-2xl font-bold tracking-tight text-balance text-foreground sm:text-[28px] sm:leading-tight"
 							>
-								Review hari ini: <span class="text-primary">{dueCount} kata</span>
+								Review hari ini: <span class="text-primary-ink">{dueCount} kata</span>
 							</h2>
 							<p class="max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
 								Kata baru siap dipelajari: <strong class="font-semibold text-foreground">
@@ -111,7 +111,7 @@
 						<div
 							class="flex flex-col gap-1 rounded-2xl border border-border/60 bg-secondary/70 p-4"
 						>
-							<div class="flex items-center gap-1.5 text-primary">
+							<div class="flex items-center gap-1.5 text-primary-ink">
 								<Clock class="size-4 shrink-0" aria-hidden="true" />
 								<span class="text-xs font-semibold">Jatuh Tempo</span>
 							</div>
@@ -173,25 +173,3 @@
 		</div>
 	</Card.Content>
 </Card.Root>
-
-<style>
-	:global(.seigaiha-accent) {
-		background-image:
-			radial-gradient(
-				circle at 100% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 0% 150%,
-				color-mix(in oklch, var(--color-primary), transparent 93%) 24%,
-				transparent 25%
-			),
-			radial-gradient(
-				circle at 50% 100%,
-				color-mix(in oklch, var(--color-primary), transparent 95%) 34%,
-				transparent 35%
-			);
-		background-size: 32px 16px;
-	}
-</style>

@@ -107,7 +107,7 @@
 		role="progressbar"
 		aria-label="Memuat halaman"
 	>
-		<div class="route-progress-indicator h-full bg-primary"></div>
+		<div class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"></div>
 	</div>
 {/if}
 {@render children?.()}

@@ -115,7 +115,7 @@
 	{#if form?.message}
 		<p
 			role="status"
-			class="rounded-lg border border-kelp-200 bg-kelp-50 p-4 text-sm text-kelp-800 dark:border-kelp-800 dark:bg-kelp-950 dark:text-kelp-200"
+			class="rounded-lg border border-dusk-200 bg-dusk-50 p-4 text-sm text-dusk-800 dark:border-dusk-800 dark:bg-dusk-950 dark:text-dusk-200"
 		>
 			{form.message}
 		</p>
@@ -130,7 +130,7 @@
 	>
 		<div class={Card.cardVariants({ class: 'block space-y-6 px-(--card-spacing)' })}>
 			<Input type="hidden" name="payload" value={payload()} />
-			<div class="admin-fields">
+			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="block text-sm font-medium">
 					Judul set
 					<Input bind:value={item.title} required maxlength={160} class="mt-2 h-10" />
