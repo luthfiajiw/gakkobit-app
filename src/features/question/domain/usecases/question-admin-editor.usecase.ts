@@ -1,4 +1,6 @@
 import type { QuestionAdminRepository } from '../repositories/question-admin.repository';
+import { HttpError } from '$lib/http/http-error';
+import type { QuestionKanaTemplateMetadata } from '../entities/question-kana-template.entity';
 import type {
 	QuestionAdminEditorData,
 	QuestionCourseCatalogReader
@@ -9,14 +11,34 @@ export class GetQuestionAdminEditorUseCase {
 		private readonly courseCatalog: QuestionCourseCatalogReader
 	) {}
 	async exec(id: string, parentId: string | null): Promise<QuestionAdminEditorData> {
-		const [catalog, templates, item] = await Promise.all([
-			this.courseCatalog.getCatalog(),
-			Promise.resolve(this.repository.getAdminTemplates()).then((r) =>
-				Array.isArray(r) ? r : r.items
-			),
-			id === 'new'
-				? Promise.resolve({ data: null, draft: null })
-				: this.repository.getAdminContent(id)
+		const item =
+			id === 'new' ? { data: null, draft: null } : await this.repository.getAdminContent(id);
+		const source = item.draft ?? item.data;
+		const isExam = source?.kind === 'final_exam';
+		const targetId = isExam
+			? (source.module_id ?? item.data?.module_id)
+			: (source?.lesson_id ?? item.data?.lesson_id ?? parentId);
+		const templateIds = new Set<string>();
+		if (source?.skill === 'writing' && Array.isArray(source.questions)) {
+			for (const question of source.questions) {
+				if (typeof question?.stroke_template_id === 'string' && question.stroke_template_id)
+					templateIds.add(question.stroke_template_id);
+			}
+		}
+		const [targetTitle, templates] = await Promise.all([
+			typeof targetId === 'string' && targetId
+				? this.courseCatalog.getTitle(isExam ? 'module' : 'lesson', targetId)
+				: null,
+			Promise.all(
+				[...templateIds].map(async (templateId): Promise<QuestionKanaTemplateMetadata | null> => {
+					try {
+						return await this.repository.getAdminTemplate(templateId);
+					} catch (error) {
+						if (error instanceof HttpError && error.status === 404) return null;
+						throw error;
+					}
+				})
+			)
 		]);
 		return {
 			kind: 'question_set',
@@ -24,8 +46,8 @@ export class GetQuestionAdminEditorUseCase {
 			parentId,
 			record: item.data,
 			draft: item.draft,
-			catalog,
-			templates
+			targetTitle,
+			templates: templates.filter((template) => template !== null)
 		};
 	}
 }

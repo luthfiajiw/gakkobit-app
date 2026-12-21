@@ -57,13 +57,43 @@ describe('admin content ordering', () => {
 });
 
 describe('admin editor and catalog loading', () => {
-	it('loads new courses with levels without downloading the catalog or a nonexistent resource', async () => {
+	it('opens new courses without fetching levels, catalog, or a nonexistent resource', async () => {
 		const repository = fixture();
 		const data = await new GetCourseAdminEditorUseCase(repository).exec('course', 'new', null);
 		expect(data.record).toBeNull();
-		expect(data.levels).toEqual([{ id: 'level', name: 'N5', is_active: true }]);
+		expect(repository.getAdminLevels).not.toHaveBeenCalled();
 		expect(repository.getAdminCatalog).not.toHaveBeenCalled();
 		expect(repository.getAdminContent).not.toHaveBeenCalled();
+	});
+
+	it('only resolves an explicitly selected module when opening a new lesson', async () => {
+		const repository = fixture();
+		const editor = new GetCourseAdminEditorUseCase(repository);
+		await editor.exec('lesson', 'new', null);
+		expect(repository.getAdminContent).not.toHaveBeenCalled();
+
+		repository.getAdminContent.mockResolvedValueOnce({ data: { title: 'Hiragana' }, draft: null });
+		await expect(editor.exec('lesson', 'new', 'module')).resolves.toMatchObject({
+			parentTitle: 'Hiragana'
+		});
+		expect(repository.getAdminContent).toHaveBeenCalledExactlyOnceWith('module', 'module');
+		expect(repository.getAdminCatalog).not.toHaveBeenCalled();
+	});
+
+	it('loads only the selected course and prerequisite when editing a module', async () => {
+		const repository = fixture();
+		repository.getAdminContent
+			.mockResolvedValueOnce({ data: { course_id: 'course', module_prerequisites: ['prerequisite'] }, draft: null })
+			.mockResolvedValueOnce({ data: { title: 'N5' }, draft: null })
+			.mockResolvedValueOnce({ data: { title: 'Hiragana' }, draft: null });
+		await expect(new GetCourseAdminEditorUseCase(repository).exec('module', 'module', null)).resolves.toMatchObject({
+			parentTitle: 'N5',
+			prerequisiteTitle: 'Hiragana'
+		});
+		expect(repository.getAdminContent.mock.calls).toEqual([
+			['module', 'module'], ['course', 'course'], ['module', 'prerequisite']
+		]);
+		expect(repository.getAdminCatalog).not.toHaveBeenCalled();
 	});
 
 	it('only requests the selected course catalog', async () => {
@@ -110,6 +140,46 @@ describe('admin content lifecycle', () => {
 			new ManageCourseAdminContentUseCase(repository).exec('save', 'course', 'new')
 		).rejects.toMatchObject({ status: 400 });
 		expect(repository.saveAdminContent).not.toHaveBeenCalled();
+	});
+
+	it('calculates a new lesson order at save time only when set to automatic', async () => {
+		const repository = fixture();
+		repository.getAdminContent.mockResolvedValue({ data: { course_id: 'course' }, draft: null });
+		repository.getAdminCatalog.mockResolvedValue({
+			courses: [],
+			modules: [],
+			lessons: [
+				{ id: 'first', module_id: 'module', title: 'First' },
+				{ id: 'other', module_id: 'other', title: 'Other' }
+			],
+			question_sets: []
+		});
+		const useCase = new ManageCourseAdminContentUseCase(repository);
+		const payload = { module_id: 'module', order_index: null };
+		await useCase.exec('save', 'lesson', 'new', payload);
+		await useCase.exec('save', 'lesson', 'new', { ...payload, order_index: 0 });
+		expect(repository.getAdminCatalog).toHaveBeenCalledExactlyOnceWith('course');
+		expect(repository.saveAdminContent.mock.calls).toEqual([
+			['lesson', null, { ...payload, order_index: 1 }],
+			['lesson', null, { ...payload, order_index: 0 }]
+		]);
+	});
+
+	it('assigns the next free order index in the selected course for a new module', async () => {
+		const repository = fixture();
+		repository.getAdminCatalog.mockResolvedValue({
+			courses: [],
+			modules: [{ id: 'existing', title: 'Hiragana', order_index: 3 }],
+			lessons: [],
+			question_sets: []
+		});
+		const useCase = new ManageCourseAdminContentUseCase(repository);
+		await useCase.exec('save', 'module', 'new', { course_id: 'course', order_index: null });
+		expect(repository.getAdminCatalog).toHaveBeenCalledExactlyOnceWith('course');
+		expect(repository.saveAdminContent).toHaveBeenCalledExactlyOnceWith('module', null, {
+			course_id: 'course',
+			order_index: 4
+		});
 	});
 
 	it('delegates archive/delete and restore independently', async () => {

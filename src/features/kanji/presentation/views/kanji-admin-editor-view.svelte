@@ -5,6 +5,8 @@
 	import { kanjiAdminRepository } from '$dependencies/kanji.dependency';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
+	import { createLazyOptionSearch } from '$lib/models/lazy-option-search';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -35,10 +37,9 @@
 
 	interface Props {
 		detail: AdminKanjiDetail;
-		radicals: KanjiRadical[];
 	}
 
-	let { detail: initialDetail, radicals }: Props = $props();
+	let { detail: initialDetail }: Props = $props();
 
 	let currentDetail = $state<AdminKanjiDetail>(untrack(() => initialDetail));
 	let draft = $state<KanjiAdminEditorDraft>(
@@ -49,6 +50,7 @@
 	let formError = $state<string | null>(null);
 	let fieldErrors = $state<Record<string, string>>({});
 	let savedNotice = $state<string | null>(null);
+	let pickedRadical = $state<AsyncSelectOption | null>(null);
 
 	let lastDetailKey = '';
 	$effect(() => {
@@ -57,16 +59,25 @@
 			lastDetailKey = key;
 			currentDetail = initialDetail;
 			draft = createKanjiAdminEditorDraft(initialDetail);
+			pickedRadical = null;
 		}
 	});
 
-	const radicalOptions = $derived([
-		{ value: '', label: 'Tidak dipilih' },
-		...radicals.map((rad) => ({
+	function radicalOption(rad: KanjiRadical) {
+		return {
 			value: String(rad.id),
 			label: `#${rad.id} ${rad.character}${rad.name_id ? ` — ${rad.name_id}` : ''} (${rad.stroke_count} goresan)`
-		}))
-	]);
+		};
+	}
+	const searchRadicals = createLazyOptionSearch(async () =>
+		(await kanjiAdminRepository.listRadicals()).map(radicalOption)
+	);
+	const selectedRadical = $derived.by(() => {
+		const id = draft.radicalId;
+		if (!id) return null;
+		if (pickedRadical?.value === id) return pickedRadical;
+		return currentDetail.radical ? radicalOption(currentDetail.radical) : { value: id, label: id };
+	});
 
 	function addManualExample() {
 		draft.manualExamples = [
@@ -278,13 +289,16 @@
 					</div>
 
 					<div class="space-y-1.5">
-						<Label for="kanji-radical">Radikal Kangxi</Label>
-						<ManagementSelect
-							aria-label="Radikal Kangxi"
-							value={draft.radicalId}
-							options={radicalOptions}
-							class="h-10 w-full bg-background"
-							onchange={(val: string) => (draft.radicalId = val)}
+						<ManagementAsyncSelect
+							id="kanji-radical"
+							label="Radikal Kangxi"
+							placeholder="Cari radikal..."
+							value={selectedRadical}
+							search={searchRadicals}
+							onValueChange={(option) => {
+								pickedRadical = option;
+								draft.radicalId = option?.value ?? '';
+							}}
 						/>
 						{#if fieldErrors.radical_id}
 							<p class="text-xs text-destructive">{fieldErrors.radical_id}</p>

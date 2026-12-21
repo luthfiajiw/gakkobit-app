@@ -4,6 +4,9 @@
 	import type { Pathname } from '$app/types';
 	import { toast } from 'svelte-sonner';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
+	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
+	import ListeningAdminVoiceSelect from '$features/listening/presentation/components/listening-admin-voice-select.svelte';
+	import { createListeningVoiceSearch } from '$features/listening/presentation/models/listening-voice-search';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -22,14 +25,12 @@
 		getAllowedMondaiTypes,
 		type JlptAdminOption,
 		type JlptAdminQuestionDetail,
-		type JlptAdminStimulusGroup,
 		type JlptMondaiType,
 		type JlptNarabekaeSlots,
 		type JlptQuestionLevel,
 		type JlptQuestionUsage,
 		type JlptScriptTurn,
-		type JlptSection,
-		type JlptVoiceInfo
+		type JlptSection
 	} from '../../domain/entities/jlpt.entity';
 	import {
 		createDefaultNarabekaeSlots,
@@ -45,11 +46,11 @@
 
 	interface Props {
 		detail: JlptAdminQuestionDetail | null;
-		voices: readonly JlptVoiceInfo[];
-		stimulusGroups: JlptAdminStimulusGroup[];
+		stimulusTitle: string | null;
 	}
 
-	let { detail, voices, stimulusGroups }: Props = $props();
+	let { detail, stimulusTitle }: Props = $props();
+	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
 
 	let currentId = $state<string | null>(null);
 	let version = $state(1);
@@ -57,7 +58,8 @@
 	let section = $state<JlptSection>('moji_goi');
 	let mondaiType = $state<JlptMondaiType>('kanji_yomi');
 	let usage = $state<JlptQuestionUsage>('mock');
-	let stimulusGroupId = $state<string>('');
+	let stimulusGroup = $state<AsyncSelectOption | null>(null);
+	let stimulusScope = '';
 	let promptText = $state('');
 	let promptHtml = $state('');
 	let narabekaeSlots = $state<JlptNarabekaeSlots>(createDefaultNarabekaeSlots());
@@ -93,7 +95,10 @@
 			section = detail.section;
 			mondaiType = detail.mondai_type;
 			usage = detail.usage;
-			stimulusGroupId = detail.stimulus_group_id ?? '';
+			stimulusGroup = detail.stimulus_group_id
+				? { value: detail.stimulus_group_id, label: stimulusTitle || detail.stimulus_group_id }
+				: null;
+			stimulusScope = `${detail.level}:${detail.section}`;
 			promptText = detail.prompt_text;
 			promptHtml = detail.prompt_html ?? '';
 			narabekaeSlots = detail.narabekae_slots
@@ -119,9 +124,6 @@
 	});
 
 	const allowedMondai = $derived(getAllowedMondaiTypes(level, section));
-	const filteredStimulusGroups = $derived(
-		stimulusGroups.filter((sg) => sg.level === level && sg.section === section)
-	);
 	const isChoukai = $derived(section === 'choukai');
 	const isSokuji = $derived(mondaiType === 'sokuji_outou');
 	const isNarabekae = $derived(mondaiType === 'narabekae');
@@ -139,14 +141,13 @@
 			mondaiType = nextMondai;
 			handleMondaiChange(nextMondai);
 		}
-		if (
-			stimulusGroupId &&
-			!stimulusGroups.some(
-				(sg) => sg.id === stimulusGroupId && sg.level === level && sg.section === section
-			)
-		) {
-			stimulusGroupId = '';
-		}
+		if (stimulusScope !== `${level}:${section}`) stimulusGroup = null;
+	}
+
+	async function searchStimulusGroups(search: string) {
+		if (level === 'KANA') return [];
+		const { items } = await jlptAdminRepository.listStimulusGroups({ search, level, section, page: 1, limit: 20 });
+		return items.map(({ id, title }) => ({ value: id, label: title }));
 	}
 
 	function handleMondaiChange(nextMondai: JlptMondaiType) {
@@ -216,7 +217,7 @@
 				section,
 				mondai_type: mondaiType,
 				usage,
-				stimulus_group_id: stimulusGroupId || null,
+				stimulus_group_id: stimulusGroup?.value ?? null,
 				prompt_text: promptText.trim(),
 				prompt_html: promptHtml.trim(),
 				narabekae_slots: isNarabekae ? narabekaeSlots : null,
@@ -377,19 +378,19 @@
 				</div>
 
 				<div class="sm:col-span-2">
-					<Label for="jlpt-stimulus">
-						Grup Stimulus (Opsional — Bacaan / Infografis / Audio Bersama)
-					</Label>
-					<select
-						id="jlpt-stimulus"
-						bind:value={stimulusGroupId}
-						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-					>
-						<option value="">Tanpa Grup Stimulus</option>
-						{#each filteredStimulusGroups as sg (sg.id)}
-							<option value={sg.id}>{sg.title}</option>
-						{/each}
-					</select>
+					{#key `${level}:${section}`}
+						<ManagementAsyncSelect
+							id="jlpt-stimulus"
+							label="Grup Stimulus (Opsional — Bacaan / Infografis / Audio Bersama)"
+							placeholder="Cari grup stimulus..."
+							value={stimulusGroup}
+							search={searchStimulusGroups}
+							onValueChange={(option) => {
+								stimulusGroup = option;
+								stimulusScope = `${level}:${section}`;
+							}}
+						/>
+					{/key}
 				</div>
 
 				<div>
@@ -543,7 +544,7 @@
 
 						<JlptTtsScriptEditor
 							bind:turns={audioScript}
-							{voices}
+							{searchVoices}
 							{audioMediaId}
 							{audioUrl}
 							canRender={Boolean(currentId)}
@@ -641,15 +642,13 @@
 									/>
 								</div>
 								<div>
-									<Label class="text-[11px] text-muted-foreground">Suara Opsi</Label>
-									<select
-										bind:value={opt.voice}
-										class="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
-									>
-										{#each voices as v (v.name)}
-											<option value={v.name}>{v.label}</option>
-										{/each}
-									</select>
+									<ListeningAdminVoiceSelect
+										id={`jlpt-option-voice-${idx}`}
+										label="Suara Opsi"
+										value={opt.voice}
+										onValueChange={(voice) => (opt.voice = voice)}
+										search={searchVoices}
+									/>
 								</div>
 							</div>
 							{#if opt.audio_url}

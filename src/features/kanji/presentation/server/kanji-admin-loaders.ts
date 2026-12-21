@@ -37,11 +37,7 @@ export function loadKanjiAdminList(event: ServerLoadEvent) {
 
 export function loadKanjiAdminEditor(id: string) {
 	return kanjiAdminLoad(async () => {
-		const [detail, radicals] = await Promise.all([
-			kanjiAdminRepository.getAdminDetail(id),
-			kanjiAdminRepository.listRadicals()
-		]);
-		return { detail, radicals };
+		return { detail: await kanjiAdminRepository.getAdminDetail(id) };
 	});
 }
 

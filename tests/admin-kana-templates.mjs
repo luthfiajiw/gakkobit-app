@@ -292,7 +292,10 @@ export async function testKanaTemplates({
 		.click();
 	await page.getByRole('option', { name: 'Writing', exact: true }).click();
 	await page.getByRole('button', { name: 'Tambah Soal', exact: true }).click();
-	await page.getByLabel('Template kana', { exact: true }).click();
+	const templateSelect = page.getByRole('combobox', { name: 'Template kana', exact: true });
+	await templateSelect.click();
+	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
+	await templateSelect.fill('カ');
 	await page.getByRole('option', { name: /katakana カ · ka \(test\)/ }).click();
 	const payload = JSON.parse(await page.locator('input[name="payload"]').inputValue());
 	assert.equal(

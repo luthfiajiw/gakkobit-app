@@ -1,7 +1,6 @@
 import { HttpError } from '$lib/http/http-error';
 import type { PaginationQueryOptions } from '$lib/models/pagination.model';
 import {
-	LISTENING_FALLBACK_VOICES,
 	type ListeningFurigana,
 	type ListeningMedia,
 	type ListeningScriptTurn,
@@ -74,7 +73,6 @@ export const JLPT_MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const JLPT_MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 export const JLPT_DEFAULT_AUDIO_PAUSE_SEC = 10;
 export const JLPT_DEFAULT_VOICE = 'ja-JP-NanamiNeural';
-export const JLPT_FALLBACK_VOICES: readonly ListeningVoiceInfo[] = LISTENING_FALLBACK_VOICES;
 
 export type JlptFurigana = ListeningFurigana;
 export type JlptScriptTurn = ListeningScriptTurn;

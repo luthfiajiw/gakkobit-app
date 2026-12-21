@@ -24,11 +24,8 @@ export type QuestionAdminContentDetail = {
 };
 export type QuestionAdminContentAction = 'save' | 'publish' | 'remove' | 'restore';
 export type QuestionAdminMutationResult = { id?: string; archived?: boolean };
-export type QuestionCourseCatalog = Partial<
-	Record<'courses' | 'modules' | 'lessons', QuestionAdminRecord[]>
->;
 export interface QuestionCourseCatalogReader {
-	getCatalog(): Promise<QuestionCourseCatalog>;
+	getTitle(kind: 'lesson' | 'module', id: string): Promise<string | null>;
 }
 export type QuestionAdminEditorData = {
 	kind: 'question_set';
@@ -36,6 +33,6 @@ export type QuestionAdminEditorData = {
 	parentId: string | null;
 	record: QuestionAdminContentRecord | null;
 	draft: QuestionAdminContentRecord | null;
-	catalog: QuestionCourseCatalog;
+	targetTitle: string | null;
 	templates: QuestionKanaTemplateMetadata[];
 };

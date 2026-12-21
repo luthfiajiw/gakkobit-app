@@ -12,6 +12,5 @@
 <JlptAdminStimulusGroupsView
 	items={data.items}
 	meta={data.meta}
-	voices={data.voices}
 	filters={data.filters}
 />

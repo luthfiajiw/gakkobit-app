@@ -366,6 +366,13 @@ const api = createServer(async (request, response) => {
 					const q = search.toLowerCase();
 					items = items.filter((q) => q.title?.toLowerCase().includes(q));
 				}
+			} else {
+				const search = url.searchParams.get('search')?.toLowerCase();
+				if (search) {
+					items = items.filter(({ title, slug }) =>
+						`${title} ${slug}`.toLowerCase().includes(search)
+					);
+				}
 			}
 			const paginated = paginate(items, url);
 			data = paginated.data;
@@ -769,32 +776,32 @@ smoke: try {
 	assert.equal(fixtureLevel.price, 149000);
 	assert.deepEqual(fixtureLevel.points, ['Modul Hiragana lengkap', 'Simulasi Ujian JLPT N5']);
 	// One module prerequisite: hidden for entry content, search, replace, reload, publish and clear.
+	backendRequests = [];
 	await page.goto(`${origin}/admin/content/module/${modules[0].id}`, { waitUntil: 'networkidle' });
 	assert.equal(await page.title(), 'Edit Module | Admin - Gakkobit');
+	assert(!backendRequests.some((path) => path.startsWith('/api/v1/admin/catalog')));
 	const modulePicker = page.getByRole('combobox', { name: 'Prasyarat module', exact: true });
+	const moduleForm = page.locator('#course-content-form');
 	assert.equal(await modulePicker.count(), 0, 'Entry module hides its prerequisite picker');
 	await page.getByRole('checkbox', { name: 'Module awal (is_entry)', exact: true }).uncheck();
-	await modulePicker.click();
+	await modulePicker.fill('Hiragana');
+	await page.getByText('Tidak ada hasil.', { exact: true }).waitFor();
 	assert.equal(
 		await page.getByRole('option', { name: /Hiragana/ }).count(),
 		0,
 		'Cannot select self'
 	);
-	await page.getByPlaceholder('Cari prasyarat...').fill('Tidak ada');
-	await page.getByText('Prasyarat tidak ditemukan.', { exact: true }).waitFor();
-	await page.getByPlaceholder('Cari prasyarat...').fill('Katakana');
+	await modulePicker.fill('Katakana');
 	await page.getByRole('option', { name: /Katakana/ }).waitFor();
-	await page.getByPlaceholder('Cari prasyarat...').press('ArrowDown');
-	await page.getByPlaceholder('Cari prasyarat...').press('Enter');
-	await modulePicker.filter({ hasText: 'Katakana' }).waitFor();
+	await modulePicker.press('Enter');
+	await moduleForm.getByText('Katakana', { exact: true }).waitFor();
 	assert.deepEqual(
 		JSON.parse(await page.locator('input[name="payload"]').inputValue()).module_prerequisites,
 		[modules[1].id]
 	);
-	await modulePicker.click();
-	await page.getByPlaceholder('Cari prasyarat...').fill('Kanji');
+	await modulePicker.fill('Kanji');
 	await page.getByRole('option', { name: /Kanji/ }).click();
-	await modulePicker.filter({ hasText: 'Kanji' }).waitFor();
+	await moduleForm.getByText('Kanji', { exact: true }).waitFor();
 	assert.deepEqual(
 		JSON.parse(await page.locator('input[name="payload"]').inputValue()).module_prerequisites,
 		[modules[2].id],
@@ -802,22 +809,21 @@ smoke: try {
 	);
 	await modulePicker.click();
 	await page.screenshot({ path: join(screenshotDir, 'module-prerequisites.png'), fullPage: true });
-	await page.getByPlaceholder('Cari prasyarat...').press('Escape');
+	await modulePicker.press('Escape');
 	await page.getByRole('button', { name: 'Simpan Draft', exact: true }).click();
 	await page.getByRole('status').filter({ hasText: 'Draft berhasil disimpan.' }).waitFor();
 	await page.waitForLoadState('networkidle');
 	assert.deepEqual(drafts.get(modules[0].id).module_prerequisites, [modules[2].id]);
 	assert.deepEqual(modules[0].module_prerequisites, [], 'Draft must not change live prerequisites');
 	await page.reload({ waitUntil: 'networkidle' });
-	await modulePicker.filter({ hasText: 'Kanji' }).waitFor();
+	await moduleForm.getByText('Kanji', { exact: true }).waitFor();
 	assert.equal(await page.getByRole('checkbox', { name: /Module awal/ }).isChecked(), false);
 	await page.getByRole('button', { name: 'Terbitkan Perubahan', exact: true }).click();
 	await page.getByRole('status').filter({ hasText: 'Konten berhasil diterbitkan.' }).waitFor();
 	await page.waitForLoadState('networkidle');
 	assert.deepEqual(modules[0].module_prerequisites, [modules[2].id]);
 	assert.equal(modules[0].is_entry, false);
-	await modulePicker.click();
-	await page.getByRole('option', { name: 'Tanpa prasyarat', exact: true }).click();
+	await page.getByRole('button', { name: 'Kosongkan pilihan Prasyarat module', exact: true }).click();
 	await page.getByRole('button', { name: 'Simpan Draft', exact: true }).click();
 	await page.getByRole('status').filter({ hasText: 'Draft berhasil disimpan.' }).waitFor();
 	await page.waitForLoadState('networkidle');
@@ -825,7 +831,7 @@ smoke: try {
 	await page.getByRole('status').filter({ hasText: 'Konten berhasil diterbitkan.' }).waitFor();
 	await page.waitForLoadState('networkidle');
 	assert.deepEqual(modules[0].module_prerequisites, []);
-	await modulePicker.click();
+	await modulePicker.fill('Katakana');
 	await page.getByRole('option', { name: /Katakana/ }).click();
 	await page.getByRole('checkbox', { name: 'Module awal (is_entry)', exact: true }).check();
 	assert.equal(await modulePicker.count(), 0);
@@ -841,6 +847,56 @@ smoke: try {
 	await page.waitForLoadState('networkidle');
 	assert.equal(modules[0].is_entry, true);
 	assert.deepEqual(modules[0].module_prerequisites, []);
+	// New editors search only after typing, and clearing the input resets the results.
+	const courseReferenceRequests = () =>
+		backendRequests.filter(
+			(path) =>
+				/\/admin\/(catalog|lessons|modules)(?:[/?]|$)/.test(path) &&
+				path !== '/api/v1/admin/lessons/preview'
+		);
+	backendRequests = [];
+	await page.goto(`${origin}/admin/content/question_set/new`, { waitUntil: 'networkidle' });
+	const questionLesson = page.getByRole('combobox', { name: 'Lesson', exact: true });
+	await questionLesson.click();
+	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
+	await questionLesson.fill('baris-0');
+	await page.getByRole('option', { name: lessons[0].title, exact: true }).waitFor();
+	assert.deepEqual(courseReferenceRequests(), ['/api/v1/admin/lessons?page=1&limit=20&search=baris-0']);
+	await questionLesson.fill('');
+	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
+	assert.equal(await page.getByRole('option', { name: lessons[0].title, exact: true }).count(), 0);
+	await questionLesson.fill('Baris A');
+	await page.getByRole('option', { name: lessons[0].title, exact: true }).click();
+	await page.getByText(lessons[0].title, { exact: true }).waitFor();
+	assert.equal(
+		JSON.parse(await page.locator('#question-set-form input[name="payload"]').inputValue())
+			.lesson_id,
+		lessons[0].id
+	);
+
+	backendRequests = [];
+	await page.goto(`${origin}/admin/content/lesson/new`, { waitUntil: 'networkidle' });
+	const lessonModule = page.getByRole('combobox', { name: 'Module', exact: true });
+	await lessonModule.click();
+	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
+	await lessonModule.fill('Hiragana');
+	await page.getByRole('option', { name: 'Hiragana', exact: true }).click();
+	assert.deepEqual(courseReferenceRequests(), ['/api/v1/admin/modules?page=1&limit=20&search=Hiragana']);
+	assert.equal(
+		JSON.parse(await page.locator('#course-content-form input[name="payload"]').inputValue())
+			.module_id,
+		modules[0].id
+	);
+	const newLessonPrerequisite = page.getByRole('combobox', { name: 'Prasyarat lesson', exact: true });
+	await newLessonPrerequisite.fill('Baris A');
+	await page.getByRole('option', { name: lessons[0].title, exact: true }).click();
+	const lessonPayload = page.locator('#course-content-form input[name="payload"]');
+	assert.deepEqual(JSON.parse(await lessonPayload.inputValue()).lesson_prerequisites, [
+		lessons[0].id
+	]);
+	await page.getByRole('button', { name: 'Kosongkan pilihan Prasyarat lesson', exact: true }).click();
+	assert.deepEqual(JSON.parse(await lessonPayload.inputValue()).lesson_prerequisites, []);
+
 	// Existing lesson prerequisite is cleared when entry content is saved and published.
 	await page.goto(`${origin}/admin/content/lesson/${lessons[1].id}`, { waitUntil: 'networkidle' });
 	assert.equal(await page.title(), 'Edit Lesson | Admin - Gakkobit');
@@ -852,8 +908,9 @@ smoke: try {
 	);
 	await closeLessonEditor(page);
 	const lessonPicker = page.getByRole('combobox', { name: 'Prasyarat lesson', exact: true });
-	await lessonPicker.filter({ hasText: 'Baris A' }).waitFor();
-	await lessonPicker.click();
+	await page.getByText(lessons[0].title, { exact: true }).waitFor();
+	await lessonPicker.fill('Baris');
+	await page.getByRole('option', { name: /Baris A/ }).waitFor();
 	assert.equal(await page.getByRole('option', { name: /Baris KA/ }).count(), 0);
 	await page.getByRole('option', { name: /Baris A/ }).click();
 	await page.getByRole('checkbox', { name: 'Lesson awal (is_entry)', exact: true }).check();
@@ -972,7 +1029,7 @@ smoke: try {
 	await closeLessonEditor(page);
 	assert.equal(await lessonPicker.count(), 0, 'Entry lesson hides picker on mobile too');
 	await page.getByRole('checkbox', { name: 'Lesson awal (is_entry)', exact: true }).uncheck();
-	await page.getByRole('combobox', { name: 'Prasyarat lesson', exact: true }).click();
+	await lessonPicker.fill('Baris');
 	await page.getByRole('option', { name: /Baris A/ }).waitFor();
 	assert(
 		await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

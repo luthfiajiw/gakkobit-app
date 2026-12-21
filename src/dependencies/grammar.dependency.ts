@@ -10,3 +10,8 @@ const repository = new GrammarRepositoryImpl(new GrammarSource(requestFetch));
 
 export const grammarRepository: GrammarRepository = repository;
 export const grammarAdminRepository: GrammarAdminRepository = repository;
+
+export async function searchGrammarAdminTopics(search: string) {
+	const { items } = await grammarAdminRepository.listAdminTopics({ search, page: 1, limit: 20 });
+	return items.map(({ id, level, title }) => ({ value: id, label: `[${level}] ${title}` }));
+}

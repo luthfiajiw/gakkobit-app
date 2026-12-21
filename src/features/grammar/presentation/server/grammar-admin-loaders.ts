@@ -28,19 +28,26 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 
 	return grammarAdminLoad(async () => {
 		if (tab === 'points') {
-			const [pointsResult, allTopicsResult] = await Promise.all([
+			const [pointsResult, selectedTopic] = await Promise.all([
 				grammarAdminRepository.listAdminPoints({
 					...params,
 					level,
 					topic_id: topicId,
 					status
 				}),
-				grammarAdminRepository.listAdminTopics({ limit: 100, page: 1, status: 'all' })
+				topicId
+					? grammarAdminRepository.getAdminTopic(topicId).catch((cause) => {
+							if (cause instanceof HttpError && (cause.status === 400 || cause.status === 404))
+								return null;
+							throw cause;
+						})
+					: null
 			]);
 			return {
 				tab,
-				topics: allTopicsResult.items,
-				topicsMeta: allTopicsResult.meta,
+				topics: [],
+				topicsMeta: undefined,
+				selectedTopic,
 				points: pointsResult.items,
 				pointsMeta: pointsResult.meta
 			};
@@ -55,6 +62,7 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 			tab,
 			topics: topicsResult.items,
 			topicsMeta: topicsResult.meta,
+			selectedTopic: null,
 			points: [],
 			pointsMeta: undefined
 		};
@@ -64,7 +72,11 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 export function loadGrammarAdminTopicEditor(id: string) {
 	return grammarAdminLoad(async () => {
 		if (id === 'new') {
-			const list = await grammarAdminRepository.listAdminTopics({ limit: 100, page: 1, status: 'all' });
+			const list = await grammarAdminRepository.listAdminTopics({
+				limit: 100,
+				page: 1,
+				status: 'all'
+			});
 			const nextOrder = Math.max(0, ...list.items.map((item) => item.order_index)) + 1;
 			return { topic: null, nextOrder };
 		}
@@ -75,24 +87,6 @@ export function loadGrammarAdminTopicEditor(id: string) {
 
 export function loadGrammarAdminPointEditor(id: string) {
 	return grammarAdminLoad(async () => {
-		const [topicsRes, allPointsRes] = await Promise.all([
-			grammarAdminRepository.listAdminTopics({ limit: 100, page: 1, status: 'all' }),
-			grammarAdminRepository.listAdminPoints({ limit: 100, page: 1, status: 'all' })
-		]);
-
-		if (id === 'new') {
-			return {
-				point: null,
-				topics: topicsRes.items,
-				allPoints: allPointsRes.items
-			};
-		}
-
-		const point = await grammarAdminRepository.getAdminPoint(id);
-		return {
-			point,
-			topics: topicsRes.items,
-			allPoints: allPointsRes.items.filter((item) => item.id !== point.id)
-		};
+		return { point: id === 'new' ? null : await grammarAdminRepository.getAdminPoint(id) };
 	});
 }

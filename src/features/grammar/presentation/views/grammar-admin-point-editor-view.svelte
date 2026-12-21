@@ -3,10 +3,11 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { untrack } from 'svelte';
-	import { grammarAdminRepository } from '$dependencies/grammar.dependency';
+	import { grammarAdminRepository, searchGrammarAdminTopics } from '$dependencies/grammar.dependency';
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -16,8 +17,7 @@
 		GRAMMAR_LEVELS,
 		GrammarApiError,
 		type AdminGrammarPointDetail,
-		type AdminGrammarPointSummary,
-		type AdminGrammarTopic
+		type GrammarRelatedPointSummary
 	} from '../../domain/entities/grammar.entity';
 	import {
 		buildGrammarPointPayload,
@@ -38,20 +38,16 @@
 
 	interface Props {
 		point: AdminGrammarPointDetail | null;
-		topics: AdminGrammarTopic[];
-		allPoints: AdminGrammarPointSummary[];
 	}
 
-	let { point: initialPoint, topics, allPoints }: Props = $props();
+	let { point: initialPoint }: Props = $props();
 
 	let currentPoint = $state<AdminGrammarPointDetail | null>(untrack(() => initialPoint));
 	let draft = $state<GrammarAdminPointDraft>(
-		createGrammarPointDraft(
-			untrack(() => initialPoint),
-			untrack(() => topics[0]?.id ?? '')
-		)
+		createGrammarPointDraft(untrack(() => initialPoint), '')
 	);
-	let relatedSearch = $state('');
+	let pickedTopic = $state<AsyncSelectOption | null>(null);
+	let pickedRelated = $state<AsyncSelectOption[]>([]);
 	let saving = $state(false);
 	let conflictError = $state<string | null>(null);
 	let formError = $state<string | null>(null);
@@ -64,30 +60,31 @@
 		if (key !== lastKey) {
 			lastKey = key;
 			currentPoint = initialPoint;
-			draft = createGrammarPointDraft(initialPoint, topics[0]?.id ?? '');
+			draft = createGrammarPointDraft(initialPoint, '');
+			pickedTopic = null;
+			pickedRelated = [];
 		}
 	});
 
-	const filteredRelatedChoices = $derived.by(() => {
-		const q = relatedSearch.trim().toLowerCase();
-		const list = allPoints.filter((item) => item.id !== currentPoint?.id);
-		if (!q) return list.slice(0, 20);
-		return list
-			.filter(
-				(item) =>
-					item.pattern.toLowerCase().includes(q) ||
-					item.meaning_short.toLowerCase().includes(q) ||
-					item.level.toLowerCase().includes(q)
-			)
-			.slice(0, 20);
+	function relatedOption({ id, level, pattern, meaning_short }: GrammarRelatedPointSummary) {
+		return { value: id, label: `[${level}] ${pattern} — ${meaning_short}` };
+	}
+	const selectedTopic = $derived.by(() => {
+		const id = draft.topicId;
+		if (!id) return null;
+		if (pickedTopic?.value === id) return pickedTopic;
+		return { value: id, label: currentPoint?.topic_title || id };
 	});
-
-	function toggleRelatedPoint(id: string) {
-		if (draft.relatedPointIds.includes(id)) {
-			draft.relatedPointIds = draft.relatedPointIds.filter((item) => item !== id);
-		} else {
-			draft.relatedPointIds = [...draft.relatedPointIds, id];
-		}
+	const relatedOptions = $derived(
+		draft.relatedPointIds.map((id) => {
+			const stored = currentPoint?.related_points?.find((point) => point.id === id);
+			return pickedRelated.find((option) => option.value === id) ??
+				(stored ? relatedOption(stored) : { value: id, label: id });
+		})
+	);
+	async function searchRelated(search: string) {
+		const { items } = await grammarAdminRepository.listAdminPoints({ search, page: 1, limit: 20 });
+		return items.filter((point) => point.id !== currentPoint?.id).map(relatedOption);
 	}
 
 	function addFormulaRow() {
@@ -211,13 +208,16 @@
 			<Card.Content class="flex flex-col gap-5 pt-5">
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 					<div class="space-y-1.5 sm:col-span-2">
-						<Label for="point-topic">Bab Tata Bahasa</Label>
-						<ManagementSelect
-							aria-label="Bab Tata Bahasa"
-							value={draft.topicId}
-							options={topics.map((t) => ({ value: t.id, label: `[${t.level}] ${t.title}` }))}
-							class="h-10 w-full bg-background"
-							onchange={(val: string) => (draft.topicId = val)}
+						<ManagementAsyncSelect
+							id="point-topic"
+							label="Bab Tata Bahasa"
+							placeholder="Cari bab..."
+							value={selectedTopic}
+							search={searchGrammarAdminTopics}
+							onValueChange={(option) => {
+								pickedTopic = option;
+								draft.topicId = option?.value ?? '';
+							}}
 						/>
 						{#if fieldErrors.topic_id}
 							<p class="text-xs text-destructive">{fieldErrors.topic_id}</p>
@@ -451,33 +451,21 @@
 				</Card.Title>
 			</Card.Header>
 			<Card.Content class="flex flex-col gap-3 pt-4">
-				<Input
-					type="search"
+				<ManagementAsyncSelect
+					id="point-related"
+					label="Cari dan pilih pola terkait"
 					placeholder="Cari pola terkait..."
-					bind:value={relatedSearch}
-					class="max-w-sm"
+					multiple
+					value={relatedOptions}
+					search={searchRelated}
+					onValueChange={(options) => {
+						pickedRelated = options;
+						draft.relatedPointIds = options.map((option) => option.value);
+					}}
 				/>
 				{#if fieldErrors.related_point_ids}
 					<p class="text-xs text-destructive">{fieldErrors.related_point_ids}</p>
 				{/if}
-				<div class="flex flex-wrap gap-2">
-					{#each filteredRelatedChoices as choice (choice.id)}
-						{@const selected = draft.relatedPointIds.includes(choice.id)}
-						<button
-							type="button"
-							aria-pressed={selected}
-							onclick={() => toggleRelatedPoint(choice.id)}
-							class={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-								selected
-									? 'border-primary bg-primary text-primary-foreground'
-									: 'border-border bg-card text-foreground hover:border-primary/40'
-							}`}
-						>
-							<span class="font-bold" lang="ja">{choice.pattern}</span>
-							<span class="opacity-80">({choice.level})</span>
-						</button>
-					{/each}
-				</div>
 			</Card.Content>
 		</Card.Root>
 

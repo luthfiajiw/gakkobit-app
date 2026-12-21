@@ -13,6 +13,7 @@
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import { createListeningVoiceSearch } from '$features/listening/presentation/models/listening-voice-search';
 	import {
 		JLPT_LEVELS,
 		JLPT_MAX_IMAGE_BYTES,
@@ -21,8 +22,7 @@
 		type JlptAdminStimulusGroup,
 		type JlptLevel,
 		type JlptScriptTurn,
-		type JlptSection,
-		type JlptVoiceInfo
+		type JlptSection
 	} from '../../domain/entities/jlpt.entity';
 	import { sanitizeScriptTurns } from '../models/jlpt-admin.model';
 	import JlptTtsScriptEditor from '../components/jlpt-tts-script-editor.svelte';
@@ -31,7 +31,6 @@
 	interface Props {
 		items: JlptAdminStimulusGroup[];
 		meta: PaginationMeta;
-		voices: readonly JlptVoiceInfo[];
 		filters: {
 			level: string;
 			section: string;
@@ -39,7 +38,8 @@
 		};
 	}
 
-	let { items, meta, voices, filters }: Props = $props();
+	let { items, meta, filters }: Props = $props();
+	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
 
 	let filterLevel = $state('');
 	let filterSection = $state('');
@@ -311,7 +311,7 @@
 					{#if section === 'choukai'}
 						<JlptTtsScriptEditor
 							bind:turns={audioScript}
-							{voices}
+							{searchVoices}
 							{audioMediaId}
 							{audioUrl}
 							canRender={Boolean(editingId)}

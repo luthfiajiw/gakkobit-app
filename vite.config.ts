@@ -16,6 +16,7 @@ export default defineConfig({
 			'@tanstack/svelte-table',
 			'lucide-svelte',
 			'svelte-dnd-action',
+			'svelte-select',
 			'tailwind-merge',
 			'tailwind-variants',
 			'codemirror',

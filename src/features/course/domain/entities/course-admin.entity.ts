@@ -70,8 +70,9 @@ export type CourseAdminEditorData = {
 	parentId: string | null;
 	record: CourseAdminContentRecord | null;
 	draft: CourseAdminContentRecord | null;
-	catalog: Partial<CourseAdminCatalog>;
-	levels: CourseAdminContentRecord[];
+	parentTitle?: string | null;
+	levelName?: string | null;
+	prerequisiteTitle?: string | null;
 };
 export type CourseAdminMutationResult = { id?: string };
 export type CourseAdminLessonContent = { content: string; tips: string; [key: string]: unknown };

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select';
+	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
+	import { questionKanaTemplatesUseCase } from '$dependencies/question.dependency';
 	import * as RadioGroup from '$lib/components/ui/radio-group';
 	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { Input } from '$lib/components/ui/input';
@@ -18,12 +19,21 @@
 		templates: QuestionKanaTemplateMetadata[];
 	} = $props();
 	const id = $props.id();
-	const templateItems = $derived(
-		templates.map((template) => ({
+	let pickedTemplates = $state<Record<string, string>>({});
+	function templateOption(template: QuestionKanaTemplateMetadata): AsyncSelectOption {
+		return {
 			value: String(template.id),
 			label: `${template.script} ${template.character} · ${template.romaji} (${template.source_version})`
-		}))
-	);
+		};
+	}
+	const templateLabels = $derived(Object.fromEntries(templates.map((template) => {
+		const option = templateOption(template);
+		return [option.value, option.label];
+	})));
+	async function searchTemplates(search: string) {
+		const { items } = await questionKanaTemplatesUseCase.list({ page: 1, limit: 20, search });
+		return items.map(templateOption);
+	}
 	function addQuestion() {
 		questions.push({
 			question_type: skill === 'reading' ? 'multiple_choice' : 'stroke_writing',
@@ -82,26 +92,18 @@
 				</label>
 			</div>
 			{#if skill === 'writing'}
-				<div class="text-sm">
-					<label for={`${id}-template-${i}`}>Template kana</label>
-					<Select.Root
-						type="single"
-						items={templateItems}
-						value={question.stroke_template_id ?? ''}
-						onValueChange={(value) => (question.stroke_template_id = value || null)}
-						allowDeselect={false}
-					>
-						<Select.Trigger id={`${id}-template-${i}`} class="mt-2 w-full">
-							<Select.Value placeholder="Pilih template" />
-						</Select.Trigger>
-						<Select.Content>
-							<Select.Item value="" label="Pilih template" />
-							{#each templateItems as template (template.value)}
-								<Select.Item value={template.value} label={template.label} />
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				</div>
+				{@const templateId = question.stroke_template_id}
+				<ManagementAsyncSelect
+					id={`${id}-template-${i}`}
+					label="Template kana"
+					placeholder="Cari template kana..."
+					value={templateId ? { value: templateId, label: pickedTemplates[templateId] ?? templateLabels[templateId] ?? templateId } : null}
+					search={searchTemplates}
+					onValueChange={(option) => {
+						if (option) pickedTemplates[option.value] = option.label;
+						question.stroke_template_id = option?.value ?? null;
+					}}
+				/>
 				<label class="flex items-center gap-2 text-sm">
 					<Checkbox bind:checked={question.show_writing_guide} />
 					Tampilkan panduan goresan

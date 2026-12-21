@@ -21,17 +21,11 @@
 	import { ArrowLeft } from 'lucide-svelte';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';
+	import { searchCourseAdminReferences } from '$dependencies/course.dependency';
 
 	let { data, form }: { data: QuestionAdminEditorData; form?: ManagementFormResult } = $props();
-	const modules = $derived(data.catalog.modules ?? []);
-	const lessons = $derived(data.catalog.lessons ?? []);
 	const templates = $derived(data.templates ?? []);
-	const moduleOptions = $derived(
-		modules.map((module) => ({ value: String(module.id), label: module.title }))
-	);
-	const lessonOptions = $derived(
-		lessons.map((lesson) => ({ value: String(lesson.id), label: lesson.title }))
-	);
 	const kindOptions = [
 		{ value: 'practice', label: 'Latihan lesson' },
 		{ value: 'final_exam', label: 'Ujian module' }
@@ -47,6 +41,12 @@
 	const published = $derived(Boolean(live?.is_published));
 	// The parent keys this component by resource, so each editor gets fresh form state.
 	let item = $state<QuestionAdminContentFormItem>(initialQuestionAdminContent(untrack(() => data)));
+	let selectedTarget = $state(
+		untrack(() => {
+			const id = item.kind === 'final_exam' ? item.module_id : item.lesson_id;
+			return id ? { value: id, label: data.targetTitle ?? id } : null;
+		})
+	);
 	let confirmDelete = $state(false);
 	let pendingAction = $state<'save' | 'publish' | null>(null);
 	function submitContent(action: 'save' | 'publish'): SubmitFunction {
@@ -76,14 +76,11 @@
 		item.questions = [];
 	}
 	function changeKind(next: string) {
+		if (item.kind === next) return;
 		item.kind = next;
-		if (next === 'practice') {
-			item.module_id = '';
-			item.lesson_id = String(lessons[0]?.id ?? '');
-		} else {
-			item.lesson_id = null;
-			item.module_id = String(modules[0]?.id ?? '');
-		}
+		selectedTarget = null;
+		item.module_id = '';
+		item.lesson_id = null;
 	}
 	function payload(): string {
 		return questionAdminContentPayload(item);
@@ -147,19 +144,29 @@
 					/>
 				</label>
 				{#if item.kind === 'practice'}
-					<label class="block text-sm font-medium">
-						Lesson
-						<ManagementSelect
-							bind:value={() => item.lesson_id ?? '', (value) => (item.lesson_id = value || null)}
-							options={lessonOptions}
-							class="mt-2"
-						/>
-					</label>
+					<ManagementAsyncSelect
+						id="question-set-lesson"
+						label="Lesson"
+						placeholder="Cari lesson..."
+						value={selectedTarget}
+						search={(query) => searchCourseAdminReferences('lesson', query)}
+						onValueChange={(option) => {
+							selectedTarget = option;
+							item.lesson_id = option?.value ?? null;
+						}}
+					/>
 				{:else}
-					<label class="block text-sm font-medium">
-						Module
-						<ManagementSelect bind:value={item.module_id} options={moduleOptions} class="mt-2" />
-					</label>
+					<ManagementAsyncSelect
+						id="question-set-module"
+						label="Module"
+						placeholder="Cari module..."
+						value={selectedTarget}
+						search={(query) => searchCourseAdminReferences('module', query)}
+						onValueChange={(option) => {
+							selectedTarget = option;
+							item.module_id = option?.value ?? '';
+						}}
+					/>
 				{/if}
 				<label class="block text-sm font-medium">
 					Skill

@@ -3,10 +3,11 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { grammarAdminRepository } from '$dependencies/grammar.dependency';
+	import { grammarAdminRepository, searchGrammarAdminTopics } from '$dependencies/grammar.dependency';
 	import { DataTable } from '$lib/components/data-table';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
@@ -24,11 +25,12 @@
 		tab: 'topics' | 'points';
 		topics: AdminGrammarTopic[];
 		topicsMeta?: PaginationMeta;
+		selectedTopic: AdminGrammarTopic | null;
 		points: AdminGrammarPointSummary[];
 		pointsMeta?: PaginationMeta;
 	}
 
-	let { tab, topics, topicsMeta, points, pointsMeta }: Props = $props();
+	let { tab, topics, topicsMeta, selectedTopic, points, pointsMeta }: Props = $props();
 
 	let busy = $state(false);
 	let errorMessage = $state('');
@@ -40,6 +42,14 @@
 	const currentLevel = $derived(page.url.searchParams.get('level') ?? 'all');
 	const currentStatus = $derived(page.url.searchParams.get('status') ?? 'all');
 	const currentTopicId = $derived(page.url.searchParams.get('topic_id') ?? 'all');
+	const topicFilterValue = $derived(
+		currentTopicId === 'all'
+			? null
+			: {
+					value: currentTopicId,
+					label: selectedTopic ? `[${selectedTopic.level}] ${selectedTopic.title}` : currentTopicId
+				}
+	);
 
 	const topicColumns = createGrammarAdminTopicsColumns((topic) => {
 		deletingPoint = null;
@@ -226,16 +236,17 @@
 							class="h-9 bg-background text-muted-foreground sm:w-36"
 							onchange={(val: string) => updateFilter('level', val)}
 						/>
-						<ManagementSelect
-							aria-label="Filter bab"
-							value={currentTopicId}
-							options={[
-								{ value: 'all', label: 'Semua bab' },
-								...topics.map((t) => ({ value: t.id, label: `[${t.level}] ${t.title}` }))
-							]}
-							class="h-9 bg-background text-muted-foreground sm:w-52"
-							onchange={(val: string) => updateFilter('topic_id', val)}
-						/>
+						<div class="w-full sm:w-52">
+							<ManagementAsyncSelect
+								id="grammar-topic-filter"
+								label="Filter bab"
+								hideLabel
+								placeholder="Cari bab..."
+								value={topicFilterValue}
+								search={searchGrammarAdminTopics}
+								onValueChange={(option) => updateFilter('topic_id', option?.value ?? 'all')}
+							/>
+						</div>
 						<ManagementSelect
 							aria-label="Filter status publikasi"
 							value={currentStatus}

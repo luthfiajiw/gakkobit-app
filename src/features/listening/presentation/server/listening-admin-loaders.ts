@@ -1,6 +1,5 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
 import { listeningAdminRepository } from '$dependencies/listening.dependency';
-import { LISTENING_FALLBACK_VOICES } from '$features/listening/domain/entities/listening.entity';
 import { HttpError } from '$lib/http/http-error';
 import { parsePaginationParams } from '$lib/models/pagination.model';
 
@@ -40,9 +39,6 @@ export function loadListeningAdminList(event: ServerLoadEvent) {
 
 export function loadListeningAdminEditor(id: string) {
 	return listeningAdminLoad(async () => {
-		const voicesRaw = await listeningAdminRepository.listVoices().catch(() => []);
-		const voices = voicesRaw.length > 0 ? voicesRaw : [...LISTENING_FALLBACK_VOICES];
-
 		if (id === 'new') {
 			const res = await listeningAdminRepository.listAdminSets({
 				page: 1,
@@ -50,9 +46,9 @@ export function loadListeningAdminEditor(id: string) {
 				status: 'all'
 			});
 			const nextOrder = Math.max(0, ...res.items.map((item) => item.order_index)) + 1;
-			return { detail: null, nextOrder, voices };
+			return { detail: null, nextOrder };
 		}
 		const detail = await listeningAdminRepository.getAdminSet(id);
-		return { detail, nextOrder: detail.order_index, voices };
+		return { detail, nextOrder: detail.order_index };
 	});
 }

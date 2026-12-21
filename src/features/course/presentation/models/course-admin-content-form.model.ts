@@ -8,7 +8,7 @@ export type CourseAdminContentFormItem = {
 	title: string;
 	description: string;
 	thumbnail_url: string;
-	order_index: number;
+	order_index: number | undefined;
 	is_mandatory: boolean;
 	is_entry: boolean;
 	module_prerequisites: string[];
@@ -18,10 +18,6 @@ export type CourseAdminContentFormItem = {
 };
 
 export function initialCourseAdminContent(data: CourseAdminEditorData): CourseAdminContentFormItem {
-	const courses = data.catalog.courses ?? [];
-	const modules = data.catalog.modules ?? [];
-	const lessons = data.catalog.lessons ?? [];
-	const levels = data.levels;
 	const source = (data.draft ?? data.record ?? {}) as Record<string, unknown>;
 	const rawContent =
 		source.content && typeof source.content === 'object' && !Array.isArray(source.content)
@@ -29,27 +25,27 @@ export function initialCourseAdminContent(data: CourseAdminEditorData): CourseAd
 			: {};
 	return {
 		id: source.id as string | undefined,
-		level_id: String(source.level_id ?? levels[0]?.id ?? ''),
+		level_id: String(source.level_id ?? data.record?.level_id ?? ''),
 		course_id: String(
-			source.course_id ?? (data.kind === 'module' ? data.parentId : null) ?? courses[0]?.id ?? ''
+			source.course_id ??
+				data.record?.course_id ??
+				(data.kind === 'module' ? data.parentId : null) ??
+				''
 		),
 		module_id: String(
-			source.module_id ?? (data.kind === 'lesson' ? data.parentId : null) ?? modules[0]?.id ?? ''
+			source.module_id ??
+				data.record?.module_id ??
+				(data.kind === 'lesson' ? data.parentId : null) ??
+				''
 		),
 		slug: String(source.slug ?? ''),
 		title: String(source.title ?? ''),
 		description: String(source.description ?? ''),
 		thumbnail_url: String(source.thumbnail_url ?? ''),
-		order_index: Number(
-			source.order_index ??
-				(data.kind === 'module'
-					? modules.filter((module) => module.course_id === (data.parentId ?? courses[0]?.id))
-							.length
-					: data.kind === 'lesson'
-						? lessons.filter((lesson) => lesson.module_id === (data.parentId ?? modules[0]?.id))
-								.length
-						: 0)
-		),
+		order_index:
+			data.kind !== 'course' && data.id === 'new'
+				? undefined
+				: Number(source.order_index ?? data.record?.order_index ?? 0),
 		is_mandatory: Boolean(source.is_mandatory ?? true),
 		is_entry: Boolean(source.is_entry ?? false),
 		module_prerequisites: (

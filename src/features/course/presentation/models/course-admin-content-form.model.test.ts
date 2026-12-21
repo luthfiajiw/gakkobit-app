@@ -8,8 +8,6 @@ describe('admin prerequisites in editor drafts', () => {
 		kind: 'module',
 		id: 'module-id',
 		parentId: null,
-		catalog: {},
-		levels: [],
 		record: {
 			module_prerequisites: ['required-module'],
 			lesson_prerequisites: ['required-lesson'],

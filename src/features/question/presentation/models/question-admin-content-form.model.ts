@@ -35,16 +35,14 @@ export function initialQuestionAdminContent(
 	data: QuestionAdminEditorData
 ): QuestionAdminContentFormItem {
 	const source = (data.draft ?? data.record ?? {}) as Record<string, unknown>;
-	const modules = data.catalog.modules ?? [];
-	const lessons = data.catalog.lessons ?? [];
 	return {
 		id: source.id as string | undefined,
 		title: String(source.title ?? ''),
 		order_index: Number(source.order_index ?? 0),
-		module_id: String(source.module_id ?? modules[0]?.id ?? ''),
+		module_id: String(source.module_id ?? data.record?.module_id ?? ''),
 		kind: String(source.kind ?? 'practice'),
 		lesson_id:
-			(source.lesson_id as string | null) ?? (data.parentId || (lessons[0]?.id as string) || null),
+			((source.lesson_id ?? data.record?.lesson_id ?? data.parentId) as string | null) || null,
 		skill: String(source.skill ?? 'reading'),
 		passing_score: Number(source.passing_score ?? 80),
 		total_questions: source.total_questions == null ? null : Number(source.total_questions),

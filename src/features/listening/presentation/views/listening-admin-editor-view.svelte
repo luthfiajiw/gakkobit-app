@@ -6,6 +6,8 @@
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ListeningAdminVoiceSelect from '../components/listening-admin-voice-select.svelte';
+	import { createListeningVoiceSearch } from '../models/listening-voice-search';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -23,8 +25,7 @@
 		type AdminListeningSetDetail,
 		type ListeningItemType,
 		type ListeningLevel,
-		type ListeningQuestionPosition,
-		type ListeningVoiceInfo
+		type ListeningQuestionPosition
 	} from '../../domain/entities/listening.entity';
 	import {
 		buildListeningSetPayload,
@@ -56,20 +57,19 @@
 	interface Props {
 		detail: AdminListeningSetDetail | null;
 		nextOrder: number;
-		voices: ListeningVoiceInfo[];
 	}
 
-	let { detail: initialDetail, nextOrder, voices }: Props = $props();
+	let { detail: initialDetail, nextOrder }: Props = $props();
 
-	const availableVoices = $derived(voices.length > 0 ? voices : [...LISTENING_FALLBACK_VOICES]);
-	const defaultVoice = $derived(availableVoices[0]?.name ?? LISTENING_DEFAULT_VOICE);
+	const searchVoices = createListeningVoiceSearch(() => listeningAdminRepository.listVoices());
+	const defaultVoice = LISTENING_DEFAULT_VOICE;
 
 	let currentDetail = $state<AdminListeningSetDetail | null>(untrack(() => initialDetail));
 	let draft = $state<ListeningSetEditorDraft>(
 		listeningDetailToDraft(
 			untrack(() => initialDetail),
 			untrack(() => nextOrder),
-			untrack(() => (voices[0]?.name ?? LISTENING_DEFAULT_VOICE))
+			defaultVoice
 		)
 	);
 
@@ -121,8 +121,8 @@
 		const item = draft.items[itemIdx];
 		if (!item) return;
 		const nextVoice =
-			item.script.length % 2 === 1 && availableVoices[1]
-				? availableVoices[1].name
+			item.script.length % 2 === 1 && LISTENING_FALLBACK_VOICES[1]
+				? LISTENING_FALLBACK_VOICES[1].name
 				: defaultVoice;
 		const nextSpeaker = item.script.length === 0 ? 'Narator' : `Pembicara ${item.script.length + 1}`;
 		item.script.push(createEmptyScriptTurn(nextVoice, nextSpeaker));
@@ -745,20 +745,13 @@
 											</div>
 
 											<div class="space-y-1">
-												<Label for={`turn-voice-${itemIdx}-${turnIdx}`} class="text-xs">
-													Suara Azure TTS *
-												</Label>
-												<select
+												<ListeningAdminVoiceSelect
 													id={`turn-voice-${itemIdx}-${turnIdx}`}
-													bind:value={turn.voice}
-													class="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-												>
-													{#each availableVoices as v (v.name)}
-														<option value={v.name}>
-															{v.label} ({v.description})
-														</option>
-													{/each}
-												</select>
+													label="Suara Azure TTS *"
+													value={turn.voice}
+													onValueChange={(voice) => (turn.voice = voice)}
+													search={searchVoices}
+												/>
 												{#if fieldErrors[`items.${itemIdx}.script.${turnIdx}.voice`]}
 													<p class="text-xs text-destructive">
 														{fieldErrors[`items.${itemIdx}.script.${turnIdx}.voice`]}
@@ -951,20 +944,13 @@
 											</div>
 
 											<div class="space-y-1">
-												<Label for={`opt-voice-${itemIdx}-${optIdx}`} class="text-xs">
-													Suara Audio Opsi
-												</Label>
-												<select
+												<ListeningAdminVoiceSelect
 													id={`opt-voice-${itemIdx}-${optIdx}`}
-													bind:value={opt.voice}
-													class="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground"
-												>
-													{#each availableVoices as v (v.name)}
-														<option value={v.name}>
-															{v.label} ({v.gender === 'female' ? 'P' : 'L'})
-														</option>
-													{/each}
-												</select>
+													label="Suara Audio Opsi"
+													value={opt.voice}
+													onValueChange={(voice) => (opt.voice = voice)}
+													search={searchVoices}
+												/>
 											</div>
 										</div>
 

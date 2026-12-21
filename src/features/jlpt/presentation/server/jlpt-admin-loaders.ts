@@ -1,7 +1,6 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
 import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
 import {
-	JLPT_FALLBACK_VOICES,
 	type JlptAdminPackageDetail,
 	type JlptAdminQuestionDetail
 } from '$features/jlpt/domain/entities/jlpt.entity';
@@ -54,25 +53,18 @@ export function loadJlptAdminQuestions(event: ServerLoadEvent) {
 
 export function loadJlptAdminQuestionEditor(id: string) {
 	return jlptAdminLoad(async () => {
-		const [voicesRaw, stimulusRes] = await Promise.all([
-			jlptAdminRepository.listVoices().catch(() => []),
-			jlptAdminRepository.listStimulusGroups({ page: 1, limit: 100 }).catch(() => ({
-				items: [],
-				meta: { page: 1, limit: 100, total: 0, total_pages: 1 }
-			}))
-		]);
-		const voices = voicesRaw.length > 0 ? voicesRaw : [...JLPT_FALLBACK_VOICES];
-
-		let detail: JlptAdminQuestionDetail | null = null;
-		if (id !== 'new') {
-			detail = await jlptAdminRepository.getQuestion(id);
+		const detail: JlptAdminQuestionDetail | null =
+			id === 'new' ? null : await jlptAdminRepository.getQuestion(id);
+		let stimulusTitle = detail?.stimulus_group_title ?? null;
+		if (!stimulusTitle && detail?.stimulus_group_id) {
+			try {
+				stimulusTitle = (await jlptAdminRepository.getStimulusGroup(detail.stimulus_group_id))
+					.title;
+			} catch (cause) {
+				if (!(cause instanceof HttpError && cause.status === 404)) throw cause;
+			}
 		}
-
-		return {
-			detail,
-			voices,
-			stimulusGroups: stimulusRes.items
-		};
+		return { detail, stimulusTitle };
 	});
 }
 
@@ -83,19 +75,10 @@ export function loadJlptAdminStimulusGroups(event: ServerLoadEvent) {
 	const section = event.url.searchParams.get('section') || undefined;
 
 	return jlptAdminLoad(async () => {
-		const [res, voicesRaw] = await Promise.all([
-			jlptAdminRepository.listStimulusGroups({
-				...params,
-				level,
-				section
-			}),
-			jlptAdminRepository.listVoices().catch(() => [])
-		]);
-		const voices = voicesRaw.length > 0 ? voicesRaw : [...JLPT_FALLBACK_VOICES];
+		const res = await jlptAdminRepository.listStimulusGroups({ ...params, level, section });
 		return {
 			items: res.items,
 			meta: res.meta,
-			voices,
 			filters: {
 				level: level ?? '',
 				section: section ?? '',

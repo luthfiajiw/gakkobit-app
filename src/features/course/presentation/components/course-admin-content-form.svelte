@@ -20,23 +20,10 @@
 	import { courseAdminContentPayload } from '$features/course/domain/course-admin-content-policy';
 	import { ArrowLeft } from 'lucide-svelte';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';
-	import PrerequisiteCombobox from '$features/course/presentation/components/course-prerequisite-combobox.svelte';
-	import ManagementSelect from '$lib/components/management-select.svelte';
+	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';
+	import { searchCourseAdminLevels, searchCourseAdminReferences } from '$dependencies/course.dependency';
 
 	let { data, form }: { data: CourseAdminEditorData; form?: ManagementFormResult } = $props();
-	const courses = $derived(data.catalog.courses ?? []);
-	const lessons = $derived(data.catalog.lessons ?? []);
-	const modules = $derived(data.catalog.modules ?? []);
-	const levels = $derived(data.levels ?? []);
-	const levelOptions = $derived(
-		levels.map((level) => ({ value: String(level.id), label: String(level.name) }))
-	);
-	const courseOptions = $derived(
-		courses.map((course) => ({ value: String(course.id), label: course.title }))
-	);
-	const moduleOptions = $derived(
-		modules.map((module) => ({ value: String(module.id), label: module.title }))
-	);
 	const isNew = $derived(data.id === 'new');
 	const live = $derived(data.record as Record<string, unknown> | null);
 	const hasDraft = $derived(Boolean(data.draft));
@@ -44,6 +31,21 @@
 	const published = $derived(Boolean(live?.is_published));
 	// The parent keys this component by resource, so each editor gets fresh form state.
 	let item = $state<CourseAdminContentFormItem>(initialCourseAdminContent(untrack(() => data)));
+	let selectedParent = $state(
+		untrack(() => {
+			const id = data.kind === 'lesson' ? item.module_id : item.course_id;
+			return id ? { value: id, label: data.parentTitle ?? id } : null;
+		})
+	);
+	let selectedLevel = $state(untrack(() =>
+		item.level_id ? { value: item.level_id, label: data.levelName ?? item.level_id } : null
+	));
+	let selectedPrerequisite = $state(
+		untrack(() => {
+			const id = data.kind === 'lesson' ? item.lesson_prerequisites[0] : item.module_prerequisites[0];
+			return id ? { value: id, label: data.prerequisiteTitle ?? id } : null;
+		})
+	);
 	let confirmDelete = $state(false);
 	let pendingAction = $state<'save' | 'publish' | null>(null);
 	function submitContent(action: 'save' | 'publish'): SubmitFunction {
@@ -66,7 +68,17 @@
 		data.kind === 'course' ? 'Kursus' : data.kind === 'module' ? 'Module' : 'Lesson'
 	);
 	function payload(): string {
+		if (data.kind !== 'course' && isNew) {
+			return courseAdminContentPayload(data.kind, {
+				...item,
+				order_index: item.order_index ?? null
+			});
+		}
 		return courseAdminContentPayload(data.kind, item);
+	}
+	async function searchPrerequisites(query: string) {
+		const options = await searchCourseAdminReferences(data.kind === 'lesson' ? 'lesson' : 'module', query);
+		return options.filter((option) => option.value !== data.id);
 	}
 </script>
 
@@ -115,10 +127,17 @@
 					/>
 				</label>
 				{#if data.kind === 'course'}
-					<label class="block text-sm font-medium">
-						Level
-						<ManagementSelect bind:value={item.level_id} options={levelOptions} class="mt-2" />
-					</label>
+					<ManagementAsyncSelect
+						id="course-level"
+						label="Level"
+						placeholder="Cari level..."
+						value={selectedLevel}
+						search={searchCourseAdminLevels}
+						onValueChange={(option) => {
+							selectedLevel = option;
+							item.level_id = option?.value ?? '';
+						}}
+					/>
 					<label class="block text-sm font-medium">
 						Urutan
 						<Input bind:value={item.order_index} type="number" min="0" class="mt-2 h-10" />
@@ -128,13 +147,20 @@
 						<Input bind:value={item.thumbnail_url} type="url" class="mt-2 h-10" />
 					</label>
 				{:else if data.kind === 'module'}
-					<label class="block text-sm font-medium">
-						Kursus
-						<ManagementSelect bind:value={item.course_id} options={courseOptions} class="mt-2" />
-					</label>
+					<ManagementAsyncSelect
+						id="module-course"
+						label="Kursus"
+						placeholder="Cari kursus..."
+						value={selectedParent}
+						search={(query) => searchCourseAdminReferences('course', query)}
+						onValueChange={(option) => {
+							selectedParent = option;
+							item.course_id = option?.value ?? '';
+						}}
+					/>
 					<label class="block text-sm font-medium">
 						Urutan
-						<Input bind:value={item.order_index} type="number" min="0" class="mt-2 h-10" />
+						<Input bind:value={item.order_index} type="number" min="0" placeholder={isNew ? 'Otomatis' : undefined} class="mt-2 h-10" />
 					</label>
 					<label class="block text-sm font-medium">
 						Estimasi menit
@@ -156,14 +182,27 @@
 						<Checkbox bind:checked={item.is_entry} />
 						Module awal (is_entry)
 					</label>
-				{:else}
-					<label class="block text-sm font-medium">
-						Module
-						<ManagementSelect bind:value={item.module_id} options={moduleOptions} class="mt-2" />
-					</label>
-					<label class="block text-sm font-medium">
-						Urutan
-						<Input bind:value={item.order_index} type="number" min="0" class="mt-2 h-10" />
+			{:else}
+				<ManagementAsyncSelect
+					id="lesson-module"
+					label="Module"
+					placeholder="Cari module..."
+					value={selectedParent}
+					search={(query) => searchCourseAdminReferences('module', query)}
+					onValueChange={(option) => {
+						selectedParent = option;
+						item.module_id = option?.value ?? '';
+					}}
+				/>
+				<label class="block text-sm font-medium">
+					Urutan
+					<Input
+						bind:value={item.order_index}
+						type="number"
+						min="0"
+						placeholder={isNew ? 'Otomatis' : undefined}
+						class="mt-2 h-10"
+					/>
 					</label>
 				{/if}
 			</div>
@@ -173,31 +212,20 @@
 					Lesson awal (is_entry)
 				</label>
 			{/if}
-			{#if data.kind === 'module' && !item.is_entry}
-				<PrerequisiteCombobox
-					id="module-prerequisites"
-					label="Prasyarat module"
-					value={item.module_prerequisites[0] ?? ''}
-					onValueChange={(value) => (item.module_prerequisites = value ? [value] : [])}
-					options={modules
-						.filter((module) => module.id !== data.id)
-						.map((module) => ({
-							id: module.id,
-							label: `${courses.find((course) => course.id === module.course_id)?.title ?? 'Kursus'} / ${module.title}`
-						}))}
-				/>
-			{:else if data.kind === 'lesson' && !item.is_entry}
-				<PrerequisiteCombobox
-					id="lesson-prerequisites"
-					label="Prasyarat lesson"
-					value={item.lesson_prerequisites[0] ?? ''}
-					onValueChange={(value) => (item.lesson_prerequisites = value ? [value] : [])}
-					options={lessons
-						.filter((lesson) => lesson.id !== data.id)
-						.map((lesson) => ({
-							id: lesson.id,
-							label: `${modules.find((module) => module.id === lesson.module_id)?.title ?? 'Module'} / ${lesson.title}`
-						}))}
+			{#if data.kind !== 'course' && !item.is_entry}
+				<ManagementAsyncSelect
+					id={`${data.kind}-prerequisites`}
+					label={`Prasyarat ${data.kind}`}
+					placeholder="Cari prasyarat..."
+					description="Prasyarat yang dipilih harus diselesaikan sebelum materi ini dibuka. Kosongkan jika tidak diperlukan."
+					value={selectedPrerequisite}
+					search={searchPrerequisites}
+					onValueChange={(option) => {
+						selectedPrerequisite = option;
+						const ids = option ? [option.value] : [];
+						if (data.kind === 'lesson') item.lesson_prerequisites = ids;
+						else item.module_prerequisites = ids;
+					}}
 				/>
 			{/if}
 			{#if data.kind !== 'lesson'}

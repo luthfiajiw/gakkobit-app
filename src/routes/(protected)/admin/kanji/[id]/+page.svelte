@@ -10,4 +10,4 @@
 	<meta name="description" content="Edit detail kanji, arti Indonesia, contoh kata, dan publikasi." />
 </svelte:head>
 
-<KanjiAdminEditorView detail={data.detail} radicals={data.radicals} />
+<KanjiAdminEditorView detail={data.detail} />

@@ -4,18 +4,19 @@
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import ListeningAdminVoiceSelect from '$features/listening/presentation/components/listening-admin-voice-select.svelte';
+	import type { AsyncSelectOption } from '$lib/components/management-async-select.svelte';
 	import {
 		JLPT_DEFAULT_VOICE,
 		JLPT_MAX_AUDIO_BYTES,
-		type JlptScriptTurn,
-		type JlptVoiceInfo
+		type JlptScriptTurn
 	} from '../../domain/entities/jlpt.entity';
 	import { createDefaultScriptTurn } from '../models/jlpt-admin.model';
 	import { Plus, Sparkles, Trash2, Upload, Volume2 } from 'lucide-svelte';
 
 	interface Props {
 		turns: JlptScriptTurn[];
-		voices: readonly JlptVoiceInfo[];
+		searchVoices: (query: string) => Promise<AsyncSelectOption[]>;
 		audioMediaId?: string | null;
 		audioUrl?: string;
 		canRender?: boolean;
@@ -28,7 +29,7 @@
 
 	let {
 		turns = $bindable([]),
-		voices,
+		searchVoices,
 		audioMediaId = null,
 		audioUrl = '',
 		canRender = false,
@@ -41,10 +42,10 @@
 
 	let uploading = $state(false);
 	let uploadError = $state('');
+	const id = $props.id();
 
 	function addTurn() {
-		const defaultVoice = voices[0]?.name || JLPT_DEFAULT_VOICE;
-		turns = [...turns, createDefaultScriptTurn(defaultVoice)];
+		turns = [...turns, createDefaultScriptTurn(JLPT_DEFAULT_VOICE)];
 	}
 
 	function removeTurn(index: number) {
@@ -173,15 +174,13 @@
 								/>
 							</div>
 							<div class="sm:col-span-5">
-								<Label class="text-[11px] text-muted-foreground">Suara Azure</Label>
-								<select
-									bind:value={turn.voice}
-									class="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground"
-								>
-									{#each voices as v (v.name)}
-										<option value={v.name}>{v.label} — {v.description}</option>
-									{/each}
-								</select>
+								<ListeningAdminVoiceSelect
+									id={`${id}-voice-${idx}`}
+									label="Suara Azure"
+									value={turn.voice}
+									onValueChange={(voice) => (turn.voice = voice)}
+									search={searchVoices}
+								/>
 							</div>
 							<div class="sm:col-span-3">
 								<Label class="text-[11px] text-muted-foreground">Jeda (ms)</Label>

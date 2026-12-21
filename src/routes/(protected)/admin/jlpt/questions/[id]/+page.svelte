@@ -9,8 +9,6 @@
 	<title>{data.detail ? 'Edit Soal JLPT' : 'Tambah Soal JLPT'} - Admin Gakkobit</title>
 </svelte:head>
 
-<JlptAdminQuestionEditorView
-	detail={data.detail}
-	voices={data.voices}
-	stimulusGroups={data.stimulusGroups}
-/>
+{#key data.detail?.id ?? 'new'}
+	<JlptAdminQuestionEditorView detail={data.detail} stimulusTitle={data.stimulusTitle} />
+{/key}

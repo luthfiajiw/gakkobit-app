@@ -14,6 +14,7 @@
 	tab={data.tab}
 	topics={data.topics}
 	topicsMeta={data.topicsMeta}
+	selectedTopic={data.selectedTopic}
 	points={data.points}
 	pointsMeta={data.pointsMeta}
 />

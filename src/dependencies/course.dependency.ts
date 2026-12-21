@@ -10,13 +10,17 @@ import { GetPublicLevelsUseCase } from '$features/course/domain/usecases/get-pub
 import { ReorderCourseAdminContentUseCase } from '$features/course/domain/usecases/course-admin-reorder.usecase';
 import { PreviewCourseAdminLessonUseCase } from '$features/course/domain/usecases/course-admin-lesson-preview.usecase';
 import { ManageCourseAdminContentUseCase } from '$features/course/domain/usecases/course-admin-content.usecase';
-import { GetCourseAdminEditorUseCase } from '$features/course/domain/usecases/course-admin-editor.usecase';
+import {
+	GetCourseAdminEditorUseCase,
+	readCourseAdminTitle
+} from '$features/course/domain/usecases/course-admin-editor.usecase';
 import { GetCourseAdminDetailUseCase } from '$features/course/domain/usecases/course-admin-detail.usecase';
 import { GetCourseAdminContentListUseCase } from '$features/course/domain/usecases/course-admin-content-list.usecase';
 import { GetCourseAdminCatalogUseCase } from '$features/course/domain/usecases/course-admin-catalog.usecase';
 import { requestFetch } from '#request-fetch';
 import { CourseRepositoryImpl } from '$features/course/data/repositories/course.repository.impl';
 import { CourseSource } from '$features/course/data/sources/course.source';
+import type { CourseAdminContentKind } from '$features/course/domain/entities/course-admin.entity';
 import { GetListCoursesUseCase } from '$features/course/domain/usecases/get-list-courses.usecase';
 import { GetCourseDetailUseCase } from '$features/course/domain/usecases/get-course-detail.usecase';
 import { GetCourseModulesUseCase } from '$features/course/domain/usecases/get-course-modules.usecase';
@@ -70,4 +74,21 @@ export const reorderCourseAdminContentUseCase = new ReorderCourseAdminContentUse
 	courseRepository
 );
 
-export const courseAdminCatalogReader = { getCatalog: () => courseRepository.getAdminCatalog() };
+export const courseAdminCatalogReader = {
+	getTitle: (kind: 'module' | 'lesson', id: string) =>
+		readCourseAdminTitle(courseRepository, kind, id)
+};
+
+export async function searchCourseAdminReferences(kind: CourseAdminContentKind, search: string) {
+	const { items } = await getCourseAdminContentListUseCase.exec(kind, {
+		page: 1,
+		limit: 20,
+		search
+	});
+	return items.map(({ id, title }) => ({ value: id, label: title }));
+}
+
+export async function searchCourseAdminLevels(search: string) {
+	const { items } = await getCourseAdminLevelsUseCase.exec({ page: 1, limit: 20, search });
+	return items.map(({ id, name }) => ({ value: id, label: name }));
+}

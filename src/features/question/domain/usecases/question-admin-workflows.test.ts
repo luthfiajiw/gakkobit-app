@@ -20,22 +20,42 @@ function fixture() {
 	} satisfies QuestionAdminRepository;
 }
 describe('question administrative workflows', () => {
-	it('loads the draft, writing templates and injected course lookup', async () => {
+	it('loads the draft and injected course lookup without listing templates', async () => {
 		const repo = fixture();
-		const catalog = { getCatalog: vi.fn().mockResolvedValue({ modules: [], lessons: [] }) };
+		const catalog = { getTitle: vi.fn().mockResolvedValue('Hiragana') };
 		const data = await new GetQuestionAdminEditorUseCase(repo, catalog).exec('set', 'lesson');
 		expect(data.draft).toEqual({ title: 'Draft' });
 		expect(data.parentId).toBe('lesson');
-		expect(repo.getAdminTemplates).toHaveBeenCalledOnce();
-		expect(catalog.getCatalog).toHaveBeenCalledOnce();
+		expect(data.targetTitle).toBe('Hiragana');
+		expect(repo.getAdminTemplates).not.toHaveBeenCalled();
+		expect(repo.getAdminTemplate).not.toHaveBeenCalled();
+		expect(catalog.getTitle).toHaveBeenCalledExactlyOnceWith('lesson', 'lesson');
 	});
-	it('does not request a nonexistent resource when creating a set', async () => {
+	it('does not request course references for a new set without a parent', async () => {
 		const repo = fixture();
-		const data = await new GetQuestionAdminEditorUseCase(repo, {
-			getCatalog: async () => ({})
-		}).exec('new', null);
+		const catalog = { getTitle: vi.fn() };
+		const data = await new GetQuestionAdminEditorUseCase(repo, catalog).exec('new', null);
 		expect(data.record).toBeNull();
 		expect(repo.getAdminContent).not.toHaveBeenCalled();
+		expect(catalog.getTitle).not.toHaveBeenCalled();
+	});
+	it('resolves each attached template only once in a writing draft', async () => {
+		const repo = fixture();
+		repo.getAdminContent.mockResolvedValue({
+			data: { id: 'set' },
+			draft: {
+				skill: 'writing',
+				questions: [{ stroke_template_id: 'kana' }, { stroke_template_id: 'kana' }]
+			}
+		});
+		repo.getAdminTemplate.mockResolvedValue({ id: 'kana' });
+		const data = await new GetQuestionAdminEditorUseCase(repo, { getTitle: vi.fn() }).exec(
+			'set',
+			null
+		);
+		expect(data.templates).toEqual([{ id: 'kana' }]);
+		expect(repo.getAdminTemplates).not.toHaveBeenCalled();
+		expect(repo.getAdminTemplate).toHaveBeenCalledExactlyOnceWith('kana');
 	});
 	it('creates drafts and rejects missing payloads', async () => {
 		const repo = fixture();

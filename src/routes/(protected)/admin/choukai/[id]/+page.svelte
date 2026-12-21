@@ -12,5 +12,4 @@
 <ListeningAdminEditorView
 	detail={data.detail}
 	nextOrder={data.nextOrder}
-	voices={data.voices}
 />

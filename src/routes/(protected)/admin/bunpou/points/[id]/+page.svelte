@@ -10,8 +10,4 @@
 	<meta name="description" content="Editor pola tata bahasa, rumus koneksi, penjelasan HTML, dan contoh kalimat." />
 </svelte:head>
 
-<GrammarAdminPointEditorView
-	point={data.point}
-	topics={data.topics}
-	allPoints={data.allPoints}
-/>
+<GrammarAdminPointEditorView point={data.point} />
