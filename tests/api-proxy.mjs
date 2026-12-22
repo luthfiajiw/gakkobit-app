@@ -130,6 +130,7 @@ const api = createServer(async (request, response) => {
 			error: 'Tautan berhenti berlangganan tidak valid atau sudah kedaluwarsa.'
 		});
 	}
+	if (url.pathname === '/api/v1/levels') return ok([course.level]);
 	if (request.headers.authorization !== `Bearer ${token}`) {
 		violations.push(`Incorrect bearer for ${url.pathname}`);
 		return send(401, { error: 'Unauthorized' });
@@ -183,6 +184,13 @@ const api = createServer(async (request, response) => {
 			end_date: '2026-11-30',
 			days: 365,
 			entries: []
+		});
+	if (url.pathname === '/api/v1/activity/history')
+		return ok({
+			timezone: 'Asia/Jakarta',
+			history_may_be_incomplete: false,
+			items: [],
+			pagination: { limit: 10, has_more: false }
 		});
 	if (request.method === 'PATCH' && url.pathname === '/api/v1/user/preferences')
 		return ok({
@@ -333,6 +341,7 @@ try {
 		await page.waitForURL((url) => url.pathname !== '/signin');
 	};
 	await signin();
+	await page.getByRole('link', { name: 'Jelajahi Kursus', exact: true }).waitFor();
 	await page.goto(`${origin}/courses`, { waitUntil: 'networkidle' });
 	await page.getByRole('heading', { name: course.title, exact: true }).waitFor();
 	assert.equal(
@@ -341,7 +350,7 @@ try {
 		'Nested SSR refresh must reach the browser cookie'
 	);
 	assert.equal(requests.filter((r) => r.path.endsWith('/auth/token')).length, 1);
-	await page.getByRole('button', { name: 'Lihat Detail', exact: true }).click();
+	await page.getByRole('link', { name: 'Lihat Detail', exact: true }).click();
 	await page.getByRole('button', { name: 'Mulai Belajar', exact: true }).waitFor();
 	rejectNextMutation = true;
 	await page.getByRole('button', { name: 'Mulai Belajar', exact: true }).click();
@@ -357,6 +366,16 @@ try {
 		'Retry preserves the mutation body'
 	);
 	assert.equal(lesson.status, 'in_progress');
+
+	// The dashboard must resume the open lesson even before the first completion is in history.
+	await page.goto(`${origin}/dashboard`);
+	const resume = page.getByRole('link', { name: 'Lanjutkan Materi', exact: true });
+	const resumeUrl = `${origin}/courses/${course.id}/lessons?lesson=${lesson.id}`;
+	assert.equal(await resume.evaluate((link) => link.href), resumeUrl);
+	await resume.click();
+	await page.waitForURL(resumeUrl);
+	await page.getByRole('heading', { name: lesson.title, exact: true }).waitFor();
+
 	await page.getByRole('button', { name: 'Kerjakan', exact: true }).click();
 	await page.getByRole('button', { name: 'Jawaban fixture', exact: true }).click();
 	await page.getByRole('button', { name: 'Selesai', exact: true }).click();
@@ -409,7 +428,7 @@ try {
 	assert.deepEqual(errors, [], 'Browser must not throw');
 	assert.deepEqual(violations, [], 'Credentials must stay within the server boundary');
 	console.log(
-		'PASS: signin/signout, SSR cookie rotation, course/lesson reads, progress retry/body, start/submit/keepalive abandon, invalid refresh, browser/proxy credential boundary.'
+		'PASS: signin/signout, SSR cookie rotation, course/lesson reads, dashboard resume, progress retry/body, start/submit/keepalive abandon, invalid refresh, browser/proxy credential boundary.'
 	);
 } catch (error) {
 	console.error('Browser errors:', errors, 'Boundary violations:', violations);

@@ -20,8 +20,7 @@
 		Languages,
 		Layers,
 		Mic,
-		PenTool,
-		Sparkles
+		PenTool
 	} from 'lucide-svelte';
 
 	const srsSummaryContext = tryGetSrsSummaryContext();
@@ -35,8 +34,6 @@
 		choukai: Headphones,
 		shadowing: Mic
 	} satisfies Record<BelajarModuleId, typeof Languages>;
-
-	const activeCount = BELAJAR_MODULES.filter(isBelajarModuleActive).length;
 </script>
 
 <div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -73,18 +70,13 @@
 			{#each BELAJAR_MODULES as module (module.id)}
 				{@const Icon = moduleIcons[module.id]}
 				{@const active = isBelajarModuleActive(module)}
-				<Card.Root
-					class={cn(
-						'relative flex h-full flex-col justify-between overflow-hidden',
-						active ? 'border-primary/30' : 'border-dashed bg-card/75'
-					)}
-				>
-					<Card.Content class="flex flex-col gap-4">
-						<div class="flex items-start justify-between gap-3">
+				<Card.Root class="h-full">
+					<Card.Header>
+						<div class="flex flex-wrap items-start justify-between gap-3">
 							<div class="flex items-center gap-3">
 								<div
 									class={cn(
-										'flex size-11 shrink-0 items-center justify-center rounded-xl border',
+										'flex size-10 shrink-0 items-center justify-center rounded-xl border',
 										module.accentClass,
 										!active && 'opacity-80'
 									)}
@@ -95,7 +87,7 @@
 									<span class="text-xs font-medium text-muted-foreground">
 										{module.categoryLabel}
 									</span>
-									<h2 class="text-xl font-bold tracking-tight text-foreground">
+									<h2 class="text-lg leading-snug font-bold text-card-foreground">
 										{module.title}
 									</h2>
 								</div>
@@ -104,44 +96,34 @@
 							{#if active}
 								<Badge
 									variant="outline"
-									class="shrink-0 border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+									class="border-emerald-200 bg-emerald-50 font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
 								>
 									{module.statusLabel}
 								</Badge>
 							{:else}
-								<Badge
-									variant="outline"
-									class="shrink-0 gap-1 border-border bg-muted/60 text-[11px] font-medium text-muted-foreground"
-								>
-									<Clock class="size-3" aria-hidden="true" />
+								<Badge variant="outline" class="text-muted-foreground">
+									<Clock aria-hidden="true" />
 									{module.statusLabel}
 								</Badge>
 							{/if}
 						</div>
+					</Card.Header>
 
-						<p
-							class={cn(
-								'text-sm leading-relaxed text-pretty',
-								active ? 'text-muted-foreground' : 'text-muted-foreground/85'
-							)}
-						>
+					<Card.Content class="flex flex-1 flex-col gap-4">
+						<Card.Description class="text-pretty">
 							{module.description}
-						</p>
+						</Card.Description>
 
 						<ul class="flex flex-wrap gap-1.5" aria-label={`Fitur ${module.title}`}>
 							{#each module.highlights as highlight (highlight)}
-								<li
-									class="rounded-md bg-muted/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-								>
-									{highlight}
+								<li>
+									<Badge variant="outline" class="text-muted-foreground">{highlight}</Badge>
 								</li>
 							{/each}
 						</ul>
 					</Card.Content>
 
-					<Card.Footer
-						class="flex items-center justify-end border-t border-border/50 bg-muted/20 py-4"
-					>
+					<Card.Footer class="justify-end">
 						{#if active && module.href}
 							<Button
 								href={resolve(module.href as Pathname)}

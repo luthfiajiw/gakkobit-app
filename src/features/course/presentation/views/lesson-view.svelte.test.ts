@@ -210,6 +210,35 @@ describe('LessonView module progress synchronization', () => {
 		);
 	});
 
+	it('opens the requested lesson and remembers the lesson reached with Next', async () => {
+		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
+			progress('m1', body.status, 'in_progress')
+		);
+		const moduleLessons = [
+			moduleLesson('m1', 'in_progress', [
+				lesson('l1', 'in_progress'),
+				lesson('l2', 'in_progress'),
+				lesson('l3', 'locked')
+			])
+		];
+		const onLessonOpened = vi.fn();
+		component = mount(Fixture, {
+			target: document.body,
+			props: {
+				learning: createLearning(moduleLessons, 'l1'),
+				moduleLessons,
+				moduleExams: {},
+				requestedLessonId: 'l2',
+				onLessonOpened
+			}
+		});
+
+		await vi.waitFor(() => expect(onLessonOpened).toHaveBeenCalledWith('l2'));
+		await click('Materi l3');
+		await vi.waitFor(() => expect(onLessonOpened).toHaveBeenLastCalledWith('l3'));
+		expect(mock.getLessonDetail).not.toHaveBeenCalledWith('l1');
+	});
+
 	it('stays on the last lesson of a module with an incomplete final exam and unlocks the exam', async () => {
 		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
 			progress('m1', body.status, 'in_progress')

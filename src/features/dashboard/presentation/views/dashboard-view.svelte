@@ -2,6 +2,7 @@
 	import type {
 		ActivityHeatmap,
 		ActivityTodaySummary,
+		ActivityXpSummary,
 		LearningProgress
 	} from '$features/activity/domain/entities/activity.entity';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
@@ -9,20 +10,24 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import DashboardAccuracyCard from '../components/dashboard-accuracy-card.svelte';
 	import DashboardActivityHeatmap from '../components/dashboard-activity-heatmap.svelte';
+	import DashboardContinueLearningCard from '../components/dashboard-continue-learning-card.svelte';
 	import DashboardJlptMasteryCard from '../components/dashboard-jlpt-mastery-card.svelte';
 	import DashboardModuleProgressCard from '../components/dashboard-module-progress-card.svelte';
-	import DashboardReviewCtaCard from '../components/dashboard-review-cta-card.svelte';
 	import DashboardStreakCard from '../components/dashboard-streak-card.svelte';
+	import DashboardTotalXpCard from '../components/dashboard-total-xp-card.svelte';
 	import DashboardXpGoalCard from '../components/dashboard-xp-goal-card.svelte';
+	import type { DashboardCourseResume } from '../server/dashboard-course-resume';
 	import { AlertCircle, Library } from 'lucide-svelte';
 
 	interface Props {
 		displayName: string;
 		srsSummary: SrsSummary | null;
 		activityToday: ActivityTodaySummary | null;
+		xpSummary?: ActivityXpSummary | null;
 		srsStats?: SrsStats | null;
 		activityHeatmap?: ActivityHeatmap | null;
 		learningProgress?: LearningProgress | null;
+		courseResume: DashboardCourseResume;
 		errorMessage?: string | null;
 	}
 
@@ -30,9 +35,11 @@
 		displayName,
 		srsSummary,
 		activityToday,
+		xpSummary = null,
 		srsStats = null,
 		activityHeatmap = null,
 		learningProgress = null,
+		courseResume,
 		errorMessage = null
 	}: Props = $props();
 
@@ -55,7 +62,7 @@
 				Dashboard
 			</h1>
 			<p class="text-sm text-pretty text-muted-foreground sm:text-base">
-				Halo {firstName}, pantau jadwal review, progres modul, jaga streak harian, dan capai target
+				Halo {firstName}, lanjutkan kursus, pantau progres modul, jaga streak harian, dan capai target
 				XP Anda hari ini.
 			</p>
 		</div>
@@ -84,17 +91,24 @@
 	{/if}
 
 	<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-		<div class="flex flex-col gap-6 lg:col-span-8">
-			<DashboardReviewCtaCard summary={srsSummary} />
-			<DashboardModuleProgressCard progress={learningProgress} />
-			<DashboardJlptMasteryCard stats={srsStats} />
-			<DashboardActivityHeatmap heatmap={activityHeatmap} />
+		<div class="contents flex-col gap-6 lg:col-span-8 lg:flex">
+			<DashboardContinueLearningCard resume={courseResume} />
+			<div class="order-1 flex flex-col gap-6">
+				<DashboardModuleProgressCard progress={learningProgress} />
+				<DashboardJlptMasteryCard stats={srsStats} />
+				<DashboardActivityHeatmap heatmap={activityHeatmap} />
+			</div>
 		</div>
 
-		<aside class="flex flex-col gap-6 lg:col-span-4">
-			<DashboardStreakCard activity={activityToday} />
-			<DashboardXpGoalCard activity={activityToday} />
-			<DashboardAccuracyCard accuracy={srsStats?.accuracy_30d ?? null} />
+		<aside class="contents flex-col gap-6 lg:col-span-4 lg:flex">
+			{#if xpSummary}
+				<DashboardTotalXpCard summary={xpSummary} />
+			{/if}
+			<div class="order-2 flex flex-col gap-6">
+				<DashboardStreakCard activity={activityToday} />
+				<DashboardXpGoalCard activity={activityToday} />
+				<DashboardAccuracyCard accuracy={srsStats?.accuracy_30d ?? null} />
+			</div>
 		</aside>
 	</div>
 </div>

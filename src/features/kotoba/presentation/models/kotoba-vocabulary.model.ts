@@ -22,7 +22,7 @@ export interface KotobaVocabularyQuery {
 export const kotobaTypeBadgeClasses: Record<KotobaType, string> = {
 	noun: 'border-border bg-secondary text-secondary-foreground',
 	verb: 'border-primary/35 bg-primary/10 text-primary-ink',
-	adjective: 'border-dusk-peach bg-dusk-peach text-dusk-950',
+	adjective: 'border-clay bg-clay text-dusk-950',
 	adverb: 'border-dusk-400 bg-dusk-300 text-dusk-950',
 	question_word: 'border-dusk-500 bg-dusk-600 text-dusk-50',
 	family_member: 'border-border bg-accent text-accent-foreground',

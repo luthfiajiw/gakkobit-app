@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { generateKotoba } from '$dependencies/kotoba.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiLevels, contentKey } from '$lib/http/ai-generation';
@@ -32,6 +33,7 @@
 	let level = $state('');
 	let count = $state(15);
 	let list = $state('');
+	let source = $state('');
 	let types = $state<KotobaType[]>([]);
 
 	function key(word: GeneratedVocabulary) {
@@ -50,6 +52,7 @@
 				? { words, count: words.length }
 				: {
 						topic: topic.trim() || title.trim(),
+						source: source.trim(),
 						count,
 						types: [...types]
 					}),
@@ -122,6 +125,7 @@
 			Kata Jepang (satu per baris, maksimal 50)
 			<Textarea required bind:value={list} maxlength={4050} rows={5} placeholder={'食べる\n飲む'} />
 		</label>
+		<AISourceFile maxLength={4050} onImport={(value) => (list = value)} />
 	{:else}
 		<label class="grid gap-1">
 			Topik <Input
@@ -131,6 +135,10 @@
 				required={!title.trim()}
 			/>
 		</label>
+		<label class="grid gap-1">
+			Materi sumber (opsional) <Textarea bind:value={source} maxlength={8000} rows={3} />
+		</label>
+		<AISourceFile maxLength={8000} onImport={(value) => (source = value)} />
 		<label class="grid gap-1">
 			Jumlah kosakata <Input bind:value={count} type="number" min={1} max={50} required />
 		</label>
@@ -166,6 +174,7 @@
 {/snippet}
 
 <AIGenerationDialog
+	feature="kotoba"
 	title="Buat kosakata dengan AI"
 	{disabled}
 	{fields}

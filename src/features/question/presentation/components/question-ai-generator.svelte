@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { generateQuestions } from '$dependencies/question.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiDifficulty, aiLevels, contentKey } from '$lib/http/ai-generation';
@@ -96,6 +97,7 @@
 		<label class="grid gap-1">
 			Teks materi <Textarea bind:value={text} required maxlength={8000} rows={5} />
 		</label>
+		<AISourceFile maxLength={8000} onImport={(value) => (text = value)} />
 	{/if}
 	<div class="grid grid-cols-2 gap-3">
 		<label class="grid gap-1">
@@ -131,7 +133,7 @@
 	</label>
 	<label class="flex items-center gap-2">
 		<input type="checkbox" bind:checked={explanation} />
-		 Sertakan pembahasan
+		Sertakan pembahasan
 	</label>
 {/snippet}
 
@@ -147,6 +149,7 @@
 {/snippet}
 
 <AIGenerationDialog
+	feature="question"
 	title="Buat soal dengan AI"
 	{disabled}
 	{fields}

@@ -1,6 +1,7 @@
 import type { KotobaType, KotobaVocabulary } from '../../data/kotoba-topic-detail';
 
 export interface KotobaGenerationRequest {
+	source?: string;
 	mode: 'generate_topic' | 'generate_vocabulary' | 'from_list';
 	topic?: string;
 	level: string;

@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import type { Pathname } from '$app/types';
 	import { toast } from 'svelte-sonner';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
-	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
+	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
+	import { aiDifficulty } from '$lib/http/ai-generation';
+	import ManagementAsyncSelect, {
+		type AsyncSelectOption
+	} from '$lib/components/management-async-select.svelte';
 	import ListeningAdminVoiceSelect from '$features/listening/presentation/components/listening-admin-voice-select.svelte';
 	import { createListeningVoiceSearch } from '$features/listening/presentation/models/listening-voice-search';
 	import { Badge } from '$lib/components/ui/badge/index.js';
@@ -13,7 +19,12 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+		generateJlpt,
+		jlptAdminRepository,
+		type JlptGenerationDraft,
+		type JlptGenerationRequest
+	} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_DEFAULT_AUDIO_PAUSE_SEC,
 		JLPT_LEVELS,
@@ -23,6 +34,7 @@
 		JLPT_SECTIONS,
 		JlptApiError,
 		getAllowedMondaiTypes,
+		getMondaiMeta,
 		type JlptAdminOption,
 		type JlptAdminQuestionDetail,
 		type JlptMondaiType,
@@ -82,6 +94,65 @@
 	let renderingAudio = $state(false);
 	let uploadingImage = $state(false);
 	let fieldErrors = $state<Record<string, string>>({});
+	let aiTopic = $state('');
+	let aiSource = $state('');
+	let aiDifficultyValue = $state('mixed');
+	let aiCount = $state(3);
+	let aiDraftNeedsSave = $state(false);
+	let difficultyReview = $state('');
+
+	function generationRequest(): JlptGenerationRequest {
+		return {
+			level,
+			section,
+			mondai_type: mondaiType,
+			usage,
+			topic: aiTopic.trim(),
+			source: aiSource.trim(),
+			difficulty: aiDifficultyValue,
+			count: aiCount,
+			stimulus_group_id: stimulusGroup?.value
+		};
+	}
+
+	function candidateKey({ question }: JlptGenerationDraft) {
+		return [
+			question.prompt_text,
+			question.prompt_html,
+			...question.audio_script.map((turn) => turn.text),
+			...question.options.map((option) => option.label || option.script_text)
+		].join('\n');
+	}
+
+	function applyQuestion(candidate: JlptGenerationDraft, request: JlptGenerationRequest) {
+		if (
+			level !== request.level ||
+			section !== request.section ||
+			mondaiType !== request.mondai_type ||
+			usage !== request.usage ||
+			stimulusGroup?.value !== request.stimulus_group_id
+		) {
+			throw new Error('Klasifikasi atau stimulus telah berubah. Buat ulang kandidat.');
+		}
+		const question = candidate.question;
+		promptText = question.prompt_text;
+		promptHtml = question.prompt_html;
+		narabekaeSlots = question.narabekae_slots ?? createDefaultNarabekaeSlots();
+		options = normalizeOptionsForMondai(
+			mondaiType,
+			question.options.map((option, index) => ({ ...option, index }))
+		);
+		correctIndex = question.correct_index;
+		explanationHtml = question.explanation_html;
+		audioScript = question.audio_script;
+		audioMediaId = null;
+		audioUrl = '';
+		imageMediaId = null;
+		imageUrl = '';
+		isActive = false;
+		difficultyReview = `${aiDifficulty.find((option) => option.value === candidate.difficulty)?.label}: ${candidate.difficulty_rationale}`;
+		aiDraftNeedsSave = true;
+	}
 
 	let initializedFromId = $state<string | null | undefined>(undefined);
 	$effect(() => {
@@ -120,6 +191,29 @@
 			kanjiId = detail.kanji_id ?? '';
 			kotobaId = detail.kotoba_id ?? '';
 			isActive = detail.is_active;
+		} else {
+			const query = page.url.searchParams;
+			const targetLevel = query.get('level');
+			const targetSection = query.get('section');
+			const targetMondai = query.get('mondai');
+			const targetCount = Number(query.get('count'));
+			if (Number.isInteger(targetCount) && targetCount >= 1 && targetCount <= 5) aiCount = targetCount;
+			usage = query.get('usage') === 'placement' ? 'placement' : 'mock';
+			if (
+				JLPT_QUESTION_LEVELS.some((value) => value === targetLevel) &&
+				(targetLevel !== 'KANA' || usage === 'placement')
+			) {
+				level = targetLevel as JlptQuestionLevel;
+			}
+			if (JLPT_SECTIONS.some((value) => value === targetSection))
+				section = targetSection as JlptSection;
+			if (level === 'KANA') section = 'moji_goi';
+			const allowed = getAllowedMondaiTypes(level, section);
+			mondaiType =
+				allowed.find((type) => type.value === targetMondai)?.value ??
+				allowed[0]?.value ??
+				mondaiType;
+			options = normalizeOptionsForMondai(mondaiType);
 		}
 	});
 
@@ -146,7 +240,13 @@
 
 	async function searchStimulusGroups(search: string) {
 		if (level === 'KANA') return [];
-		const { items } = await jlptAdminRepository.listStimulusGroups({ search, level, section, page: 1, limit: 20 });
+		const { items } = await jlptAdminRepository.listStimulusGroups({
+			search,
+			level,
+			section,
+			page: 1,
+			limit: 20
+		});
 		return items.map(({ id, title }) => ({ value: id, label: title }));
 	}
 
@@ -241,6 +341,7 @@
 				: await jlptAdminRepository.createQuestion(payload);
 
 			currentId = saved.id;
+			aiDraftNeedsSave = false;
 			version = saved.version;
 			audioMediaId = saved.audio_media_id ?? null;
 			audioUrl = saved.audio_url ?? '';
@@ -264,7 +365,7 @@
 	}
 
 	async function handleRenderAudio() {
-		if (!currentId) {
+		if (!currentId || aiDraftNeedsSave) {
 			toast.error('Simpan soal terlebih dahulu sebelum merender audio TTS.');
 			return;
 		}
@@ -297,8 +398,79 @@
 				<ArrowLeft class="mr-1.5 size-4" aria-hidden="true" />
 				Kembali ke Bank Soal
 			</Button>
+			<AIGenerationDialog
+				feature="jlpt"
+				title={usage === 'placement' ? 'Buat kandidat Placement Test' : 'Buat kandidat soal JLPT'}
+				disabled={saving || renderingAudio || uploadingImage || isAssignedToPackage}
+				single
+				makeRequest={generationRequest}
+				generate={generateJlpt}
+				items={(result) => result.questions}
+				apply={(_result, candidates, request) => applyQuestion(candidates[0], request)}
+				regenerate={async (request, _result, _candidate, all, signal) => {
+					const { data } = await generateJlpt(
+						{ ...request, count: 1, exclude: all.map(candidateKey) },
+						signal
+					);
+					return data.questions[0];
+				}}
+			>
+				{#snippet fields()}
+					<p>
+						{level} · {getMondaiMeta(mondaiType).label}. Pilih satu kandidat untuk mengganti isi
+						soal di editor.
+					</p>
+					{#if stimulusGroup}<p>Stimulus bersama: {stimulusGroup.label}</p>{/if}
+					<label class="grid gap-1">Topik <Input bind:value={aiTopic} maxlength={160} /></label>
+					<label class="grid gap-1">
+						Materi sumber (opsional) <Textarea bind:value={aiSource} maxlength={8000} rows={3} />
+					</label>
+					<AISourceFile maxLength={8000} onImport={(value) => (aiSource = value)} />
+					<label class="grid gap-1">
+						Target kesulitan
+						<select class="h-9 rounded-md border bg-background px-2" bind:value={aiDifficultyValue}>
+							{#each aiDifficulty as option (option.value)}<option value={option.value}>
+									{option.label}
+								</option>{/each}
+						</select>
+					</label>
+					<label class="grid gap-1">
+						Jumlah kandidat <Input type="number" min={1} max={5} required bind:value={aiCount} />
+					</label>
+				{/snippet}
+				{#snippet itemPreview(candidate: JlptGenerationDraft)}
+					{@const q = candidate.question}
+					<p class="font-medium" lang="ja">{q.prompt_text}</p>
+					<div>{@html q.prompt_html}</div>
+					{#if q.narabekae_slots}
+						<JlptNarabekaeDisplay slots={q.narabekae_slots} />
+					{/if}
+					{#each q.audio_script as turn, index (index)}
+						<p lang="ja">{turn.speaker}: {turn.text}</p>
+					{/each}
+					<ol class="list-decimal pl-5">
+						{#each q.options as option, index (index)}
+							<li>
+								{option.label || option.script_text}{q.correct_index === index
+									? ' — kunci jawaban'
+									: ''}
+							</li>
+						{/each}
+					</ol>
+					<div>{@html q.explanation_html}</div>
+					<p>
+						Tinjau kesulitan ({aiDifficulty.find((option) => option.value === candidate.difficulty)
+							?.label}): {candidate.difficulty_rationale}
+					</p>
+				{/snippet}
+			</AIGenerationDialog>
 		{/snippet}
 	</ManagementPageHeader>
+	{#if difficultyReview}
+		<p role="status" class="rounded-lg border p-3 text-sm">
+			Perkiraan kesulitan AI — {difficultyReview}. Periksa kembali sebelum mengaktifkan soal.
+		</p>
+	{/if}
 
 	{#if isAssignedToPackage}
 		<div
@@ -547,7 +719,7 @@
 							{searchVoices}
 							{audioMediaId}
 							{audioUrl}
-							canRender={Boolean(currentId)}
+							canRender={Boolean(currentId) && !aiDraftNeedsSave}
 							rendering={renderingAudio}
 							onRenderAudio={() => void handleRenderAudio()}
 							onAudioUploaded={(id, url) => {

@@ -102,7 +102,7 @@
 						</p>
 						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
-								class="h-full bg-dusk-peach"
+								class="h-full bg-clay"
 								style:width={`${clampPct(progress.kanji.enrolled_cards, progress.kanji.total_published)}%`}
 							></div>
 						</div>

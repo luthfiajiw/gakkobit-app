@@ -1,3 +1,9 @@
+export interface ActivityXpSummary {
+	total_xp: number;
+	weekly_league_xp: number;
+	league_participating: boolean;
+}
+
 export interface ActivityTodaySummary {
 	local_day: string;
 	xp_today: number;

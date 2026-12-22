@@ -1,13 +1,24 @@
 <script lang="ts" generics="Request, Result, Item">
-	import { onDestroy, type Snippet } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import { Sparkles } from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import type { Generation } from '$lib/http/ai-generation';
+	import {
+		getAIJob,
+		reviewAIContent,
+		type AIReview,
+		type GenerationFeature
+	} from '$lib/http/ai-workspace';
+	import AIReviewFindings from './ai-review-findings.svelte';
 
 	let {
 		title,
+		triggerLabel = 'Buat dengan AI',
+		description = 'Periksa bahasa Jepang, level, dan jawaban sebelum menggunakan hasil. Materi sumber diproses oleh penyedia AI; jangan masukkan data pribadi siswa.',
+		feature,
 		disabled = false,
+		single = false,
 		fields,
 		makeRequest,
 		generate,
@@ -19,7 +30,11 @@
 		canApply = (selected) => selected.length > 0
 	}: {
 		title: string;
+		triggerLabel?: string;
+		description?: string;
+		feature?: GenerationFeature;
 		disabled?: boolean;
+		single?: boolean;
 		fields: Snippet;
 		makeRequest: () => Request;
 		generate: (request: Request, signal: AbortSignal) => Promise<Generation<Result>>;
@@ -44,6 +59,8 @@
 	let selected = $state<boolean[]>([]);
 	let sourceRequest: Request | undefined;
 	let busy = $state(false);
+	let resumed = $state(false);
+	let review = $state<AIReview>();
 	let error = $state('');
 	let controller: AbortController | undefined;
 	const chosen = $derived(candidates.filter((_, index) => selected[index]));
@@ -59,10 +76,52 @@
 			candidates = [];
 			selected = [];
 			sourceRequest = undefined;
+			resumed = false;
+			review = undefined;
 		}
 	}
 
 	onDestroy(() => controller?.abort());
+	onMount(() => {
+		const query = new URL(window.location.href).searchParams;
+		const id = query.get('ai_job');
+		if (feature && id) {
+			open = true;
+			void loadJob(id, feature);
+		} else if (feature && query.get('ai') === '1' && !disabled) {
+			open = true;
+		}
+	});
+
+	function setResult(next: Generation<Result>, input: Request) {
+		result = next;
+		sourceRequest = input;
+		candidates = items(next.data);
+		selected = candidates.map((_, index) => !single || index === 0);
+	}
+
+	async function loadJob(id: string, target: GenerationFeature) {
+		const request = new AbortController();
+		controller = request;
+		busy = true;
+		try {
+			const job = await getAIJob<Request, Result>(id, request.signal);
+			if (request.signal.aborted) return;
+			if (job.feature !== target || job.status !== 'completed' || !job.result || !job.request) {
+				throw new Error('Pekerjaan belum selesai atau tidak sesuai dengan editor ini.');
+			}
+			setResult(job.result, job.request);
+			resumed = true;
+		} catch (cause) {
+			if (!request.signal.aborted)
+				error = cause instanceof Error ? cause.message : 'Draf tidak dapat dimuat.';
+		} finally {
+			if (controller === request) {
+				controller = undefined;
+				busy = false;
+			}
+		}
+	}
 
 	async function run(index?: number) {
 		if (busy) return;
@@ -70,15 +129,13 @@
 		controller = request;
 		busy = true;
 		error = '';
+		review = undefined;
 		try {
 			if (index === undefined) {
-				const input = makeRequest();
+				const input = resumed && sourceRequest !== undefined ? sourceRequest : makeRequest();
 				const next = await generate(input, request.signal);
 				if (request.signal.aborted) return;
-				result = next;
-				sourceRequest = input;
-				candidates = items(next.data);
-				selected = candidates.map(() => true);
+				setResult(next, input);
 			} else if (regenerate && result && sourceRequest !== undefined) {
 				const next = await regenerate(
 					sourceRequest,
@@ -101,6 +158,47 @@
 		}
 	}
 
+	async function reviewSelected() {
+		if (
+			!feature ||
+			!result ||
+			busy ||
+			!sourceRequest ||
+			typeof sourceRequest !== 'object' ||
+			!('level' in sourceRequest) ||
+			typeof sourceRequest.level !== 'string'
+		)
+			return;
+		const request = new AbortController();
+		controller = request;
+		busy = true;
+		error = '';
+		review = undefined;
+		try {
+			// Include shared stimulus and metadata, but exclude unselected candidates.
+			const original = items(result.data);
+			const filtered = Object.fromEntries(
+				Object.entries(result.data as object).map(([key, value]) => [
+					key,
+					value === original ? chosen : value
+				])
+			);
+			const content = JSON.stringify(filtered, null, 2);
+			if (content.length > 20000)
+				throw new Error('Tinjau lebih sedikit item sekaligus (maksimal 20.000 karakter).');
+			const next = await reviewAIContent(sourceRequest.level, feature, content, request.signal);
+			if (!request.signal.aborted) review = next.data;
+		} catch (cause) {
+			if (!request.signal.aborted)
+				error = cause instanceof Error ? cause.message : 'Tinjauan AI gagal.';
+		} finally {
+			if (controller === request) {
+				controller = undefined;
+				busy = false;
+			}
+		}
+	}
+
 	function useResults() {
 		if (!result || sourceRequest === undefined || busy) return;
 		try {
@@ -115,8 +213,7 @@
 	<Dialog.Header class="pr-8">
 		<Dialog.Title>{title}</Dialog.Title>
 		<Dialog.Description>
-			Periksa bahasa Jepang, level, dan jawaban sebelum menggunakan hasil. Materi sumber diproses
-			oleh penyedia AI; jangan masukkan data pribadi siswa.
+			{description}
 		</Dialog.Description>
 	</Dialog.Header>
 {/snippet}
@@ -126,11 +223,13 @@
 		{#snippet child({ props })}
 			<Button {...props} variant="secondary">
 				<Sparkles data-icon="inline-start" class="size-4" aria-hidden="true" />
-				Buat dengan AI
+				{triggerLabel}
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>
-	<Dialog.Content class="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl">
+	<Dialog.Content
+		class="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl"
+	>
 		{@render header()}
 		<div class="-mx-4 min-h-0 min-w-0 space-y-3 overflow-y-auto px-4 py-1">
 			<form
@@ -140,9 +239,13 @@
 					void run();
 				}}
 			>
-				<fieldset class="grid gap-3" disabled={busy}>
-					{@render fields()}
-				</fieldset>
+				{#if resumed}
+					<p>Draf dari antrean. Buat ulang memakai pengaturan yang sama.</p>
+				{:else}
+					<fieldset class="grid gap-3" disabled={busy}>
+						{@render fields()}
+					</fieldset>
+				{/if}
 			</form>
 			{#if busy}<p role="status">AI sedang menyiapkan materi…</p>{/if}
 			{#if error}<p role="alert" class="text-destructive">{error}</p>{/if}
@@ -155,19 +258,30 @@
 				{/if}
 				{@render preview?.(result.data)}
 				{#if candidates.length}
-					<label class="flex items-center gap-2">
-						<input
-							type="checkbox"
-							checked={chosen.length === candidates.length}
-							onchange={(event) => (selected = candidates.map(() => event.currentTarget.checked))}
-						/>
-						Pilih semua ({chosen.length}/{candidates.length})
-					</label>
+					{#if !single}
+						<label class="flex items-center gap-2">
+							<input
+								type="checkbox"
+								checked={chosen.length === candidates.length}
+								onchange={(event) => (selected = candidates.map(() => event.currentTarget.checked))}
+							/>
+							Pilih semua ({chosen.length}/{candidates.length})
+						</label>
+					{/if}
 					<ol class="grid gap-3">
 						{#each candidates as item, index (index)}
 							<li class="grid gap-2 rounded-lg border p-3">
 								<label class="flex items-center gap-2 font-medium">
-									<input type="checkbox" bind:checked={selected[index]} />
+									{#if single}
+										<input
+											type="radio"
+											name={formId}
+											checked={selected[index]}
+											onchange={() => (selected = candidates.map((_, i) => i === index))}
+										/>
+									{:else}
+										<input type="checkbox" bind:checked={selected[index]} />
+									{/if}
 									Gunakan item {index + 1}
 								</label>
 								{@render itemPreview(item)}
@@ -188,6 +302,7 @@
 					</ol>
 				{/if}
 			{/if}
+			{#if review}<AIReviewFindings {review} />{/if}
 		</div>
 		<Dialog.Footer class="flex-row flex-wrap justify-end">
 			<Dialog.Close>
@@ -199,6 +314,16 @@
 				{result ? 'Buat Ulang Semua' : 'Buat draf'}
 			</Button>
 			{#if result}
+				{#if feature}
+					<Button
+						type="button"
+						variant="outline"
+						disabled={busy || !canApply(chosen, result.data)}
+						onclick={reviewSelected}
+					>
+						Tinjau dengan AI
+					</Button>
+				{/if}
 				<Button
 					type="button"
 					disabled={busy || !canApply(chosen, result.data)}

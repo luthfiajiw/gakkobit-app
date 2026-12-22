@@ -1,4 +1,5 @@
 import { requestJson } from '$lib/http/request-json';
+import { HttpError } from '$lib/http/http-error';
 import type {
 	PaginatedResult,
 	PaginationMeta
@@ -66,7 +67,10 @@ export class CourseSource {
 		const data = (await response.json().catch(() => ({}))) as CourseDetailResponse & ErrorResponse;
 
 		if (!response.ok) {
-			throw new Error(data?.error || data?.message || 'Gagal mengambil detail kursus.');
+			throw new HttpError(
+				response.status,
+				data?.error || data?.message || 'Gagal mengambil detail kursus.'
+			);
 		}
 
 		return data;
@@ -86,7 +90,10 @@ export class CourseSource {
 			ErrorResponse;
 
 		if (!response.ok) {
-			throw new Error(data?.error || data?.message || 'Gagal mengambil modul dan materi kursus.');
+			throw new HttpError(
+				response.status,
+				data?.error || data?.message || 'Gagal mengambil modul dan materi kursus.'
+			);
 		}
 
 		return data;

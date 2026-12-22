@@ -27,6 +27,7 @@
 		moduleLessons: ModuleLesson[];
 		moduleExams: Record<string, QuestionSet[]>;
 		errorMessage?: string | null;
+		onLessonOpened?: (lessonId: string) => void;
 	}
 
 	let {
@@ -34,7 +35,8 @@
 		requestedLessonId = null,
 		moduleLessons,
 		moduleExams,
-		errorMessage = null
+		errorMessage = null,
+		onLessonOpened
 	}: Props = $props();
 	let handledRequestedLessonId = $state<string | null>(null);
 	const courseLearning = getCourseLearningContext();
@@ -262,17 +264,7 @@
 		if (target.status === 'locked') {
 			updateLessonStatus(target.id, 'unlocked');
 		}
-		const targetModuleLesson = moduleLessons.find(({ lessons }) =>
-			lessons.some((lesson) => lesson.id === target.id)
-		);
-		if (
-			targetModuleLesson &&
-			courseLearning.course &&
-			courseLearning.module?.id !== targetModuleLesson.module.id
-		) {
-			courseLearning.select(courseLearning.course, targetModuleLesson.module);
-		}
-		courseLearning.selectLesson(target.id);
+		handleLessonSelect(target.id);
 	}
 
 	const isLastLessonInModule = $derived(
@@ -354,6 +346,7 @@
 	}
 	async function loadLessonDetail(lessonId: string): Promise<void> {
 		const requestId = ++lessonRequestId;
+		const requestedCourseId = courseId;
 		const isLessonCompleted = moduleLessons
 			.flatMap(({ lessons }) => lessons)
 			.some((lesson) => lesson.id === lessonId && lesson.status === 'completed');
@@ -388,6 +381,9 @@
 			}
 
 			lessonDetail = response.data;
+			if (requestedCourseId === courseId && lessonId === activeLessonId) {
+				onLessonOpened?.(lessonId);
+			}
 		} catch (error) {
 			if (requestId !== lessonRequestId) return;
 			lessonDetailError = error instanceof Error ? error.message : 'Gagal mengambil detail materi.';

@@ -1,5 +1,5 @@
 .course-lesson-html {
-	color: var(--foreground, var(--dusk-navy));
+	color: var(--foreground, var(--palette-plum));
 	font:
 		16px/1.65 var(--font-sans, system-ui, sans-serif);
 }

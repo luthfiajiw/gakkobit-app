@@ -1,4 +1,5 @@
 export interface ReadingGenerationRequest {
+	source?: string;
 	mode: 'full' | 'passage' | 'questions';
 	level: string;
 	topic?: string;

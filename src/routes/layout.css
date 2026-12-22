@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '../lib/styles/kyoto-dusk.css';
+@import '../lib/styles/plum-ember.css';
 @import './landing.css';
 @import '../features/course/presentation/components/course-lesson-content.css';
 @source '../features';
@@ -86,7 +86,7 @@
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-ring: var(--sidebar-ring);
 
-	--color-dusk-peach: var(--dusk-peach);
+	--color-clay: var(--palette-clay);
 	--color-dusk-50: var(--dusk-50);
 	--color-dusk-100: var(--dusk-100);
 	--color-dusk-200: var(--dusk-200);
@@ -115,7 +115,7 @@
 
 		--background: var(--dusk-50);
 		--app-background: #fff;
-		--foreground: var(--dusk-navy);
+		--foreground: var(--palette-plum);
 
 		--muted: var(--dusk-100);
 		--muted-foreground: var(--dusk-500);
@@ -127,18 +127,18 @@
 		--card-foreground: var(--foreground);
 
 		--border: var(--dusk-300);
-		--input: var(--dusk-400);
+		--input: color-mix(in oklab, var(--palette-mist) 70%, var(--palette-plum));
 
-		--primary: var(--dusk-orange);
+		--primary: var(--palette-ember);
 		--primary-foreground: #fff;
-		--primary-hover: color-mix(in oklch, var(--primary), var(--dusk-navy) 15%);
-		--primary-ink: color-mix(in oklch, var(--dusk-orange) 58%, var(--dusk-navy));
+		--primary-hover: color-mix(in oklab, var(--primary), var(--palette-plum) 15%);
+		--primary-ink: var(--primary);
 
-		--secondary: color-mix(in oklch, var(--dusk-blue) 10%, white);
-		--secondary-foreground: var(--dusk-blue);
+		--secondary: color-mix(in oklab, var(--palette-mist) 35%, white);
+		--secondary-foreground: var(--dusk-600);
 
 		--accent: var(--dusk-100);
-		--accent-foreground: var(--dusk-navy);
+		--accent-foreground: var(--foreground);
 
 		--destructive: #b4232e;
 		--destructive-foreground: #fff;
@@ -154,7 +154,7 @@
 		--sidebar-accent: var(--accent);
 		--sidebar-accent-foreground: var(--accent-foreground);
 		--sidebar-border: var(--border);
-		--sidebar-ring: var(--primary);
+		--sidebar-ring: var(--ring);
 
 		--surface-low: color-mix(in oklch, var(--background) 60%, var(--muted));
 		--surface-high: color-mix(in oklch, var(--muted) 55%, var(--dusk-200));
@@ -162,9 +162,9 @@
 	}
 
 	.dark {
-		--background: var(--dusk-navy);
+		--background: var(--palette-plum);
 		--app-background: var(--background);
-		--foreground: var(--dusk-50);
+		--foreground: var(--palette-lilac);
 
 		--muted: var(--dusk-800);
 		--muted-foreground: var(--dusk-300);
@@ -178,26 +178,28 @@
 		--border: var(--dusk-700);
 		--input: var(--dusk-500);
 
-		--primary-ink: var(--dusk-peach);
+		--primary-ink: color-mix(in oklab, var(--palette-clay), var(--palette-lilac) 25%);
+		--ring: var(--palette-mist);
 
-		--secondary: var(--dusk-blue);
-		--secondary-foreground: var(--foreground);
+		--secondary: color-mix(in oklab, var(--palette-plum) 75%, var(--palette-mist));
+		--secondary-foreground: var(--palette-mist);
 
 		--accent: var(--dusk-700);
 		--accent-foreground: var(--foreground);
 
 		--destructive: #f48a93;
-		--destructive-foreground: var(--dusk-navy);
+		--destructive-foreground: var(--palette-plum);
 
 		--sidebar: var(--card);
 		--sidebar-foreground: var(--foreground);
 		--sidebar-accent: var(--accent);
 		--sidebar-accent-foreground: var(--accent-foreground);
 		--sidebar-border: var(--border);
+		--sidebar-ring: var(--ring);
 
 		--surface-low: var(--dusk-900);
 		--surface-high: var(--dusk-700);
-		--surface-highest: var(--dusk-blue);
+		--surface-highest: var(--secondary);
 	}
 }
 

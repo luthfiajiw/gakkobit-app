@@ -12,9 +12,12 @@
 		learning: CourseLearningContext;
 		moduleLessons: ModuleLesson[];
 		moduleExams: Record<string, QuestionSet[]>;
+		requestedLessonId?: string;
+		onLessonOpened?: (lessonId: string) => void;
 	}
 
-	const { learning, moduleLessons, moduleExams }: Props = $props();
+	const { learning, moduleLessons, moduleExams, requestedLessonId, onLessonOpened }: Props =
+		$props();
 	// svelte-ignore state_referenced_locally
 	setCourseLearningContext(learning);
 	setAssessmentContext({
@@ -24,4 +27,10 @@
 	});
 </script>
 
-<LessonView courseId="course-1" {moduleLessons} {moduleExams} />
+<LessonView
+	courseId="course-1"
+	{moduleLessons}
+	{moduleExams}
+	{requestedLessonId}
+	{onLessonOpened}
+/>

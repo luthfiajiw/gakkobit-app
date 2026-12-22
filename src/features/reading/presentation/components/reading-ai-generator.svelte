@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { generateReading } from '$dependencies/reading.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
+	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiDifficulty, aiLevels, contentKey } from '$lib/http/ai-generation';
 	import type {
 		GeneratedReadingQuestion,
@@ -34,6 +36,7 @@
 	let difficulty = $state('mixed');
 	let translation = $state(true);
 	let explanation = $state(true);
+	let source = $state('');
 	const passageTypes = [
 		['short_story', 'Cerita pendek'],
 		['announcement', 'Pengumuman'],
@@ -54,7 +57,8 @@
 				: {
 						topic: topic.trim() || title.trim(),
 						passage_type: passageType,
-						paragraph_count: paragraphs
+						paragraph_count: paragraphs,
+						source: source.trim()
 					}),
 			...(mode === 'passage' ? {} : { question_count: count, option_count: options }),
 			difficulty,
@@ -126,6 +130,10 @@
 				maxlength={160}
 			/>
 		</label>
+		<label class="grid gap-1">
+			Materi sumber (opsional) <Textarea bind:value={source} maxlength={8000} rows={3} />
+		</label>
+		<AISourceFile maxLength={8000} onImport={(value) => (source = value)} />
 		<div class="grid grid-cols-2 gap-3">
 			<label class="grid gap-1">
 				Level
@@ -146,7 +154,7 @@
 		</label>
 		<label class="flex items-center gap-2">
 			<input type="checkbox" bind:checked={translation} />
-			 Sertakan terjemahan
+			Sertakan terjemahan
 		</label>
 	{/if}
 	<label class="grid gap-1">
@@ -168,7 +176,7 @@
 		</div>
 		<label class="flex items-center gap-2">
 			<input type="checkbox" bind:checked={explanation} />
-			 Sertakan pembahasan
+			Sertakan pembahasan
 		</label>
 	{/if}
 {/snippet}
@@ -197,6 +205,7 @@
 {/snippet}
 
 <AIGenerationDialog
+	feature="reading"
 	title="Buat materi Dokkai dengan AI"
 	{disabled}
 	{fields}

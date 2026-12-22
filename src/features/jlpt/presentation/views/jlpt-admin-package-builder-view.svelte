@@ -4,13 +4,18 @@
 	import type { Pathname } from '$app/types';
 	import { toast } from 'svelte-sonner';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
+	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+		jlptAdminRepository,
+		suggestJlptPackage,
+		type JlptPackageSuggestion
+	} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_FALLBACK_BLUEPRINTS,
 		JLPT_LEVELS,
@@ -21,6 +26,7 @@
 		type JlptAdminPackageQuestionItem,
 		type JlptAdminPackageSession,
 		type JlptAdminQuestionSummary,
+		type JlptSection,
 		type JlptLevel
 	} from '../../domain/entities/jlpt.entity';
 	import {
@@ -56,6 +62,36 @@
 
 	let saving = $state(false);
 	let publishing = $state(false);
+	let suggestionNeedsSave = $state(false);
+	let perMondai = $state(1);
+	let shortages = $state<JlptPackageSuggestion['shortages']>([]);
+
+	interface SuggestedQuestion {
+		session: JlptAdminPackageSession['session_code'];
+		question: JlptAdminPackageQuestionItem;
+	}
+
+	function updateShortages(result: JlptPackageSuggestion, selected: SuggestedQuestion[]) {
+		const changes = new Map<string, JlptPackageSuggestion['shortages'][number]>();
+		for (const shortage of result.shortages) {
+			changes.set(`${shortage.session_code}:${shortage.mondai_type}`, { ...shortage });
+		}
+		const chosen = new Set(selected.map(({ question }) => question.question_id));
+		for (const session of result.sessions) {
+			for (const question of session.questions) {
+				if (chosen.has(question.question_id)) continue;
+				const key = `${session.session_code}:${question.mondai_type}`;
+				const existing = changes.get(key);
+				changes.set(key, {
+					session_code: session.session_code,
+					section: question.section as JlptSection,
+					mondai_type: question.mondai_type,
+					missing: (existing?.missing ?? 0) + 1
+				});
+			}
+		}
+		shortages = [...changes.values()];
+	}
 
 	let initializedKey = $state<string | null | undefined>(undefined);
 	$effect(() => {
@@ -196,6 +232,7 @@
 				...s,
 				questions: [...s.questions].sort((a, b) => a.order_index - b.order_index)
 			}));
+			suggestionNeedsSave = false;
 			toast.success('Paket mock dan susunan soal berhasil disimpan.');
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Gagal menyimpan paket mock.');
@@ -205,7 +242,7 @@
 	}
 
 	async function handleTogglePublish() {
-		if (!currentPkg) return;
+		if (!currentPkg || suggestionNeedsSave) return;
 		publishing = true;
 		try {
 			const updated = await jlptAdminRepository.publishPackage(
@@ -230,6 +267,7 @@
 	<ManagementPageHeader
 		title={currentPkg ? `Susun Paket: ${currentPkg.title}` : 'Buat Paket Mock JLPT'}
 		description="Sesi berwaktu dikunci otomatis mengikuti blueprint resmi JLPT per level."
+		class="items-start gap-3"
 	>
 		{#snippet actions()}
 			<Button variant="outline" href={resolve('/admin/jlpt/packages')}>
@@ -237,9 +275,89 @@
 				Daftar Paket
 			</Button>
 			{#if currentPkg}
+				{#if !currentPkg.is_published}
+					<AIGenerationDialog
+						title="Susun paket dari bank soal"
+						triggerLabel="Susun dari Bank Soal"
+						description="Pratinjau mengambil soal mock aktif yang belum dipakai dan mengisi cakupan tipe mondai sesuai blueprint."
+						disabled={saving || publishing}
+						makeRequest={() => ({
+							id: currentPkg?.id ?? '',
+							perMondai,
+							sessions: $state.snapshot(sessions)
+						})}
+						generate={async (request, signal) => {
+							const data = await suggestJlptPackage(
+								request.id,
+								request.perMondai,
+								request.sessions,
+								signal
+							);
+							const count = data.sessions.reduce(
+								(total, session) => total + session.questions.length,
+								0
+							);
+							return {
+								data,
+								meta: { requested_count: count, generated_count: count, valid_count: count }
+							};
+						}}
+						items={(result): SuggestedQuestion[] =>
+							result.sessions.flatMap((session) =>
+								session.questions.map((question) => ({ session: session.session_code, question }))
+							)}
+						apply={(result, selected) => {
+							const additions = selected.filter(
+								({ question }) => !assignedQuestionIds.has(question.question_id)
+							);
+							sessions = sessions.map((session) => ({
+								...session,
+								questions: [
+									...session.questions,
+									...additions
+										.filter((item) => item.session === session.session_code)
+										.map(({ question }) => question)
+								].map((question, order_index) => ({ ...question, order_index }))
+							}));
+							updateShortages(result, additions);
+							suggestionNeedsSave ||= additions.length > 0;
+						}}
+						canApply={() => true}
+					>
+						{#snippet fields()}
+							<label class="grid gap-1">
+								Target soal per tipe mondai <Input
+									type="number"
+									min={1}
+									max={5}
+									required
+									bind:value={perMondai}
+								/>
+							</label>
+						{/snippet}
+						{#snippet preview(result: JlptPackageSuggestion)}
+							{#if result.shortages.length}
+								<p>
+									Bank soal belum cukup untuk {result.shortages.length} tipe mondai. Daftar kekurangan
+									dapat dibuka dari editor paket.
+								</p>
+							{:else if !result.sessions.some((session) => session.questions.length)}
+								<p>Paket sudah memenuhi target yang dipilih.</p>
+							{/if}
+						{/snippet}
+						{#snippet itemPreview(item: SuggestedQuestion)}
+							<p>
+								{sessions.find((session) => session.session_code === item.session)?.title} · {getMondaiMeta(
+									item.question.mondai_type
+								).label}
+							</p>
+							<p lang="ja">{item.question.prompt_text}</p>
+						{/snippet}
+					</AIGenerationDialog>
+				{/if}
 				<Button
 					variant={currentPkg.is_published ? 'secondary' : 'default'}
-					disabled={publishing}
+					disabled={publishing || saving || suggestionNeedsSave}
 					onclick={() => void handleTogglePublish()}
 				>
 					<Globe class="mr-1.5 size-4" />
@@ -252,6 +370,26 @@
 			{/if}
 		{/snippet}
 	</ManagementPageHeader>
+	{#if suggestionNeedsSave}<p role="status">Simpan susunan soal sebelum menerbitkan paket.</p>{/if}
+	{#if shortages.length}
+		<section class="grid gap-2 rounded-lg border p-4">
+			<h2 class="font-semibold">Cakupan paket yang belum terpenuhi</h2>
+			{#each shortages as shortage (`${shortage.session_code}:${shortage.mondai_type}`)}
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<p>{getMondaiMeta(shortage.mondai_type).label} · kurang {shortage.missing} soal</p>
+					<Button
+						variant="secondary"
+						size="sm"
+						target="_blank"
+						rel="noopener"
+						href={`${resolve('/(protected)/admin/jlpt/questions/[id]', { id: 'new' })}?level=${level}&section=${shortage.section}&mondai=${shortage.mondai_type}&ai=1&count=${shortage.missing}`}
+					>
+						Buka Editor AI
+					</Button>
+				</div>
+			{/each}
+		</section>
+	{/if}
 
 	{#if !currentPkg}
 		<form class="space-y-6" onsubmit={handleCreatePackage}>

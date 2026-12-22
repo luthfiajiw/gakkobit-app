@@ -3,20 +3,33 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { untrack } from 'svelte';
-	import { grammarAdminRepository, searchGrammarAdminTopics } from '$dependencies/grammar.dependency';
+	import {
+		generateGrammar,
+		grammarAdminRepository,
+		searchGrammarAdminTopics,
+		type GrammarGenerationRequest,
+		type GrammarGenerationResult
+	} from '$dependencies/grammar.dependency';
+	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
+	import { contentKey } from '$lib/http/ai-generation';
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
-	import ManagementAsyncSelect, { type AsyncSelectOption } from '$lib/components/management-async-select.svelte';
+	import ManagementAsyncSelect, {
+		type AsyncSelectOption
+	} from '$lib/components/management-async-select.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import { Textarea } from '$lib/components/ui/textarea';
 	import {
 		GRAMMAR_LEVELS,
 		GrammarApiError,
 		type AdminGrammarPointDetail,
+		type GrammarExamplePayload,
 		type GrammarRelatedPointSummary
 	} from '../../domain/entities/grammar.entity';
 	import {
@@ -44,7 +57,10 @@
 
 	let currentPoint = $state<AdminGrammarPointDetail | null>(untrack(() => initialPoint));
 	let draft = $state<GrammarAdminPointDraft>(
-		createGrammarPointDraft(untrack(() => initialPoint), '')
+		createGrammarPointDraft(
+			untrack(() => initialPoint),
+			''
+		)
 	);
 	let pickedTopic = $state<AsyncSelectOption | null>(null);
 	let pickedRelated = $state<AsyncSelectOption[]>([]);
@@ -53,6 +69,61 @@
 	let formError = $state<string | null>(null);
 	let fieldErrors = $state<Record<string, string>>({});
 	let savedNotice = $state<string | null>(null);
+	let aiPattern = $state('');
+	let aiMode = $state<GrammarGenerationRequest['mode']>('full');
+	let aiCount = $state(5);
+	let aiSource = $state('');
+
+	function grammarRequest(): GrammarGenerationRequest {
+		return {
+			pattern: draft.pattern.trim() || aiPattern.trim(),
+			level: draft.level || currentPoint?.level || 'N5',
+			mode: aiMode,
+			count: aiCount,
+			source: aiSource.trim(),
+			exclude: draft.examples
+				.map((example) => example.japanese.trim())
+				.filter(Boolean)
+				.slice(0, 100)
+		};
+	}
+
+	function applyGrammar(
+		result: GrammarGenerationResult,
+		examples: GrammarExamplePayload[],
+		request: GrammarGenerationRequest
+	) {
+		if (draft.pattern.trim() && draft.pattern.trim() !== request.pattern) {
+			throw new Error('Pola sudah berubah. Buat ulang hasil untuk pola yang terbaru.');
+		}
+		if ((draft.topicId || currentPoint) && draft.level && draft.level !== request.level) {
+			throw new Error('Level pola sudah berubah. Gunakan hasil yang sesuai dengan level editor.');
+		}
+		const existing = new Set(draft.examples.map((example) => contentKey(example.japanese)));
+		const additions = examples.filter((example) => !existing.has(contentKey(example.japanese)));
+		if (!additions.length) throw new Error('Semua contoh terpilih sudah ada di editor.');
+		draft.pattern ||= request.pattern;
+		draft.level ||= request.level;
+		if (!draft.meaningShort.trim()) draft.meaningShort = result.meaning_short;
+		if (!draft.formulaRows.some((row) => row.trim()) && result.formula.length)
+			draft.formulaRows = result.formula;
+		if (!draft.explanationHtml.trim()) draft.explanationHtml = result.explanation_html;
+		if (!draft.notesHtml.trim()) draft.notesHtml = result.notes_html;
+		draft.examples = [
+			...draft.examples.filter((example) =>
+				Object.values(example).some((value) => Boolean(value?.toString().trim()))
+			),
+			...additions.map((example) => ({
+				...emptyGrammarExampleDraft(),
+				japanese: example.japanese,
+				indonesian: example.indonesian,
+				highlightText: example.highlight_text,
+				tokensText: example.tokens.join(' | '),
+				distractorsText: example.distractors.join(' | '),
+				furigana: example.furigana
+			}))
+		];
+	}
 
 	let lastKey = '';
 	$effect(() => {
@@ -78,8 +149,10 @@
 	const relatedOptions = $derived(
 		draft.relatedPointIds.map((id) => {
 			const stored = currentPoint?.related_points?.find((point) => point.id === id);
-			return pickedRelated.find((option) => option.value === id) ??
-				(stored ? relatedOption(stored) : { value: id, label: id });
+			return (
+				pickedRelated.find((option) => option.value === id) ??
+				(stored ? relatedOption(stored) : { value: id, label: id })
+			);
 		})
 	);
 	async function searchRelated(search: string) {
@@ -161,7 +234,81 @@
 		description={currentPoint
 			? `Versi ${currentPoint.version} · Bab: ${currentPoint.topic_title}`
 			: 'Susun pola tata bahasa, rumus koneksi, penjelasan HTML, contoh kalimat, dan token latihan.'}
-	/>
+		class="items-start gap-3 sm:flex-nowrap"
+	>
+		{#snippet actions()}
+			<AIGenerationDialog
+				feature="grammar"
+				title="Buat pola Bunpou dengan AI"
+				disabled={saving}
+				makeRequest={grammarRequest}
+				generate={generateGrammar}
+				items={(result) => result.examples}
+				regenerate={async (request, _result, _item, all, signal) => {
+					const { data } = await generateGrammar(
+						{
+							...request,
+							mode: 'examples',
+							count: 1,
+							exclude: [...all.map((example) => example.japanese), ...request.exclude].slice(0, 100)
+						},
+						signal
+					);
+					return data.examples[0];
+				}}
+				apply={applyGrammar}
+			>
+				{#snippet fields()}
+					{#if draft.pattern.trim()}
+						<p>
+							Pola: <strong lang="ja">{draft.pattern}</strong>
+							·
+							<strong>{draft.level || 'N5'}</strong>
+						</p>
+					{:else}
+						<label class="grid gap-1">
+							Pola Jepang <Input
+								bind:value={aiPattern}
+								required
+								maxlength={160}
+								placeholder="〜たいです"
+							/>
+						</label>
+					{/if}
+					<label class="grid gap-1">
+						Cakupan
+						<select bind:value={aiMode} class="h-9 rounded-md border bg-background px-2">
+							<option value="full">Lengkapi penjelasan dan tambah contoh</option>
+							<option value="examples">Tambah contoh dan latihan saja</option>
+						</select>
+					</label>
+					<label class="grid gap-1">
+						Jumlah contoh <Input type="number" bind:value={aiCount} required min={1} max={8} />
+					</label>
+					<label class="grid gap-1">
+						Materi sumber (opsional) <Textarea bind:value={aiSource} maxlength={8000} rows={3} />
+					</label>
+					<AISourceFile maxLength={8000} onImport={(value) => (aiSource = value)} />
+				{/snippet}
+				{#snippet preview(result: GrammarGenerationResult)}
+					{#if result.meaning_short}
+						<div class="rounded-lg border p-3">
+							<p class="font-medium">{result.meaning_short}</p>
+							<p>{result.formula.join(' · ')}</p>
+							<div>{@html result.explanation_html}</div>
+							<div>{@html result.notes_html}</div>
+						</div>
+					{/if}
+				{/snippet}
+				{#snippet itemPreview(example: GrammarExamplePayload)}
+					<p lang="ja">{example.japanese}</p>
+					<p>{example.indonesian}</p>
+					<p class="text-muted-foreground">{example.tokens.join(' / ')}</p>
+					{#if example.distractors.length}<p>Pengecoh: {example.distractors.join(' / ')}</p>{/if}
+				{/snippet}
+			</AIGenerationDialog>
+		{/snippet}
+	</ManagementPageHeader>
 
 	{#if conflictError}
 		<div
@@ -172,7 +319,13 @@
 				<AlertCircle class="size-5 shrink-0" />
 				<span>{conflictError}</span>
 			</div>
-			<Button type="button" size="sm" variant="outline" onclick={() => void invalidateAll()} class="gap-1.5">
+			<Button
+				type="button"
+				size="sm"
+				variant="outline"
+				onclick={() => void invalidateAll()}
+				class="gap-1.5"
+			>
 				<RefreshCw class="size-3.5" />
 				Muat Ulang Data Terbaru
 			</Button>
@@ -276,7 +429,13 @@
 				<div class="space-y-2">
 					<div class="flex items-center justify-between">
 						<Label>Rumus Koneksi</Label>
-						<Button type="button" variant="outline" size="sm" onclick={addFormulaRow} class="h-8 gap-1 text-xs">
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onclick={addFormulaRow}
+							class="h-8 gap-1 text-xs"
+						>
 							<Plus class="size-3.5" />
 							Tambah Baris Rumus
 						</Button>
@@ -347,8 +506,10 @@
 				<div>
 					<Card.Title class="text-lg">Contoh Kalimat &amp; Token Latihan</Card.Title>
 					<Card.Description>
-						Pisahkan chip token dengan tanda <code>|</code> (contoh: <code>ここ | で | 食べて | も | いい | です</code>).
-						Minimal 4 token untuk otomatis menghasilkan soal ★ gaya JLPT.
+						Pisahkan chip token dengan tanda <code>|</code>
+						(contoh:
+						<code>ここ | で | 食べて | も | いい | です</code>
+						). Minimal 4 token untuk otomatis menghasilkan soal ★ gaya JLPT.
 					</Card.Description>
 				</div>
 				<Button type="button" variant="outline" size="sm" onclick={addExample} class="gap-1.5">
@@ -376,24 +537,42 @@
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							<div class="space-y-1">
 								<Label for={`ex-jp-${idx}`} class="text-xs">Kalimat Jepang</Label>
-								<Input id={`ex-jp-${idx}`} placeholder="ここで食べてもいいです。" bind:value={example.japanese} />
+								<Input
+									id={`ex-jp-${idx}`}
+									placeholder="ここで食べてもいいです。"
+									bind:value={example.japanese}
+								/>
 								{#if fieldErrors[`examples.${idx}.japanese`]}
-									<p class="text-[11px] text-destructive">{fieldErrors[`examples.${idx}.japanese`]}</p>
+									<p class="text-[11px] text-destructive">
+										{fieldErrors[`examples.${idx}.japanese`]}
+									</p>
 								{/if}
 							</div>
 							<div class="space-y-1">
 								<Label for={`ex-id-${idx}`} class="text-xs">Terjemahan Indonesia</Label>
-								<Input id={`ex-id-${idx}`} placeholder="Boleh makan di sini." bind:value={example.indonesian} />
+								<Input
+									id={`ex-id-${idx}`}
+									placeholder="Boleh makan di sini."
+									bind:value={example.indonesian}
+								/>
 								{#if fieldErrors[`examples.${idx}.indonesian`]}
-									<p class="text-[11px] text-destructive">{fieldErrors[`examples.${idx}.indonesian`]}</p>
+									<p class="text-[11px] text-destructive">
+										{fieldErrors[`examples.${idx}.indonesian`]}
+									</p>
 								{/if}
 							</div>
 						</div>
 
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
 							<div class="space-y-1 sm:col-span-2">
-								<Label for={`ex-hl-${idx}`} class="text-xs">Teks Sorotan Pola (highlight_text)</Label>
-								<Input id={`ex-hl-${idx}`} placeholder="てもいい" bind:value={example.highlightText} />
+								<Label for={`ex-hl-${idx}`} class="text-xs">
+									Teks Sorotan Pola (highlight_text)
+								</Label>
+								<Input
+									id={`ex-hl-${idx}`}
+									placeholder="てもいい"
+									bind:value={example.highlightText}
+								/>
 								{#if fieldErrors[`examples.${idx}.highlight_text`]}
 									<p class="text-[11px] text-destructive">
 										{fieldErrors[`examples.${idx}.highlight_text`]}
@@ -402,11 +581,23 @@
 							</div>
 							<div class="space-y-1">
 								<Label for={`ex-hs-${idx}`} class="text-xs">Indeks Mulai (opsional)</Label>
-								<Input id={`ex-hs-${idx}`} type="number" min={0} placeholder="5" bind:value={example.highlightStartText} />
+								<Input
+									id={`ex-hs-${idx}`}
+									type="number"
+									min={0}
+									placeholder="5"
+									bind:value={example.highlightStartText}
+								/>
 							</div>
 							<div class="space-y-1">
 								<Label for={`ex-he-${idx}`} class="text-xs">Indeks Akhir (opsional)</Label>
-								<Input id={`ex-he-${idx}`} type="number" min={1} placeholder="9" bind:value={example.highlightEndText} />
+								<Input
+									id={`ex-he-${idx}`}
+									type="number"
+									min={1}
+									placeholder="9"
+									bind:value={example.highlightEndText}
+								/>
 							</div>
 						</div>
 						{#if fieldErrors[`examples.${idx}.highlight`] || fieldErrors[`examples.${idx}.highlight_start`]}
@@ -419,7 +610,8 @@
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							<div class="space-y-1">
 								<Label for={`ex-tokens-${idx}`} class="text-xs">
-									Token Susun Kalimat (pisahkan dengan <code>|</code>)
+									Token Susun Kalimat (pisahkan dengan <code>|</code>
+									)
 								</Label>
 								<Input
 									id={`ex-tokens-${idx}`}
@@ -429,7 +621,8 @@
 							</div>
 							<div class="space-y-1">
 								<Label for={`ex-dist-${idx}`} class="text-xs">
-									Chip Pengecoh / Distractors (pisahkan dengan <code>|</code>)
+									Chip Pengecoh / Distractors (pisahkan dengan <code>|</code>
+									)
 								</Label>
 								<Input
 									id={`ex-dist-${idx}`}

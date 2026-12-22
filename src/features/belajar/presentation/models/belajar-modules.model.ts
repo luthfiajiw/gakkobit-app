@@ -49,7 +49,7 @@ export const BELAJAR_MODULES: readonly BelajarModuleCard[] = [
 		status: 'active',
 		statusLabel: 'Tersedia',
 		ctaLabel: 'Mulai Kanji',
-		accentClass: 'border-dusk-peach bg-dusk-peach text-dusk-950'
+		accentClass: 'border-clay bg-clay text-dusk-950'
 	},
 	{
 		id: 'bunpou',

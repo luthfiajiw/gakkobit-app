@@ -2,7 +2,15 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import { listeningAdminRepository } from '$dependencies/listening.dependency';
+	import {
+		generateListening,
+		listeningAdminRepository,
+		type ListeningGenerationRequest,
+		type ListeningGenerationResult
+	} from '$dependencies/listening.dependency';
+	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
+	import AISourceFile from '$lib/components/ai-source-file.svelte';
+	import { contentKey } from '$lib/http/ai-generation';
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -23,6 +31,7 @@
 		LISTENING_MAX_IMAGE_BYTES,
 		ListeningApiError,
 		type AdminListeningSetDetail,
+		type ListeningItemInput,
 		type ListeningItemType,
 		type ListeningLevel,
 		type ListeningQuestionPosition
@@ -81,6 +90,83 @@
 	let formError = $state<string | null>(null);
 	let fieldErrors = $state<Record<string, string>>({});
 	let noticeMessage = $state<string | null>(null);
+	let aiTopic = $state('');
+	let aiCount = $state(3);
+	let aiTurns = $state(6);
+	let aiVoices = $state<string[]>([defaultVoice, 'ja-JP-KeitaNeural']);
+	let aiSource = $state('');
+	let aiDraftNeedsSave = $state(false);
+
+	function listeningRequest(): ListeningGenerationRequest {
+		return {
+			level: draft.level,
+			item_type: draft.itemType,
+			topic: aiTopic.trim() || draft.title.trim(),
+			count: aiCount,
+			turn_count: aiTurns,
+			voices: [...aiVoices],
+			source: aiSource.trim(),
+			exclude: draft.items
+				.map((item) => item.promptText.trim())
+				.filter(Boolean)
+				.slice(0, 100)
+		};
+	}
+
+	function applyListening(
+		result: ListeningGenerationResult,
+		items: ListeningItemInput[],
+		request: ListeningGenerationRequest
+	) {
+		const first = draft.items[0];
+		const placeholder =
+			draft.items.length === 1 &&
+			!first.promptText.trim() &&
+			!first.explanationHtml.trim() &&
+			!first.situationImageMediaId &&
+			!first.script.some((turn) => turn.text.trim() || turn.furiganaJson.trim()) &&
+			!first.options.some(
+				(option) => option.label.trim() || option.scriptText.trim() || option.imageMediaId
+			);
+		const blank =
+			!currentDetail &&
+			!draft.title.trim() &&
+			!draft.description.trim() &&
+			(placeholder || !draft.items.length);
+		if (!blank && (request.level !== draft.level || request.item_type !== draft.itemType)) {
+			throw new Error('Level atau tipe set berubah. Buat ulang latihan agar sesuai.');
+		}
+		const existing = new Set(draft.items.map((item) => contentKey(item.promptText)));
+		const added = items
+			.filter((item) => !existing.has(contentKey(item.prompt_text)))
+			.map((item) => ({
+				...createEmptyListeningItem(request.item_type, defaultVoice),
+				promptText: item.prompt_text,
+				questionPosition: item.question_position,
+				correctIndex: item.correct_index,
+				explanationHtml: item.explanation_html,
+				script: item.script.map((turn) => ({
+					...createEmptyScriptTurn(turn.voice, turn.speaker),
+					text: turn.text,
+					pauseMs: String(turn.pause_ms)
+				})),
+				options: item.options.map((option) => ({
+					...createEmptyOption(option.voice ?? defaultVoice),
+					label: option.label ?? '',
+					scriptText: option.script_text ?? ''
+				}))
+			}));
+		if (!added.length) throw new Error('Semua soal terpilih sudah ada di set.');
+		if (blank) {
+			draft.level = request.level;
+			draft.itemType = request.item_type;
+		}
+		draft.title ||= result.title;
+		draft.description ||= result.description;
+		draft.items = [...(!currentDetail && placeholder ? [] : draft.items), ...added];
+		draft.isPublished = false;
+		aiDraftNeedsSave = true;
+	}
 
 	let lastSyncKey = '';
 	$effect(() => {
@@ -124,7 +210,8 @@
 			item.script.length % 2 === 1 && LISTENING_FALLBACK_VOICES[1]
 				? LISTENING_FALLBACK_VOICES[1].name
 				: defaultVoice;
-		const nextSpeaker = item.script.length === 0 ? 'Narator' : `Pembicara ${item.script.length + 1}`;
+		const nextSpeaker =
+			item.script.length === 0 ? 'Narator' : `Pembicara ${item.script.length + 1}`;
 		item.script.push(createEmptyScriptTurn(nextVoice, nextSpeaker));
 	}
 
@@ -253,6 +340,7 @@
 					replaceState: true
 				});
 			}
+			aiDraftNeedsSave = false;
 		} catch (cause) {
 			if (cause instanceof ListeningApiError) {
 				if (cause.status === 401) {
@@ -280,7 +368,7 @@
 	}
 
 	async function handleRenderAudio() {
-		if (!currentDetail || renderingAudio) return;
+		if (!currentDetail || renderingAudio || aiDraftNeedsSave) return;
 		renderingAudio = true;
 		formError = null;
 		serviceUnavailableError = null;
@@ -322,6 +410,7 @@
 			currentDetail = fresh;
 			lastSyncKey = `${fresh.id}:${fresh.version}`;
 			draft = listeningDetailToDraft(fresh, fresh.order_index, defaultVoice);
+			aiDraftNeedsSave = false;
 			noticeMessage = `Data terbaru dimuat ulang (versi ${fresh.version}).`;
 		} catch (cause) {
 			formError = cause instanceof Error ? cause.message : 'Gagal memuat ulang data terbaru.';
@@ -351,7 +440,7 @@
 					variant="outline"
 					size="sm"
 					class="gap-1.5"
-					disabled={renderingAudio || saving}
+					disabled={renderingAudio || saving || aiDraftNeedsSave}
 					data-render-audio-button
 					onclick={() => void handleRenderAudio()}
 				>
@@ -370,7 +459,99 @@
 	<ManagementPageHeader
 		title={currentDetail ? `Edit Set Choukai: ${currentDetail.title}` : 'Tambah Set Choukai'}
 		description="Susun soal menyimak JLPT dengan naskah multi-pembicara Azure TTS, gambar situasi/opsi, dan pembahasan."
-	/>
+		class="items-start gap-3 sm:flex-nowrap"
+	>
+		{#snippet actions()}
+			<AIGenerationDialog
+				feature="listening"
+				title="Buat latihan Choukai dengan AI"
+				disabled={saving || renderingAudio || Boolean(uploadingKey)}
+				makeRequest={listeningRequest}
+				generate={generateListening}
+				items={(result) => result.items}
+				apply={applyListening}
+				regenerate={async (request, _result, _item, all, signal) => {
+					const { data } = await generateListening(
+						{
+							...request,
+							count: 1,
+							exclude: [...all.map((item) => item.prompt_text), ...request.exclude].slice(0, 100)
+						},
+						signal
+					);
+					return data.items[0];
+				}}
+			>
+				{#snippet fields()}
+					<p>
+						{draft.level} · {getListeningItemTypeMeta(draft.itemType).indonesianLabel}. Ubah level
+						dan tipe di editor bila perlu.
+					</p>
+					<label class="grid gap-1">
+						Situasi <Input
+							bind:value={aiTopic}
+							required={!draft.title.trim()}
+							maxlength={160}
+							placeholder={draft.title || 'Memesan makanan'}
+						/>
+					</label>
+					<div class="grid grid-cols-2 gap-3">
+						<label class="grid gap-1">
+							Jumlah soal <Input type="number" bind:value={aiCount} min={1} max={8} required />
+						</label>
+						<label class="grid gap-1">
+							Giliran per soal <Input
+								type="number"
+								bind:value={aiTurns}
+								min={1}
+								max={16}
+								required
+							/>
+						</label>
+					</div>
+					<fieldset class="grid grid-cols-2 gap-2">
+						<legend>Suara pembicara (1–4)</legend>
+						{#each LISTENING_FALLBACK_VOICES as voice (voice.name)}
+							<label class="flex items-center gap-2">
+								<input type="checkbox" value={voice.name} bind:group={aiVoices} />
+								{voice.label}
+							</label>
+						{/each}
+					</fieldset>
+					<label class="grid gap-1">
+						Materi sumber (opsional) <Textarea bind:value={aiSource} maxlength={8000} rows={3} />
+					</label>
+					<AISourceFile maxLength={8000} onImport={(value) => (aiSource = value)} />
+				{/snippet}
+				{#snippet preview(result: ListeningGenerationResult)}
+					<p>
+						<strong>{result.title}</strong>
+						— {result.description}
+					</p>
+					<p>Simpan sebagai draf setelah ditinjau untuk mengaktifkan Render Audio.</p>
+				{/snippet}
+				{#snippet itemPreview(item: ListeningItemInput)}
+					<p class="font-medium">{item.prompt_text}</p>
+					{#each item.script as turn, index (index)}
+						<p>
+							<strong>{turn.speaker}:</strong>
+							<span lang="ja">{turn.text}</span>
+						</p>
+					{/each}
+					<ul class="list-disc pl-5">
+						{#each item.options as option, index (index)}
+							<li>
+								{option.label || option.script_text}{index === item.correct_index
+									? ' — kunci jawaban'
+									: ''}
+							</li>
+						{/each}
+					</ul>
+					<div>{@html item.explanation_html}</div>
+				{/snippet}
+			</AIGenerationDialog>
+		{/snippet}
+	</ManagementPageHeader>
 
 	{#if conflictError}
 		<div
@@ -381,7 +562,13 @@
 				<AlertCircle class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 				<span>{conflictError}</span>
 			</div>
-			<Button type="button" size="sm" variant="outline" class="gap-1.5" onclick={() => void handleReloadLatest()}>
+			<Button
+				type="button"
+				size="sm"
+				variant="outline"
+				class="gap-1.5"
+				onclick={() => void handleReloadLatest()}
+			>
 				<RefreshCw class="size-3.5" aria-hidden="true" />
 				Muat Ulang Data Terbaru
 			</Button>
@@ -403,7 +590,9 @@
 	{/if}
 
 	{#if formError}
-		<p class="rounded-lg border p-4 text-sm border-destructive text-destructive" role="alert">{formError}</p>
+		<p class="rounded-lg border border-destructive p-4 text-sm text-destructive" role="alert">
+			{formError}
+		</p>
 	{/if}
 
 	{#if noticeMessage}
@@ -421,8 +610,8 @@
 			<Card.Header>
 				<Card.Title>Informasi Set Choukai</Card.Title>
 				<Card.Description>
-					Simpan perubahan terlebih dahulu sebelum menekan <strong>Render Audio</strong> agar naskah
-					terbaru dirender ke MP3.
+					Simpan perubahan terlebih dahulu sebelum menekan <strong>Render Audio</strong>
+					 agar naskah terbaru dirender ke MP3.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="grid gap-4 sm:grid-cols-2">
@@ -476,7 +665,9 @@
 				</div>
 
 				<div class="flex items-end pb-1">
-					<label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+					<label
+						class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
+					>
 						<input
 							type="checkbox"
 							bind:checked={draft.isPublished}
@@ -605,7 +796,8 @@
 									aria-label={`Posisi pertanyaan soal ${itemIdx + 1}`}
 									value={item.questionPosition}
 									options={POSITION_OPTIONS.map((p) => ({ value: p.value, label: p.label }))}
-									onchange={(val: string) => (item.questionPosition = val as ListeningQuestionPosition)}
+									onchange={(val: string) =>
+										(item.questionPosition = val as ListeningQuestionPosition)}
 								/>
 							</div>
 
@@ -630,7 +822,8 @@
 								<div>
 									<p class="text-sm font-semibold text-foreground">Gambar Situasi (Opsional)</p>
 									<p class="text-xs text-muted-foreground">
-										PNG/JPEG/WebP maks. 2 MiB — berguna untuk Hatsuwa (発話表現) atau ilustrasi situasi.
+										PNG/JPEG/WebP maks. 2 MiB — berguna untuk Hatsuwa (発話表現) atau ilustrasi
+										situasi.
 									</p>
 								</div>
 								<label
@@ -799,7 +992,9 @@
 										</div>
 
 										<details class="text-xs">
-											<summary class="cursor-pointer font-medium text-muted-foreground hover:text-foreground">
+											<summary
+												class="cursor-pointer font-medium text-muted-foreground hover:text-foreground"
+											>
 												Furigana JSON (Opsional)
 											</summary>
 											<div class="mt-2 space-y-1">
@@ -829,8 +1024,8 @@
 										Pilihan Jawaban ({item.options.length} opsi) *
 									</h3>
 									<p class="text-xs text-muted-foreground">
-										Pilih 1 jawaban benar. Setiap opsi wajib memiliki teks label, gambar, atau naskah
-										audio opsi (khusus Sokuji).
+										Pilih 1 jawaban benar. Setiap opsi wajib memiliki teks label, gambar, atau
+										naskah audio opsi (khusus Sokuji).
 									</p>
 								</div>
 								<Button
@@ -1001,18 +1196,16 @@
 			{/each}
 		</div>
 
-		<div class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
+		<div
+			class="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur"
+		>
 			<p class="text-xs text-muted-foreground">
 				{currentDetail
 					? `Mengedit versi ${currentDetail.version}. ID soal yang ada dipertahankan saat menyimpan.`
 					: 'Set baru akan dibuat. Render audio tersedia setelah draft tersimpan.'}
 			</p>
 			<div class="flex items-center gap-2">
-				<Button
-					href={resolve('/(protected)/admin/choukai')}
-					variant="outline"
-					disabled={saving}
-				>
+				<Button href={resolve('/(protected)/admin/choukai')} variant="outline" disabled={saving}>
 					Batal
 				</Button>
 				<Button type="submit" class="gap-1.5" disabled={saving}>

@@ -39,7 +39,7 @@
 			case 4:
 				return 'bg-primary border-primary';
 			case 3:
-				return 'bg-dusk-peach border-primary/40';
+				return 'bg-clay border-primary/40';
 			case 2:
 				return 'bg-dusk-200 border-primary/30 dark:bg-primary/45';
 			case 1:

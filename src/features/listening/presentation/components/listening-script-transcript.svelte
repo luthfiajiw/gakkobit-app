@@ -54,7 +54,7 @@
 
 	const SPEAKER_STYLES = [
 		'border-border bg-secondary text-secondary-foreground',
-		'border-dusk-peach bg-dusk-peach text-dusk-950',
+		'border-clay bg-clay text-dusk-950',
 		'border-dusk-400 bg-dusk-300 text-dusk-950',
 		'border-primary/35 bg-primary/10 text-primary-ink'
 	] as const;

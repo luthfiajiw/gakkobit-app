@@ -10,7 +10,7 @@
 		variants: {
 			variant: {
 				default:
-					'border-[color-mix(in_oklch,var(--primary),var(--dusk-navy)_25%)] bg-primary text-primary-foreground [--button-shadow:color-mix(in_oklch,var(--primary),var(--dusk-navy)_35%)] hover:bg-primary-hover aria-expanded:bg-primary-hover',
+					'border-[color-mix(in_oklch,var(--primary),var(--palette-plum)_25%)] bg-primary text-primary-foreground [--button-shadow:color-mix(in_oklch,var(--primary),var(--palette-plum)_35%)] hover:bg-primary-hover aria-expanded:bg-primary-hover',
 				outline:
 					'border-dusk-400 bg-background text-foreground [--button-shadow:var(--dusk-400)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-dusk-500 dark:[--button-shadow:var(--dusk-600)]',
 				secondary:

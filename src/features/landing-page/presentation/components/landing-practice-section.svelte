@@ -66,7 +66,7 @@
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'A' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">A</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'A' ? 'bg-dusk-950 text-clay' : 'bg-surface-container-highest text-on-surface'}">A</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">に (ni)</span>
 						</span>
 					</button>
@@ -80,7 +80,7 @@
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'B' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">B</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'B' ? 'bg-dusk-950 text-clay' : 'bg-surface-container-highest text-on-surface'}">B</span>
 							<span class="font-japanese-kana-md text-body-lg font-bold">は (wa)</span>
 						</span>
 						{#if selectedExamOption === 'B'}
@@ -97,7 +97,7 @@
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'C' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">C</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'C' ? 'bg-dusk-950 text-clay' : 'bg-surface-container-highest text-on-surface'}">C</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">で (de)</span>
 						</span>
 					</button>
@@ -111,7 +111,7 @@
 							: 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
 					>
 						<span class="flex items-center gap-3">
-							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'D' ? 'bg-dusk-950 text-dusk-peach' : 'bg-surface-container-highest text-on-surface'}">D</span>
+							<span class="flex size-6 items-center justify-center rounded-full text-xs font-bold {selectedExamOption === 'D' ? 'bg-dusk-950 text-clay' : 'bg-surface-container-highest text-on-surface'}">D</span>
 							<span class="font-japanese-kana-md text-body-lg font-semibold">を (wo)</span>
 						</span>
 					</button>

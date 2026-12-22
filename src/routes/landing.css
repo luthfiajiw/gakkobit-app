@@ -10,14 +10,14 @@
 	--color-on-surface-variant: var(--muted-foreground);
 	--color-outline: var(--muted-foreground);
 	--color-outline-variant: var(--border);
-	--color-primary-fixed: var(--dusk-peach);
-	--color-on-primary-fixed: var(--dusk-navy);
+	--color-primary-fixed: var(--palette-clay);
+	--color-on-primary-fixed: var(--palette-plum);
 	--color-secondary-container: var(--secondary);
 	--color-on-secondary-container: var(--secondary-foreground);
-	--color-secondary-fixed: var(--dusk-300);
-	--color-on-secondary-fixed: var(--dusk-navy);
-	--color-tertiary-fixed: var(--dusk-200);
-	--color-on-tertiary-fixed: var(--dusk-navy);
+	--color-secondary-fixed: var(--palette-mist);
+	--color-on-secondary-fixed: var(--palette-plum);
+	--color-tertiary-fixed: var(--palette-lilac);
+	--color-on-tertiary-fixed: var(--palette-plum);
 }
 
 @theme {

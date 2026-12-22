@@ -28,7 +28,7 @@
 			label: 'Lesson',
 			href: '/admin/courses',
 			icon: FileText,
-			color: 'bg-dusk-peach text-dusk-950'
+			color: 'bg-clay text-dusk-950'
 		},
 		{
 			key: 'question_sets',
@@ -49,7 +49,11 @@
 	<ManagementPageHeader
 		title="Ringkasan Admin"
 		description="Ruang kerja untuk materi dan penilaian siswa."
-	/>
+	>
+		{#snippet actions()}
+			<Button variant="secondary" href={resolve('/admin/ai')}>Ruang Kerja AI</Button>
+		{/snippet}
+	</ManagementPageHeader>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{#each cards as card (card.key)}
 			<button

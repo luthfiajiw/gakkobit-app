@@ -1,0 +1,19 @@
+:root {
+	--palette-plum: #2a0e16;
+	--palette-ember: #8f302b;
+	--palette-clay: #bb866c;
+	--palette-mist: #8cbbc4;
+	--palette-lilac: #d8d3dc;
+
+	--dusk-50: color-mix(in oklab, var(--palette-lilac) 20%, white);
+	--dusk-100: color-mix(in oklab, var(--palette-clay) 14%, white);
+	--dusk-200: color-mix(in oklab, var(--palette-clay) 28%, white);
+	--dusk-300: color-mix(in oklab, var(--palette-lilac) 70%, var(--palette-mist));
+	--dusk-400: var(--palette-mist);
+	--dusk-500: color-mix(in oklab, var(--palette-plum) 52%, var(--palette-mist));
+	--dusk-600: color-mix(in oklab, var(--palette-plum) 66%, var(--palette-mist));
+	--dusk-700: color-mix(in oklab, var(--palette-plum) 80%, var(--palette-lilac));
+	--dusk-800: color-mix(in oklab, var(--palette-plum) 86%, var(--palette-lilac));
+	--dusk-900: color-mix(in oklab, var(--palette-plum) 93%, var(--palette-lilac));
+	--dusk-950: var(--palette-plum);
+}

@@ -19,7 +19,7 @@
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { previewCourseLessonContent } from '$dependencies/course-preview.dependency';
 	import type { CourseAdminLessonContent } from '$features/course/domain/entities/course-admin.entity';
-	import kyotoDuskCss from '$lib/styles/kyoto-dusk.css?raw';
+	import plumEmberCss from '$lib/styles/plum-ember.css?raw';
 	import courseLessonContentCss from './course-lesson-content.css?inline';
 
 	let { value = $bindable({ content: '', tips: '' }) }: { value: CourseAdminLessonContent } =
@@ -142,7 +142,7 @@
 			try {
 				const content = await previewCourseLessonContent(source);
 				if (cancelled) return;
-				previewHTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${kyotoDuskCss}body{box-sizing:border-box;width:100%;max-width:1024px;margin:0 auto;padding:24px;background:var(--dusk-50)}${courseLessonContentCss}</style></head><body><main class="course-lesson-html">${content.content}${content.tips ? `<blockquote>💡 ${content.tips.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</blockquote>` : ''}</main></body></html>`;
+				previewHTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${plumEmberCss}body{box-sizing:border-box;width:100%;max-width:1024px;margin:0 auto;padding:24px;background:var(--dusk-50)}${courseLessonContentCss}</style></head><body><main class="course-lesson-html">${content.content}${content.tips ? `<blockquote>💡 ${content.tips.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</blockquote>` : ''}</main></body></html>`;
 			} catch (err) {
 				if (!cancelled) previewError = err instanceof Error ? err.message : 'Preview gagal.';
 			} finally {

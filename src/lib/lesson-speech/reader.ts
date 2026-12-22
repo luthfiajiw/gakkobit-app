@@ -37,7 +37,7 @@ export function createLessonReader(
 	const highlightName = `lesson-speech-word-${nextHighlight++}`;
 	const supportsHighlight = typeof Highlight !== 'undefined' && !!CSS.highlights;
 	const style = document.createElement('style');
-	style.textContent = `::highlight(${highlightName}) { background-color: var(--dusk-peach); color: var(--dusk-navy); }`;
+	style.textContent = `::highlight(${highlightName}) { background-color: var(--palette-clay); color: var(--palette-plum); }`;
 	overlay.append(style);
 	const wordLayer = document.createElement('div');
 	wordLayer.className = 'pointer-events-none';
@@ -54,7 +54,7 @@ export function createLessonReader(
 			for (const rect of highlight.getClientRects()) {
 				const mark = document.createElement('span');
 				mark.dataset.speechWord = '';
-				mark.className = 'absolute rounded-[3px] bg-dusk-peach/45';
+				mark.className = 'absolute rounded-[3px] bg-clay/45';
 				Object.assign(mark.style, {
 					left: `${rect.left - base.left}px`,
 					top: `${rect.top - base.top}px`,

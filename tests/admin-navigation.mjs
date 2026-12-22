@@ -147,7 +147,7 @@ const api = createServer(async (request, response) => {
 	backendRequests.push(url.pathname + url.search);
 	allBackendRequests.push(url.pathname + url.search);
 	await new Promise((resolve) => setTimeout(resolve, 150));
-	if (await aiFixture(request, response, url.pathname)) return;
+	if (await aiFixture(request, response, url)) return;
 	if (/^\/api\/v1\/(admin\/)?kotoba\//.test(url.pathname)) {
 		await kotobaFixture.handle(request, response, url);
 		return;
