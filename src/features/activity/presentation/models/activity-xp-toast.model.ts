@@ -55,6 +55,7 @@ export function showXpToast(
 ): boolean {
 	const content = buildXpToastContent(activity, label);
 	if (!content) return false;
+	if (typeof window !== 'undefined') window.dispatchEvent(new Event('activity:xp'));
 
 	toast.success(content.title, {
 		description: content.description,

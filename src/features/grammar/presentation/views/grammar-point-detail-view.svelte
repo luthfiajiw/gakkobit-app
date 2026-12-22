@@ -105,7 +105,8 @@
 		try {
 			const result = await activityRepository.completePractice({
 				kind: 'grammar_practice',
-				item_id: detail.id
+				item_id: detail.id,
+				completion_id: crypto.randomUUID()
 			});
 			if (result.recorded && result.xp_awarded > 0) {
 				showXpToast(result, `Latihan bunpou ${detail.pattern}`);
@@ -259,7 +260,9 @@
 													<ruby>
 														{seg.text}
 														<rp>(</rp>
-														<rt class="text-[10px] font-medium text-primary-ink/80">{seg.reading}</rt>
+														<rt class="text-[10px] font-medium text-primary-ink/80">
+															{seg.reading}
+														</rt>
 														<rp>)</rp>
 													</ruby>
 												{:else}

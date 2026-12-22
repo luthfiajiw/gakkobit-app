@@ -7,6 +7,7 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { jlptRepository } from '$dependencies/jlpt.dependency';
 	import {
@@ -57,6 +58,20 @@
 
 	let { counts, items, meta, filters, loadError }: Props = $props();
 
+	const all = '__all__';
+	const sourceOptions = [
+		{ value: all, label: 'Semua Sumber' },
+		...MISTAKE_SOURCE_TYPES.map((value) => ({ value, label: MISTAKE_SOURCE_LABELS[value] }))
+	];
+	const levelOptions = [
+		{ value: all, label: 'Semua Level' },
+		...JLPT_LEVELS.map((value) => ({ value, label: `JLPT ${value}` }))
+	];
+	const sectionOptions = [
+		{ value: all, label: 'Semua Bagian' },
+		...JLPT_SECTIONS.map((value) => ({ value, label: JLPT_SECTION_META[value].label }))
+	];
+
 	let status = $state<string>('active');
 	let sourceType = $state('');
 	let level = $state('');
@@ -72,9 +87,11 @@
 		mondaiType = filters.mondai_type;
 	});
 
-	const availableMondai = $derived(
-		JLPT_MONDAI_TYPES.filter((m) => !section || JLPT_MONDAI_META[m].section === section)
-	);
+	const mondaiOptions = $derived([
+		{ value: all, label: 'Semua Tipe Mondai' },
+		...JLPT_MONDAI_TYPES.filter((value) => !section || JLPT_MONDAI_META[value].section === section)
+			.map((value) => ({ value, label: JLPT_MONDAI_META[value].label }))
+	]);
 
 	const reviewHref = $derived.by(() => {
 		const params = new SvelteURLSearchParams();
@@ -180,56 +197,82 @@
 	<Card.Root>
 		<Card.Content class="space-y-4 pt-5">
 			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-				<select
-					bind:value={sourceType}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Sumber"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={sourceOptions}
+					value={sourceType || all}
+					onValueChange={(value) => {
+						sourceType = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Sumber</option>
-					{#each MISTAKE_SOURCE_TYPES as src (src)}
-						<option value={src}>{MISTAKE_SOURCE_LABELS[src]}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Sumber" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each sourceOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={level}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Level"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={levelOptions}
+					value={level || all}
+					onValueChange={(value) => {
+						level = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Level</option>
-					{#each JLPT_LEVELS as lv (lv)}
-						<option value={lv}>JLPT {lv}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Level" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each levelOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={section}
-					onchange={() => {
+				<Select.Root
+					type="single"
+					items={sectionOptions}
+					value={section || all}
+					onValueChange={(value) => {
+						section = value === all ? '' : value;
 						mondaiType = '';
 						applyFilters(1);
 					}}
-					aria-label="Filter Bagian"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
 				>
-					<option value="">Semua Bagian</option>
-					{#each JLPT_SECTIONS as sec (sec)}
-						<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Bagian" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each sectionOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={mondaiType}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Tipe Mondai"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={mondaiOptions}
+					value={mondaiType || all}
+					onValueChange={(value) => {
+						mondaiType = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Tipe Mondai</option>
-					{#each availableMondai as mt (mt)}
-						<option value={mt}>{JLPT_MONDAI_META[mt].label}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Tipe Mondai" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each mondaiOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 			</div>
 
 			{#if loadError}

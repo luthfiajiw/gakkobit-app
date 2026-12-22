@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { Award, Share2, Star } from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { Progress } from '$lib/components/ui/progress';
 	import type { Achievement } from '../../domain/entities/achievement.entity';
 	import { achievementRepository } from '../../data/repositories/achievement.repository.impl';
 
@@ -71,7 +72,15 @@
 						<p class="text-sm">{item.targets.length > 1 ? names[latest.tier - 1] + ' · ' : ''}{date.format(new Date(latest.earned_at))}</p>
 					{/if}
 					{#if item.available && target}
-						<div class="space-y-1 text-sm"><progress class="h-2 w-full accent-primary" aria-label={'Progres ' + item.name} value={Math.min(target, item.current_value)} max={target}></progress><p class="text-muted-foreground">{item.current_value} / {target}</p></div>
+						<div class="space-y-1 text-sm">
+							<Progress
+								class="h-2"
+								aria-label={'Progres ' + item.name}
+								max={target}
+								value={Math.max(0, Math.min(target, item.current_value))}
+							/>
+							<p class="text-muted-foreground">{item.current_value} / {target}</p>
+						</div>
 					{:else if !item.available}
 						<p class="text-sm text-muted-foreground">Belum bisa diperoleh.</p>
 					{/if}

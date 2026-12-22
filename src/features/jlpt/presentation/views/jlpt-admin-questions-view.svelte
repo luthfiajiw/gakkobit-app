@@ -9,6 +9,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
 	import {
@@ -46,6 +47,24 @@
 
 	let { items, meta, filters }: Props = $props();
 
+	const all = '__all__';
+	const levelOptions = [
+		{ value: all, label: 'Semua Level' },
+		...JLPT_QUESTION_LEVELS.map((value) => ({
+			value,
+			label: value === 'KANA' ? 'Kana (Placement)' : value
+		}))
+	];
+	const sectionOptions = [
+		{ value: all, label: 'Semua Bagian' },
+		...JLPT_SECTIONS.map((value) => ({ value, label: JLPT_SECTION_META[value].label }))
+	];
+	const usageOptions = [
+		{ value: all, label: 'Semua Penggunaan' },
+		{ value: 'mock', label: 'Mock Test' },
+		{ value: 'placement', label: 'Placement Test' }
+	];
+
 	let level = $state('');
 	let section = $state('');
 	let mondaiType = $state('');
@@ -61,9 +80,11 @@
 		search = filters.search;
 	});
 
-	const availableMondaiOptions = $derived(
-		JLPT_MONDAI_TYPES.filter((m) => !section || JLPT_MONDAI_META[m].section === section)
-	);
+	const mondaiOptions = $derived([
+		{ value: all, label: 'Semua Tipe Mondai' },
+		...JLPT_MONDAI_TYPES.filter((value) => !section || JLPT_MONDAI_META[value].section === section)
+			.map((value) => ({ value, label: JLPT_MONDAI_META[value].label }))
+	]);
 
 	function applyFilters(page = 1) {
 		const params = new SvelteURLSearchParams();
@@ -132,55 +153,82 @@
 					<Input bind:value={search} placeholder="Cari teks soal..." class="pl-9" />
 				</div>
 
-				<select
-					bind:value={level}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Level"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={levelOptions}
+					value={level || all}
+					onValueChange={(value) => {
+						level = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Level</option>
-					{#each JLPT_QUESTION_LEVELS as lv (lv)}
-						<option value={lv}>{lv === 'KANA' ? 'Kana (Placement)' : lv}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Level" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each levelOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={section}
-					onchange={() => {
+				<Select.Root
+					type="single"
+					items={sectionOptions}
+					value={section || all}
+					onValueChange={(value) => {
+						section = value === all ? '' : value;
 						mondaiType = '';
 						applyFilters(1);
 					}}
-					aria-label="Filter Section"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
 				>
-					<option value="">Semua Bagian</option>
-					{#each JLPT_SECTIONS as sec (sec)}
-						<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Section" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each sectionOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={mondaiType}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Tipe Mondai"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={mondaiOptions}
+					value={mondaiType || all}
+					onValueChange={(value) => {
+						mondaiType = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Tipe Mondai</option>
-					{#each availableMondaiOptions as mt (mt)}
-						<option value={mt}>{JLPT_MONDAI_META[mt].label}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Tipe Mondai" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each mondaiOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 
-				<select
-					bind:value={usage}
-					onchange={() => applyFilters(1)}
-					aria-label="Filter Penggunaan"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={usageOptions}
+					value={usage || all}
+					onValueChange={(value) => {
+						usage = value === all ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Penggunaan</option>
-					<option value="mock">Mock Test</option>
-					<option value="placement">Placement Test</option>
-				</select>
+					<Select.Trigger aria-label="Filter Penggunaan" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each usageOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 			</form>
 
 			{#if items.length === 0}

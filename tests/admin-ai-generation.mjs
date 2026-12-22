@@ -379,7 +379,8 @@ export async function testAIGeneration(page, origin) {
 	assert.equal(await page.getByLabel('Instruksi', { exact: true }).inputValue(), 'Baca kata ini.');
 
 	dialog = await open('/admin/kotoba/new', 'Buat Topik Kotoba');
-	await dialog.getByLabel('Mode').selectOption('from_list');
+	await dialog.getByRole('combobox', { name: 'Mode', exact: true }).click();
+	await page.getByRole('option', { name: 'Lengkapi daftar kata', exact: true }).click();
 	await dialog.getByLabel(/Kata Jepang/).fill('学校');
 	await dialog.getByRole('button', { name: 'Buat draf' }).click();
 	await dialog.getByText('Pergi ke sekolah.', { exact: true }).waitFor();
@@ -434,7 +435,10 @@ export async function testAIGeneration(page, origin) {
 	await dialog.getByRole('button', { name: 'Buat draf' }).click();
 	await dialog.getByText(mockPrompt, { exact: true }).waitFor();
 	await apply(dialog);
-	assert.equal(await page.getByLabel('Penggunaan').inputValue(), 'placement');
+	assert.equal(
+		await page.getByRole('combobox', { name: 'Penggunaan', exact: true }).innerText(),
+		'Placement Test'
+	);
 	assert.equal(await page.getByLabel('Teks Pertanyaan (Wajib)').inputValue(), mockPrompt);
 	assert.equal(await page.getByLabel('Soal Aktif').isChecked(), false);
 

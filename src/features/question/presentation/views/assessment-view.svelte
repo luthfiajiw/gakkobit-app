@@ -12,6 +12,7 @@
 	import AssessmentQuestionCard from '../components/assessment-question-card.svelte';
 	import AssessmentQuestionNavigator from '../components/assessment-question-navigator.svelte';
 	import AssessmentResultCard from '../components/assessment-result-card.svelte';
+	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';
 	import AssessmentStatusCard from '../components/assessment-status-card.svelte';
 	import AssessmentSubmitDialog from '../components/assessment-submit-dialog.svelte';
 	import { getAssessmentContext } from '../contexts/assessment-context';
@@ -23,13 +24,22 @@
 	} from '../models/question-multiple-choice-feedback.model';
 
 	interface Props {
+		courseId?: string | null;
+		lockedPractice?: PathNode[];
 		questionSetId: string;
 		expectedKind: QuestionKind;
 		backHref: string;
 		errorMessage?: string | null;
 	}
 
-	let { questionSetId, expectedKind, backHref, errorMessage = null }: Props = $props();
+	let {
+		questionSetId,
+		expectedKind,
+		backHref,
+		errorMessage = null,
+		courseId,
+		lockedPractice = []
+	}: Props = $props();
 
 	const assessment = getAssessmentContext();
 	let activeIndex = $state(0);
@@ -212,7 +222,13 @@
 			class="grid min-h-0 flex-1 content-start items-start gap-5 xl:grid-cols-[minmax(0,1fr)_350px]"
 		>
 			{#if submitResult}
-				<AssessmentResultCard result={submitResult} {assessmentLabel} {backHref} />
+				<AssessmentResultCard
+					result={submitResult}
+					{assessmentLabel}
+					{backHref}
+					{courseId}
+					{lockedPractice}
+				/>
 			{:else if activeQuestion}
 				{#key activeQuestion.id}
 					<div class="pb-24">

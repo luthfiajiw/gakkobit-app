@@ -3,6 +3,7 @@
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiDifficulty, aiLevels, contentKey } from '$lib/http/ai-generation';
 	import type {
@@ -22,6 +23,18 @@
 		apply: (questions: QuestionAdminFormQuestion[]) => void;
 		disabled: boolean;
 	} = $props();
+	const id = $props.id();
+	const sourceItems = [
+		{ value: 'topic', label: 'Topik' },
+		{ value: 'text', label: 'Teks materi' }
+	] satisfies { value: 'topic' | 'text'; label: string }[];
+	const languageItems = [
+		{ value: 'id', label: 'Indonesia' },
+		{ value: 'ja', label: 'Jepang' }
+	] satisfies { value: 'id' | 'ja'; label: string }[];
+	const levelItems = [...aiLevels, 'KANA'].map((value) => ({ value, label: value }));
+	const difficultyItems = [...aiDifficulty];
+
 	let source = $state<'topic' | 'text'>('topic');
 	let topic = $state('');
 	let text = $state('');
@@ -77,13 +90,27 @@
 </script>
 
 {#snippet fields()}
-	<label class="grid gap-1">
-		Sumber materi
-		<select bind:value={source} class="h-9 rounded-md border bg-background px-2">
-			<option value="topic">Topik</option>
-			<option value="text">Teks materi</option>
-		</select>
-	</label>
+	<div class="grid gap-1">
+		<label for={`${id}-source`}>Sumber materi</label>
+		<Select.Root
+			type="single"
+			items={sourceItems}
+			value={source}
+			onValueChange={(value) => {
+				const option = sourceItems.find((item) => item.value === value);
+				if (option) source = option.value;
+			}}
+		>
+			<Select.Trigger id={`${id}-source`} class="h-9 w-full">
+				<Select.Value />
+			</Select.Trigger>
+			<Select.Content>
+				{#each sourceItems as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
 	{#if source === 'topic'}
 		<label class="grid gap-1">
 			Topik <Input
@@ -100,20 +127,32 @@
 		<AISourceFile maxLength={8000} onImport={(value) => (text = value)} />
 	{/if}
 	<div class="grid grid-cols-2 gap-3">
-		<label class="grid gap-1">
-			Level
-			<select bind:value={level} class="h-9 rounded-md border bg-background px-2">
-				{#each [...aiLevels, 'KANA'] as value (value)}<option {value}>{value}</option>{/each}
-			</select>
-		</label>
-		<label class="grid gap-1">
-			Kesulitan
-			<select bind:value={difficulty} class="h-9 rounded-md border bg-background px-2">
-				{#each aiDifficulty as option (option.value)}<option value={option.value}>
-						{option.label}
-					</option>{/each}
-			</select>
-		</label>
+		<div class="grid gap-1">
+			<label for={`${id}-level`}>Level</label>
+			<Select.Root type="single" items={levelItems} bind:value={level}>
+				<Select.Trigger id={`${id}-level`} class="h-9 w-full">
+					<Select.Value />
+				</Select.Trigger>
+				<Select.Content>
+					{#each levelItems as option (option.value)}
+						<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		</div>
+		<div class="grid gap-1">
+			<label for={`${id}-difficulty`}>Kesulitan</label>
+			<Select.Root type="single" items={difficultyItems} bind:value={difficulty}>
+				<Select.Trigger id={`${id}-difficulty`} class="h-9 w-full">
+					<Select.Value />
+				</Select.Trigger>
+				<Select.Content>
+					{#each difficultyItems as option (option.value)}
+						<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		</div>
 		<label class="grid gap-1">
 			Jumlah soal <Input bind:value={count} type="number" min={1} max={20} required />
 		</label>
@@ -121,13 +160,27 @@
 			Pilihan per soal <Input bind:value={options} type="number" min={2} max={4} required />
 		</label>
 	</div>
-	<label class="grid gap-1">
-		Bahasa instruksi
-		<select bind:value={language} class="h-9 rounded-md border bg-background px-2">
-			<option value="id">Indonesia</option>
-			<option value="ja">Jepang</option>
-		</select>
-	</label>
+	<div class="grid gap-1">
+		<label for={`${id}-language`}>Bahasa instruksi</label>
+		<Select.Root
+			type="single"
+			items={languageItems}
+			value={language}
+			onValueChange={(value) => {
+				const option = languageItems.find((item) => item.value === value);
+				if (option) language = option.value;
+			}}
+		>
+			<Select.Trigger id={`${id}-language`} class="h-9 w-full">
+				<Select.Value />
+			</Select.Trigger>
+			<Select.Content>
+				{#each languageItems as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
 	<label class="grid gap-1">
 		Instruksi tambahan (opsional) <Textarea bind:value={instructions} maxlength={500} />
 	</label>

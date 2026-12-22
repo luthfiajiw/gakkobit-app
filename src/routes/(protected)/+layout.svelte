@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import LevelUp from '$features/activity/presentation/components/activity-level-up.svelte';
+	import { onMount } from 'svelte';
+	import type { Pathname } from '$app/types';
 	import { browser } from '$app/environment';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
@@ -42,7 +44,7 @@
 	let isSigningOut = $state(false);
 	let signOutError = $state(false);
 	let attemptResponse = $state<AttemptResponse | null>(null);
-	let srsSummary = $state<SrsSummary | null>(untrack(() => data.srsSummary ?? null));
+	let srsSummary = $derived<SrsSummary | null>(data.srsSummary ?? null);
 	const displayName = $derived(data.user?.display_name ?? 'Pengguna');
 	const firstName = $derived(displayName.trim().split(/\s+/)[0] || 'Pengguna');
 	const isAssessmentRoute = $derived(
@@ -171,10 +173,6 @@
 		}
 	});
 
-	$effect(() => {
-		srsSummary = data.srsSummary ?? null;
-	});
-
 	setSrsSummaryContext({
 		get summary() {
 			return srsSummary;
@@ -250,6 +248,13 @@
 	}
 </script>
 
+{#if data.user && !isAdminRoute && data.celebrate}
+	{#key data.user.id}<LevelUp
+			user={data.user.id}
+			paused={isAssessmentRoute || page.url.pathname.includes('/jlpt/')}
+		/>{/key}
+{/if}
+
 <Toaster position="top-right" />
 
 {#if isAssessmentRoute}
@@ -259,7 +264,9 @@
 			role="progressbar"
 			aria-label="Memuat halaman"
 		>
-			<div class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"></div>
+			<div
+				class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"
+			></div>
 		</div>
 	{/if}
 	<div class="flex h-svh min-w-0 flex-col overflow-hidden bg-app-background">
@@ -281,13 +288,15 @@
 				role="progressbar"
 				aria-label="Memuat halaman"
 			>
-				<div class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"></div>
+				<div
+					class="h-full w-[45%] animate-route-progress bg-primary motion-reduce:w-full motion-reduce:animate-none"
+				></div>
 			</div>
 		{/if}
 		<AppSidebar mode={isAdminRoute ? 'admin' : 'student'} />
 		<Sidebar.Inset class="relative h-svh overflow-hidden bg-app-background">
 			<header
-				class="flex shrink-0 items-center justify-between gap-2 border-b bg-app-background transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
+				class="flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-app-background transition-[width,height] ease-linear"
 			>
 				<div class="flex min-w-0 flex-1 items-center gap-2 px-2 md:px-4">
 					<Sidebar.Trigger />
@@ -360,6 +369,31 @@
 						{@render children?.()}
 					</div>
 				{:else}
+					{#if data.pathEnabled && navigating.to?.url.pathname.endsWith('/belajar')}
+						<div
+							role="status"
+							class="absolute inset-x-0 top-16 bottom-0 z-20 overflow-hidden bg-app-background"
+						>
+							<div class="mx-auto max-w-2xl space-y-8 p-6">
+								<span class="sr-only">Memuat jalur belajar…</span>
+								<Skeleton class="h-12 w-full rounded-xl" />
+								<Skeleton class="h-24 w-full rounded-2xl" />
+								<Skeleton class="mx-auto size-20 rounded-full" />
+								<Skeleton class="ml-[30%] size-20 rounded-full" />
+								<Skeleton class="mx-auto size-20 rounded-full" />
+							</div>
+						</div>
+					{/if}
+					{#if data.pathEnabled && page.url.searchParams.has('latihan') && !page.url.pathname.endsWith('/belajar')}
+						<a
+							class="mx-5 mt-4 inline-block font-semibold text-primary-ink"
+							href={resolve(
+								`/belajar?${new URLSearchParams({ course: page.url.searchParams.get('course') ?? '', latihan: page.url.searchParams.get('latihan') ?? '' })}` as Pathname
+							)}
+						>
+							← Kembali ke latihan
+						</a>
+					{/if}
 					{@render children?.()}
 				{/if}
 			</section>

@@ -62,7 +62,7 @@
 		"@fontsource-variable/noto-sans-jp": "^5.3.0",
 		"@fontsource/kaisei-tokumin": "^5.3.0",
 		"@lezer/highlight": "^1.2.5",
-		"@lucide/svelte": "^1.47.0",
+		"@lucide/svelte": "^1.95.0",
 		"@tanstack/svelte-form": "^1.33.5",
 		"@tanstack/svelte-table": "^9.3.1",
 		"@tiptap/core": "^3.31.4",

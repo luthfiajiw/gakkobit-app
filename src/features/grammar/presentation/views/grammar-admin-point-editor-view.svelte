@@ -24,6 +24,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import {
 		GRAMMAR_LEVELS,
@@ -71,6 +72,11 @@
 	let savedNotice = $state<string | null>(null);
 	let aiPattern = $state('');
 	let aiMode = $state<GrammarGenerationRequest['mode']>('full');
+	const aiModeId = $props.id();
+	const aiModes = [
+		{ value: 'full', label: 'Lengkapi penjelasan dan tambah contoh' },
+		{ value: 'examples', label: 'Tambah contoh dan latihan saja' }
+	] satisfies { value: GrammarGenerationRequest['mode']; label: string }[];
 	let aiCount = $state(5);
 	let aiSource = $state('');
 
@@ -275,13 +281,29 @@
 							/>
 						</label>
 					{/if}
-					<label class="grid gap-1">
-						Cakupan
-						<select bind:value={aiMode} class="h-9 rounded-md border bg-background px-2">
-							<option value="full">Lengkapi penjelasan dan tambah contoh</option>
-							<option value="examples">Tambah contoh dan latihan saja</option>
-						</select>
-					</label>
+					<div class="grid gap-1">
+						<label for={aiModeId}>Cakupan</label>
+						<Select.Root
+							type="single"
+							items={aiModes}
+							value={aiMode}
+							onValueChange={(value) => {
+								const option = aiModes.find((item) => item.value === value);
+								if (option) aiMode = option.value;
+							}}
+						>
+							<Select.Trigger id={aiModeId} class="h-9 w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each aiModes as option (option.value)}
+									<Select.Item value={option.value} label={option.label}>
+										{option.label}
+									</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
 					<label class="grid gap-1">
 						Jumlah contoh <Input type="number" bind:value={aiCount} required min={1} max={8} />
 					</label>

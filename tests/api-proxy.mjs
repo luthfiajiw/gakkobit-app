@@ -4,6 +4,7 @@ import { createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { createLearningPathFixture, testLearningPath } from './learning-path.mjs';
 
 const port = Number(process.env.API_PROXY_PORT ?? 4183);
 const origin = `http://127.0.0.1:${port}`;
@@ -67,6 +68,7 @@ let rejectNextRequest = false;
 let invalidRefresh = false;
 let attempts = 0;
 const requests = [];
+const learningPath = createLearningPathFixture(course, module, lesson);
 const violations = [];
 const api = createServer(async (request, response) => {
 	const url = new URL(request.url, apiOrigin);
@@ -144,6 +146,7 @@ const api = createServer(async (request, response) => {
 		return send(401, { error: 'Force refresh and retry' });
 	}
 	if (url.pathname === '/api/v1/courses') return ok([course]);
+	if (learningPath(url.pathname, request.method, ok)) return;
 	if (url.pathname === '/api/v1/srs/summary')
 		return ok({
 			due_count: 0,
@@ -387,6 +390,9 @@ try {
 			{ question_id: question.id, selected_option_id: question.options[0].id, stroke_input: null }
 		]
 	});
+	const unlockedPractice = page.getByRole('dialog', { name: /1 latihan baru terbuka/ });
+	await unlockedPractice.getByRole('link', { name: /Kotoba.*Salam sehari-hari/ }).waitFor();
+	await unlockedPractice.getByRole('button', { name: 'Kembali ke hasil' }).click();
 	await page.getByRole('button', { name: 'Kembali ke materi', exact: true }).last().click();
 	await page.getByRole('button', { name: 'Lihat soal', exact: true }).click();
 	await page.getByRole('button', { name: 'Jawaban fixture', exact: true }).waitFor();
@@ -395,6 +401,8 @@ try {
 	await page.goto(`${origin}/courses`, { waitUntil: 'networkidle' });
 	assert.equal((await abandon).status(), 204);
 	assert.equal(requests.filter((r) => r.path.endsWith('/abandon')).length, 1);
+	await testLearningPath(page, origin);
+	await page.goto(`${origin}/courses`, { waitUntil: 'networkidle' });
 	await page.locator('[aria-haspopup="menu"]').click();
 	await page.getByRole('menuitem', { name: 'Keluar', exact: true }).click();
 	await page.waitForURL('**/signin');

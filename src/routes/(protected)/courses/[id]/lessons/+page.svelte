@@ -18,6 +18,7 @@
 </svelte:head>
 
 <LessonView
+	practice={data.practice}
 	courseId={data.courseId}
 	requestedLessonId={data.requestedLessonId}
 	moduleLessons={data.moduleLessons}

@@ -24,6 +24,32 @@
 	} from 'lucide-svelte';
 
 	const srsSummaryContext = tryGetSrsSummaryContext();
+	import type {
+		LearningPath,
+		PracticeKind,
+		PracticeLibrary
+	} from '../../domain/entities/belajar-path.entity';
+	import { pathActivities } from '../models/belajar-path.model';
+	let {
+		library = false,
+		counts,
+		path,
+		enforced = false
+	}: {
+		library?: boolean;
+		counts?: PracticeLibrary | null;
+		path?: LearningPath;
+		enforced?: boolean;
+	} = $props();
+	const kind = {
+		kotoba: 'kotoba',
+		kanji: 'kanji',
+		bunpou: 'grammar',
+		dokkai: 'reading',
+		choukai: 'listening',
+		shadowing: 'speaking'
+	} satisfies Record<BelajarModuleId, PracticeKind>;
+	const activities = $derived(path ? pathActivities(path) : []);
 	const dueCount = $derived(srsSummaryContext?.dueCount ?? 0);
 
 	const moduleIcons = {
@@ -42,7 +68,7 @@
 			<h1
 				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 			>
-				Belajar
+				{library ? 'Latihan Saya' : 'Belajar'}
 			</h1>
 			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
 				Pilih modul pembelajaran bahasa Jepang sesuai fokus belajar Anda hari ini—dari kosakata dan
@@ -70,6 +96,9 @@
 			{#each BELAJAR_MODULES as module (module.id)}
 				{@const Icon = moduleIcons[module.id]}
 				{@const active = isBelajarModuleActive(module)}
+				{@const count = counts?.[kind[module.id]]}
+				{@const locked = enforced && counts != null && !count?.available}
+				{@const first = activities.find((n) => n.type === kind[module.id] && n.status === 'locked')}
 				<Card.Root class="h-full">
 					<Card.Header>
 						<div class="flex flex-wrap items-start justify-between gap-3">
@@ -98,7 +127,11 @@
 									variant="outline"
 									class="border-emerald-200 bg-emerald-50 font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
 								>
-									{module.statusLabel}
+									{locked
+										? 'Belum terbuka'
+										: counts
+											? `${count?.available ?? 0} tersedia · ${count?.studied ?? 0} dipelajari`
+											: module.statusLabel}
 								</Badge>
 							{:else}
 								<Badge variant="outline" class="text-muted-foreground">
@@ -124,7 +157,19 @@
 					</Card.Content>
 
 					<Card.Footer class="justify-end">
-						{#if active && module.href}
+						{#if locked && path}
+							{#if first}<p class="mr-auto text-sm text-muted-foreground">
+									Selesaikan {first.prerequisite.title}
+								</p>{/if}
+							<Button
+								variant="outline"
+								href={resolve(
+									`/belajar?course=${path.course_id}${first ? `&aktivitas=${first.id}` : ''}` as Pathname
+								)}
+							>
+								Lihat syarat
+							</Button>
+						{:else if active && module.href}
 							<Button
 								href={resolve(module.href as Pathname)}
 								class="w-full gap-2 sm:w-auto"

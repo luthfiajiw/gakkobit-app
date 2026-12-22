@@ -1,4 +1,7 @@
 import { activityRepository } from '$dependencies/activity.dependency';
+import { env } from '$env/dynamic/private';
+import { learningPathRepository } from '$dependencies/belajar.dependency';
+import { pathActivities } from '$features/belajar/presentation/models/belajar-path.model';
 import { jlptRepository } from '$dependencies/jlpt.dependency';
 import { srsRepository } from '$dependencies/srs.dependency';
 import type {
@@ -41,7 +44,8 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 		progressResult,
 		placementResult,
 		xpResult,
-		resumeResult
+		resumeResult,
+		pathResult
 	] = await Promise.allSettled([
 		srsRepository.getSummary(),
 		activityRepository.getToday(),
@@ -50,7 +54,8 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 		activityRepository.getLearningProgress(),
 		jlptRepository.getPlacementStatus(),
 		v4Request<ActivityXpSummary>('/activity/xp-summary'),
-		loadDashboardCourseResume(recentLesson)
+		loadDashboardCourseResume(recentLesson),
+		env.LEARNING_PATH_ENABLED === 'false' ? null : learningPathRepository.path()
 	]);
 
 	if (srsResult.status === 'fulfilled') {
@@ -88,6 +93,17 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	}
 
 	return {
+		pathHint:
+			pathResult.status === 'fulfilled' && pathResult.value?.courses.length
+				? {
+						id: pathResult.value.course_id,
+						title: pathResult.value.courses.find((c) => c.id === pathResult.value?.course_id)
+							?.title,
+						node: pathActivities(pathResult.value).find(
+							(node) => node.id === pathResult.value?.recommended_activity_id
+						)
+					}
+				: null,
 		srsSummary,
 		activityToday,
 		srsStats,

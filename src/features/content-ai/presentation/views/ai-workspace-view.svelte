@@ -20,6 +20,7 @@
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiLevels } from '$lib/http/ai-generation';
 	import {
@@ -53,7 +54,21 @@
 		completed: 'Siap ditinjau',
 		failed: 'Gagal'
 	};
-	const selectClass = 'h-9 rounded-md border bg-background px-2';
+	const levelItems = aiLevels.map((value) => ({ value, label: value }));
+	const reviewLevelItems = [...levelItems, { value: 'KANA', label: 'KANA' }];
+	const reviewFeatureItems = selectable.map((value) => ({ value, label: features[value] }));
+	const jlptUsageItems: { value: JlptGenerationRequest['usage']; label: string }[] = [
+		{ value: 'mock', label: 'Mock' },
+		{ value: 'placement', label: 'Placement' }
+	];
+	const jlptSectionItems = JLPT_SECTIONS.map((value) => ({
+		value,
+		label: JLPT_SECTION_META[value].label
+	}));
+	const usagePeriodItems = [7, 30, 90].map((days) => ({
+		value: String(days),
+		label: `${days} hari`
+	}));
 	const currency = new Intl.NumberFormat('id-ID', {
 		style: 'currency',
 		currency: 'USD',
@@ -288,6 +303,10 @@
 			];
 			return;
 		}
+		if (selected.includes('jlpt') && !allowedMondai.some(({ value }) => value === jlptMondai)) {
+			queueErrors = ['Pilih Mondai yang sesuai dengan level dan bagian JLPT.'];
+			return;
+		}
 		if (
 			themes.some((topic) => topic.length > 160) ||
 			(selected.includes('grammar') &&
@@ -406,12 +425,25 @@
 							/>
 						</label>
 					{/if}
-					<label class="grid content-start gap-1">
-						Level
-						<select class={selectClass} bind:value={level}>
-							{#each aiLevels as value (value)}<option {value}>{value}</option>{/each}
-						</select>
-					</label>
+					<div class="grid content-start gap-1">
+						<label for="ai-batch-level">Level</label>
+						<Select.Root
+							type="single"
+							items={levelItems}
+							value={level}
+							disabled={queueBusy}
+							onValueChange={(value) => (level = aiLevels.find((item) => item === value) ?? level)}
+						>
+							<Select.Trigger id="ai-batch-level" class="h-9 w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each levelItems as { value, label } (value)}
+									<Select.Item {value} {label}>{label}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
 				</div>
 				{#if selected.includes('grammar')}
 					<label class="grid gap-1">
@@ -435,29 +467,67 @@
 				{/if}
 				{#if selected.includes('jlpt')}
 					<div class="grid gap-3 sm:grid-cols-3">
-						<label class="grid gap-1">
-							Bank JLPT
-							<select class={selectClass} bind:value={jlptUsage}>
-								<option value="mock">Mock</option>
-								<option value="placement">Placement</option>
-							</select>
-						</label>
-						<label class="grid gap-1">
-							Bagian
-							<select class={selectClass} bind:value={jlptSection}>
-								{#each JLPT_SECTIONS as section (section)}<option value={section}>
-										{JLPT_SECTION_META[section].label}
-									</option>{/each}
-							</select>
-						</label>
-						<label class="grid gap-1">
-							Mondai
-							<select class={selectClass} bind:value={jlptMondai} required>
-								{#each allowedMondai as mondai (mondai.value)}<option value={mondai.value}>
-										{mondai.label}
-									</option>{/each}
-							</select>
-						</label>
+						<div class="grid gap-1">
+							<label for="ai-batch-jlpt-usage">Bank JLPT</label>
+							<Select.Root
+								type="single"
+								items={jlptUsageItems}
+								value={jlptUsage}
+								disabled={queueBusy}
+								onValueChange={(value) =>
+									(jlptUsage = jlptUsageItems.find((item) => item.value === value)?.value ?? jlptUsage)}
+							>
+								<Select.Trigger id="ai-batch-jlpt-usage" class="h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each jlptUsageItems as { value, label } (value)}
+										<Select.Item {value} {label}>{label}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						</div>
+						<div class="grid gap-1">
+							<label for="ai-batch-jlpt-section">Bagian</label>
+							<Select.Root
+								type="single"
+								items={jlptSectionItems}
+								value={jlptSection}
+								disabled={queueBusy}
+								onValueChange={(value) =>
+									(jlptSection = JLPT_SECTIONS.find((section) => section === value) ?? jlptSection)}
+							>
+								<Select.Trigger id="ai-batch-jlpt-section" class="h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each jlptSectionItems as { value, label } (value)}
+										<Select.Item {value} {label}>{label}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						</div>
+						<div class="grid gap-1">
+							<label for="ai-batch-jlpt-mondai">Mondai</label>
+							<Select.Root
+								type="single"
+								items={allowedMondai}
+								value={allowedMondai.length ? jlptMondai : ''}
+								disabled={queueBusy}
+								required
+								onValueChange={(value) =>
+									(jlptMondai = allowedMondai.find((item) => item.value === value)?.value ?? jlptMondai)}
+							>
+								<Select.Trigger id="ai-batch-jlpt-mondai" class="h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each allowedMondai as { value, label } (value)}
+										<Select.Item {value} {label}>{label}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						</div>
 					</div>
 				{/if}
 				{#if selected.some((feature) => feature !== 'kanji')}
@@ -531,20 +601,44 @@
 		<form onsubmit={runReview}>
 			<fieldset disabled={reviewBusy} class="grid gap-3">
 				<div class="grid gap-3 sm:grid-cols-2">
-					<label class="grid gap-1">
-						Modul
-						<select class={selectClass} bind:value={reviewFeature}>
-							{#each selectable as feature (feature)}<option value={feature}>
-									{features[feature]}
-								</option>{/each}
-						</select>
-					</label>
-					<label class="grid gap-1">
-						Level
-						<select class={selectClass} bind:value={reviewLevel}>
-							{#each [...aiLevels, 'KANA'] as value (value)}<option {value}>{value}</option>{/each}
-						</select>
-					</label>
+					<div class="grid gap-1">
+						<label for="ai-review-feature">Modul</label>
+						<Select.Root
+							type="single"
+							items={reviewFeatureItems}
+							value={reviewFeature}
+							disabled={reviewBusy}
+							onValueChange={(value) =>
+								(reviewFeature = selectable.find((item) => item === value) ?? reviewFeature)}
+						>
+							<Select.Trigger id="ai-review-feature" class="h-9 w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each reviewFeatureItems as { value, label } (value)}
+									<Select.Item {value} {label}>{label}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
+					<div class="grid gap-1">
+						<label for="ai-review-level">Level</label>
+						<Select.Root
+							type="single"
+							items={reviewLevelItems}
+							bind:value={reviewLevel}
+							disabled={reviewBusy}
+						>
+							<Select.Trigger id="ai-review-level" class="h-9 w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each reviewLevelItems as { value, label } (value)}
+									<Select.Item {value} {label}>{label}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
 				</div>
 				<label class="grid gap-1">
 					Materi yang ditinjau <Textarea
@@ -569,16 +663,24 @@
 			<h2 id="usage-heading" class="text-lg font-semibold">Penggunaan AI</h2>
 			<div class="flex gap-2">
 				<label class="sr-only" for="ai-usage-days">Periode UTC</label>
-				<select
-					id="ai-usage-days"
-					class={selectClass}
-					bind:value={days}
-					onchange={() => void refreshUsage()}
+				<Select.Root
+					type="single"
+					items={usagePeriodItems}
+					value={String(days)}
+					onValueChange={(value) => {
+						days = Number(value);
+						void refreshUsage();
+					}}
 				>
-					<option value={7}>7 hari</option>
-					<option value={30}>30 hari</option>
-					<option value={90}>90 hari</option>
-				</select>
+					<Select.Trigger id="ai-usage-days" class="h-9">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each usagePeriodItems as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 				<Button variant="outline" size="sm" onclick={() => void refreshUsage()}>Muat ulang</Button>
 			</div>
 		</div>

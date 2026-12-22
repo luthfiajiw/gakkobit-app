@@ -6,6 +6,8 @@
 </script>
 
 <AssessmentView
+	courseId={data.courseId}
+	lockedPractice={data.lockedPractice}
 	questionSetId={data.questionSetId}
 	backHref={data.backHref}
 	errorMessage={data.errorMessage}

@@ -17,11 +17,15 @@
 		type CourseAdminContentFormItem
 	} from '$features/course/presentation/models/course-admin-content-form.model';
 	import LessonEditor from '$features/course/presentation/components/course-lesson-editor.svelte';
+	import ActivityEditor from './course-activity-editor.svelte';
 	import { courseAdminContentPayload } from '$features/course/domain/course-admin-content-policy';
 	import { ArrowLeft } from 'lucide-svelte';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';
 	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';
-	import { searchCourseAdminLevels, searchCourseAdminReferences } from '$dependencies/course.dependency';
+	import {
+		searchCourseAdminLevels,
+		searchCourseAdminReferences
+	} from '$dependencies/course.dependency';
 
 	let { data, form }: { data: CourseAdminEditorData; form?: ManagementFormResult } = $props();
 	const isNew = $derived(data.id === 'new');
@@ -37,12 +41,15 @@
 			return id ? { value: id, label: data.parentTitle ?? id } : null;
 		})
 	);
-	let selectedLevel = $state(untrack(() =>
-		item.level_id ? { value: item.level_id, label: data.levelName ?? item.level_id } : null
-	));
+	let selectedLevel = $state(
+		untrack(() =>
+			item.level_id ? { value: item.level_id, label: data.levelName ?? item.level_id } : null
+		)
+	);
 	let selectedPrerequisite = $state(
 		untrack(() => {
-			const id = data.kind === 'lesson' ? item.lesson_prerequisites[0] : item.module_prerequisites[0];
+			const id =
+				data.kind === 'lesson' ? item.lesson_prerequisites[0] : item.module_prerequisites[0];
 			return id ? { value: id, label: data.prerequisiteTitle ?? id } : null;
 		})
 	);
@@ -77,7 +84,10 @@
 		return courseAdminContentPayload(data.kind, item);
 	}
 	async function searchPrerequisites(query: string) {
-		const options = await searchCourseAdminReferences(data.kind === 'lesson' ? 'lesson' : 'module', query);
+		const options = await searchCourseAdminReferences(
+			data.kind === 'lesson' ? 'lesson' : 'module',
+			query
+		);
 		return options.filter((option) => option.value !== data.id);
 	}
 </script>
@@ -160,7 +170,13 @@
 					/>
 					<label class="block text-sm font-medium">
 						Urutan
-						<Input bind:value={item.order_index} type="number" min="0" placeholder={isNew ? 'Otomatis' : undefined} class="mt-2 h-10" />
+						<Input
+							bind:value={item.order_index}
+							type="number"
+							min="0"
+							placeholder={isNew ? 'Otomatis' : undefined}
+							class="mt-2 h-10"
+						/>
 					</label>
 					<label class="block text-sm font-medium">
 						Estimasi menit
@@ -182,27 +198,27 @@
 						<Checkbox bind:checked={item.is_entry} />
 						Module awal (is_entry)
 					</label>
-			{:else}
-				<ManagementAsyncSelect
-					id="lesson-module"
-					label="Module"
-					placeholder="Cari module..."
-					value={selectedParent}
-					search={(query) => searchCourseAdminReferences('module', query)}
-					onValueChange={(option) => {
-						selectedParent = option;
-						item.module_id = option?.value ?? '';
-					}}
-				/>
-				<label class="block text-sm font-medium">
-					Urutan
-					<Input
-						bind:value={item.order_index}
-						type="number"
-						min="0"
-						placeholder={isNew ? 'Otomatis' : undefined}
-						class="mt-2 h-10"
+				{:else}
+					<ManagementAsyncSelect
+						id="lesson-module"
+						label="Module"
+						placeholder="Cari module..."
+						value={selectedParent}
+						search={(query) => searchCourseAdminReferences('module', query)}
+						onValueChange={(option) => {
+							selectedParent = option;
+							item.module_id = option?.value ?? '';
+						}}
 					/>
+					<label class="block text-sm font-medium">
+						Urutan
+						<Input
+							bind:value={item.order_index}
+							type="number"
+							min="0"
+							placeholder={isNew ? 'Otomatis' : undefined}
+							class="mt-2 h-10"
+						/>
 					</label>
 				{/if}
 			</div>
@@ -242,6 +258,9 @@
 			</div>
 		{/if}
 	</form>
+	{#if (data.kind === 'lesson' || data.kind === 'module') && !isNew && !archived}
+		{#key data.id}<ActivityEditor id={data.id} parent={data.kind} />{/key}
+	{/if}
 
 	<div class="flex justify-between">
 		<Button

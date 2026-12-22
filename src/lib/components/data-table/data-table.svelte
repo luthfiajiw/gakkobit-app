@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import * as Table from '$lib/components/ui/table';
 	import * as Pagination from '$lib/components/ui/pagination';
+	import * as Select from '$lib/components/ui/select';
 	import { Input } from '$lib/components/ui/input';
 	import { Button } from '$lib/components/ui/button';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -127,14 +128,8 @@
 		updateUrl({ page: newPage });
 	}
 
-	function handleLimitChange(e: Event) {
-		const target = e.target as HTMLSelectElement;
-		const newLimit = parseInt(target.value, 10) || 10;
-		updateUrl({
-			limit: newLimit,
-			page: 1
-		});
-	}
+	const pageSizeOptions = ['10', '20', '50'].map((value) => ({ value, label: value }));
+	const pageSizeId = $props.id();
 
 	const displayMeta = $derived.by(() => {
 		if (meta) return meta;
@@ -260,17 +255,22 @@
 					data
 				</span>
 				<div class="flex items-center gap-1.5 text-sm">
-					<label for="page-size-select" class="text-muted-foreground">Per halaman:</label>
-					<select
-						id="page-size-select"
-						class="h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-						value={displayMeta.limit}
-						onchange={handleLimitChange}
+					<label for={pageSizeId} class="text-muted-foreground">Per halaman:</label>
+					<Select.Root
+						type="single"
+						items={pageSizeOptions}
+						value={String(displayMeta.limit)}
+						onValueChange={(value) => updateUrl({ limit: Number(value), page: 1 })}
 					>
-						<option value={10}>10</option>
-						<option value={20}>20</option>
-						<option value={50}>50</option>
-					</select>
+						<Select.Trigger id={pageSizeId} class="h-8">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each pageSizeOptions as option (option.value)}
+								<Select.Item {...option} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 			</div>
 

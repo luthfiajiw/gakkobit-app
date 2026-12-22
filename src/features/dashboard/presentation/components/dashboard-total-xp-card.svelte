@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LevelProgress from '$features/activity/presentation/components/activity-level-progress.svelte';
 	import { resolve } from '$app/paths';
 	import type { ActivityXpSummary } from '$features/activity/domain/entities/activity.entity';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -31,6 +32,7 @@
 			Lihat pencapaian
 			<ArrowRight class="size-4" aria-hidden="true" />
 		</a>
+		{#if summary.account_level}<LevelProgress level={summary.account_level} />{/if}
 	</Card.Content>
 	{#if summary.league_participating}
 		<Card.Footer>

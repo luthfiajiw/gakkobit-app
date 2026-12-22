@@ -3,6 +3,7 @@
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiDifficulty, aiLevels, contentKey } from '$lib/http/ai-generation';
 	import type {
@@ -26,8 +27,21 @@
 		disabled: boolean;
 		apply: (result: ReadingGenerationResult, request: ReadingGenerationRequest) => boolean | void;
 	} = $props();
+	const id = $props.id();
+	const modes = [
+		{ value: 'full', label: 'Bacaan dan soal' },
+		{ value: 'passage', label: 'Bacaan saja' },
+		{ value: 'questions', label: 'Soal dari bacaan di editor' }
+	] satisfies { value: ReadingGenerationRequest['mode']; label: string }[];
+	const levels = aiLevels.map((value) => ({ value, label: value }));
+	const levelItems = $derived([
+		{ value: 'editor', label: `${currentLevel} (level editor)` },
+		...levels
+	]);
+	const difficultyItems = [...aiDifficulty];
+
 	let mode = $state<ReadingGenerationRequest['mode']>('full');
-	let level = $state('');
+	let level = $state('editor');
 	let topic = $state('');
 	let passageType = $state('short_story');
 	let paragraphs = $state(2);
@@ -38,12 +52,12 @@
 	let explanation = $state(true);
 	let source = $state('');
 	const passageTypes = [
-		['short_story', 'Cerita pendek'],
-		['announcement', 'Pengumuman'],
-		['email', 'Email'],
-		['article', 'Artikel'],
-		['dialogue', 'Dialog'],
-		['information', 'Teks informasi']
+		{ value: 'short_story', label: 'Cerita pendek' },
+		{ value: 'announcement', label: 'Pengumuman' },
+		{ value: 'email', label: 'Email' },
+		{ value: 'article', label: 'Artikel' },
+		{ value: 'dialogue', label: 'Dialog' },
+		{ value: 'information', label: 'Teks informasi' }
 	];
 
 	function makeRequest(): ReadingGenerationRequest {
@@ -51,7 +65,7 @@
 			throw new Error('Isi teks bacaan di editor terlebih dahulu.');
 		return {
 			mode,
-			level: mode === 'questions' ? currentLevel : level || currentLevel,
+			level: mode === 'questions' || level === 'editor' ? currentLevel : level,
 			...(mode === 'questions'
 				? { body_raw: body.trim(), exclude: questions.slice(0, 100) }
 				: {
@@ -111,14 +125,27 @@
 </script>
 
 {#snippet fields()}
-	<label class="grid gap-1">
-		Mode
-		<select bind:value={mode} class="h-9 rounded-md border bg-background px-2">
-			<option value="full">Bacaan dan soal</option>
-			<option value="passage">Bacaan saja</option>
-			<option value="questions">Soal dari bacaan di editor</option>
-		</select>
-	</label>
+	<div class="grid gap-1">
+		<label for={`${id}-mode`}>Mode</label>
+		<Select.Root
+			type="single"
+			items={modes}
+			value={mode}
+			onValueChange={(value) => {
+				const option = modes.find((item) => item.value === value);
+				if (option) mode = option.value;
+			}}
+		>
+			<Select.Trigger id={`${id}-mode`} class="h-9 w-full">
+				<Select.Value />
+			</Select.Trigger>
+			<Select.Content>
+				{#each modes as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
 	{#if mode === 'questions'}
 		<p>Gunakan teks dari editor sebagai sumber. Level: {currentLevel}.</p>
 	{:else}
@@ -135,19 +162,32 @@
 		</label>
 		<AISourceFile maxLength={8000} onImport={(value) => (source = value)} />
 		<div class="grid grid-cols-2 gap-3">
-			<label class="grid gap-1">
-				Level
-				<select bind:value={level} class="h-9 rounded-md border bg-background px-2">
-					<option value="">{currentLevel} (level editor)</option>
-					{#each aiLevels as value (value)}<option {value}>{value}</option>{/each}
-				</select>
-			</label>
-			<label class="grid gap-1">
-				Jenis bacaan
-				<select bind:value={passageType} class="h-9 rounded-md border bg-background px-2">
-					{#each passageTypes as [value, label] (value)}<option {value}>{label}</option>{/each}
-				</select>
-			</label>
+			<div class="grid gap-1">
+				<label for={`${id}-level`}>Level</label>
+				<Select.Root type="single" items={levelItems} bind:value={level}>
+					<Select.Trigger id={`${id}-level`} class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each levelItems as option (option.value)}
+							<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
+			<div class="grid gap-1">
+				<label for={`${id}-passage-type`}>Jenis bacaan</label>
+				<Select.Root type="single" items={passageTypes} bind:value={passageType}>
+					<Select.Trigger id={`${id}-passage-type`} class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each passageTypes as option (option.value)}
+							<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
 		</div>
 		<label class="grid gap-1">
 			Jumlah paragraf <Input bind:value={paragraphs} type="number" min={1} max={8} required />
@@ -157,14 +197,19 @@
 			Sertakan terjemahan
 		</label>
 	{/if}
-	<label class="grid gap-1">
-		Kesulitan
-		<select bind:value={difficulty} class="h-9 rounded-md border bg-background px-2">
-			{#each aiDifficulty as option (option.value)}<option value={option.value}>
-					{option.label}
-				</option>{/each}
-		</select>
-	</label>
+	<div class="grid gap-1">
+		<label for={`${id}-difficulty`}>Kesulitan</label>
+		<Select.Root type="single" items={difficultyItems} bind:value={difficulty}>
+			<Select.Trigger id={`${id}-difficulty`} class="h-9 w-full">
+				<Select.Value />
+			</Select.Trigger>
+			<Select.Content>
+				{#each difficultyItems as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
 	{#if mode !== 'passage'}
 		<div class="grid grid-cols-2 gap-3">
 			<label class="grid gap-1">

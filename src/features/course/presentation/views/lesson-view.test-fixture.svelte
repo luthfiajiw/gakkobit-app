@@ -9,6 +9,7 @@
 	import LessonView from './lesson-view.svelte';
 
 	interface Props {
+		practice?: import('$features/belajar/domain/entities/belajar-path.entity').PathNode[];
 		learning: CourseLearningContext;
 		moduleLessons: ModuleLesson[];
 		moduleExams: Record<string, QuestionSet[]>;
@@ -16,8 +17,14 @@
 		onLessonOpened?: (lessonId: string) => void;
 	}
 
-	const { learning, moduleLessons, moduleExams, requestedLessonId, onLessonOpened }: Props =
-		$props();
+	const {
+		learning,
+		moduleLessons,
+		moduleExams,
+		requestedLessonId,
+		onLessonOpened,
+		practice
+	}: Props = $props();
 	// svelte-ignore state_referenced_locally
 	setCourseLearningContext(learning);
 	setAssessmentContext({
@@ -28,6 +35,7 @@
 </script>
 
 <LessonView
+	{practice}
 	courseId="course-1"
 	{moduleLessons}
 	{moduleExams}

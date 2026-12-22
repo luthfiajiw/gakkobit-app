@@ -12,7 +12,7 @@
         "@fontsource-variable/noto-sans-jp": "^5.3.0",
         "@fontsource/kaisei-tokumin": "^5.3.0",
         "@lezer/highlight": "^1.2.5",
-        "@lucide/svelte": "^1.47.0",
+        "@lucide/svelte": "^1.95.0",
         "@tanstack/svelte-form": "^1.33.5",
         "@tanstack/svelte-table": "^9.3.1",
         "@tiptap/core": "^3.31.4",
@@ -250,7 +250,7 @@
 
     "@lix-js/sdk-win32-x64": ["@lix-js/sdk-win32-x64@0.17.0", "", { "os": "win32", "cpu": "x64" }, "sha512-/uYvg0c5R9+BtQ1aJqBE9VCwNSYSaZORUjo5u6ukAFkH7XuN1ZnpTzoI9K6HE82/dxlCymMsP3Ga/rQVpQn4hA=="],
 
-    "@lucide/svelte": ["@lucide/svelte@1.71.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-m1a8SzMcEqjrG/uIEWCzbWqxK7yVn9q4ukaU4adVIFM7MW6rBg1+UbpeRQSBsXyuqIzIqCr1Ty0g2rrMTdQWYA=="],
+    "@lucide/svelte": ["@lucide/svelte@1.95.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-vBgvozB9QaQUT/WPqj6p5A5DpJvALLXtgvHrTHo4GeotnpCIBwZNwAJw702m6Xj7CW7vAr8o9IFdS4o6crJknA=="],
 
     "@marijn/find-cluster-break": ["@marijn/find-cluster-break@1.0.4", "", {}, "sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ=="],
 

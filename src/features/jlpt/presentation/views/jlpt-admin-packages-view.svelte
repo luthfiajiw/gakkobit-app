@@ -9,6 +9,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
 	import { JLPT_LEVELS, type JlptAdminPackageSummary } from '../../domain/entities/jlpt.entity';
@@ -24,6 +25,12 @@
 	}
 
 	let { items, meta, filters }: Props = $props();
+
+	const allLevels = '__all__';
+	const levelOptions = [
+		{ value: allLevels, label: 'Semua Level' },
+		...JLPT_LEVELS.map((value) => ({ value, label: value }))
+	];
 
 	let level = $state('');
 	let search = $state('');
@@ -93,16 +100,24 @@
 					/>
 					<Input bind:value={search} placeholder="Cari kode atau judul paket..." class="pl-9" />
 				</div>
-				<select
-					bind:value={level}
-					onchange={() => applyFilters(1)}
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={levelOptions}
+					value={level || allLevels}
+					onValueChange={(value) => {
+						level = value === allLevels ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Level</option>
-					{#each JLPT_LEVELS as lv (lv)}
-						<option value={lv}>{lv}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter Level" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each levelOptions as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
 			</form>
 
 			{#if items.length === 0}

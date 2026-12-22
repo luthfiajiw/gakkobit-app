@@ -4,14 +4,20 @@
 	import { renderComponent } from '@tanstack/svelte-table';
 	import { DataTable, type DataTableColumnDef } from '$lib/components/data-table';
 	import { Button } from '$lib/components/ui/button';
+	import * as Select from '$lib/components/ui/select';
 	import type { PaginatedResult } from '$lib/models/pagination.model';
 	import type { LeagueAdminMember } from '../../domain/entities/league-admin.entity';
 	import { leagueAdminRepository } from '../../data/repositories/league-admin.repository.impl';
 	import LeagueAdminAction from '../components/league-admin-action.svelte';
 
 	let { members, flagged }: { members: PaginatedResult<LeagueAdminMember> | null; flagged: boolean } = $props();
+	const actionId = $props.id();
+	const actions = [
+		{ value: 'adjust', label: 'Koreksi XP' },
+		{ value: 'disqualify', label: 'Diskualifikasi minggu ini' }
+	] satisfies { value: 'adjust' | 'disqualify'; label: string }[];
 	let selected = $state<LeagueAdminMember | null>(null);
-	let type = $state<'adjust' | 'disqualify'>('adjust');
+	let type = $state<(typeof actions)[number]['value']>('adjust');
 	let delta = $state<number | undefined>();
 	let reason = $state('');
 	let busy = $state(false);
@@ -55,9 +61,27 @@
 	{#if selected}
 		<form class="space-y-3 rounded-lg border bg-card p-4" onsubmit={moderate}>
 			<h2 class="font-semibold">{selected.display_name}</h2>
-			<label class="block text-sm">Tindakan
-				<select class="rounded-md border bg-background p-2" bind:value={type}><option value="adjust">Koreksi XP</option><option value="disqualify">Diskualifikasi minggu ini</option></select>
-			</label>
+			<div class="flex flex-wrap items-center gap-1 text-sm">
+				<label for={actionId}>Tindakan</label>
+				<Select.Root
+					type="single"
+					items={actions}
+					value={type}
+					onValueChange={(value) => {
+						const action = actions.find((action) => action.value === value);
+						if (action) type = action.value;
+					}}
+				>
+					<Select.Trigger id={actionId} class="min-w-48">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each actions as action (action.value)}
+							<Select.Item value={action.value} label={action.label}>{action.label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
 			{#if type === 'adjust'}
 				<label class="block text-sm">Perubahan XP
 					<input class="rounded-md border bg-background p-2" type="number" min="-1000000" max="1000000" required bind:value={delta} />

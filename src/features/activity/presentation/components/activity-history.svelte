@@ -5,6 +5,7 @@
 	import { activityRepository } from '$dependencies/activity.dependency';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import {
 		activityHistoryLabels,
 		type ActivityHistoryItem,
@@ -13,6 +14,12 @@
 	import ActivityHistoryReviews from './activity-history-reviews.svelte';
 
 	let { initial, query }: { initial: ActivityHistoryPage | null; query: string } = $props();
+	const kindId = $props.id();
+	const allKindsLabel = 'Semua aktivitas';
+	const kinds = [
+		{ value: '', label: allKindsLabel },
+		...Object.entries(activityHistoryLabels).map(([value, label]) => ({ value, label }))
+	];
 	let filters = $derived(new URLSearchParams(query));
 	let extraItems = $state<ActivityHistoryItem[]>([]);
 	let nextCursor = $state<string | undefined>();
@@ -139,19 +146,19 @@
 					placeholder="Misalnya: 食べる"
 				/>
 			</label>
-			<label class="grid gap-1 text-sm font-medium">
-				Jenis aktivitas
-				<select
-					name="kind"
-					class="h-9 rounded-md border border-input bg-background px-3 text-sm"
-					value={filters.get('kind') ?? ''}
-				>
-					<option value="">Semua aktivitas</option>
-					{#each Object.entries(activityHistoryLabels) as [value, label] (value)}
-						<option {value}>{label}</option>
-					{/each}
-				</select>
-			</label>
+			<div class="grid gap-1 text-sm font-medium">
+				<label for={kindId}>Jenis aktivitas</label>
+				<Select.Root type="single" name="kind" items={kinds} value={filters.get('kind') ?? ''}>
+					<Select.Trigger id={kindId} class="h-9 w-full min-w-0">
+						<Select.Value placeholder={allKindsLabel} />
+					</Select.Trigger>
+					<Select.Content>
+						{#each kinds as kind (kind.value)}
+							<Select.Item value={kind.value} label={kind.label}>{kind.label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
 			<label class="grid gap-1 text-sm font-medium">
 				Tanggal awal
 				<Input type="date" name="date_from" value={filters.get('date_from') ?? ''} />

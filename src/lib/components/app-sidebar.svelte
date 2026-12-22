@@ -35,8 +35,11 @@
 		Package,
 		BookMarked,
 		BarChart3,
-		Compass
+		Compass,
+		BadgeCheck,
+		FilePen
 	} from 'lucide-svelte';
+	import CertificateIcon from '@lucide/svelte/icons/certificate';
 
 	let {
 		mode = 'student',
@@ -61,7 +64,7 @@
 		{ name: 'Pengguna', url: '/admin/users', icon: Users },
 		{ name: 'Moderasi Liga', url: '/admin/leagues', icon: ChartColumn },
 		{ name: 'Pencapaian', url: '/admin/achievements', icon: Award },
-		{ name: 'Sertifikat', url: '/admin/certificates', icon: Award }
+		{ name: 'Sertifikat', url: '/admin/certificates', icon: CertificateIcon }
 	];
 
 	const mainNav = [
@@ -86,19 +89,9 @@
 			icon: Layers
 		},
 		{
-			name: 'Tata Bahasa',
-			url: '/bunpou',
-			icon: BookText
-		},
-		{
-			name: 'Latihan',
-			url: '/practice',
-			icon: Zap
-		},
-		{
 			name: 'Simulasi JLPT',
 			url: '/jlpt',
-			icon: Award
+			icon: FilePen
 		},
 		{
 			name: 'Placement Test',
@@ -115,19 +108,9 @@
 			url: '/jlpt/analysis',
 			icon: BarChart3
 		},
-		{
-			name: 'Ujian & Evaluasi',
-			url: '/exam',
-			icon: ClipboardCheck
-		},
-		{
-			name: 'Progress',
-			url: '/progress',
-			icon: ChartColumn
-		},
-		{ name: 'Liga', url: '/league', icon: ChartColumn },
+		// { name: 'Liga', url: '/league', icon: ChartColumn },
 		{ name: 'Pencapaian', url: '/achievements', icon: Award },
-		{ name: 'Sertifikat', url: '/certificates', icon: FileText }
+		{ name: 'Sertifikat', url: '/certificates', icon: CertificateIcon }
 	];
 
 	const sidebar = Sidebar.useSidebar();
@@ -213,11 +196,11 @@
 	>
 		<img
 			src={logo}
-			alt="NihongoPro Logo"
+			alt="Gakkobit Logo"
 			class="hidden size-6 object-cover group-data-[collapsible=icon]:block"
 		/>
-		<div class="flex flex-col gap-1 group-data-[collapsible=icon]:hidden">
-			<img src={logoFull} alt="NihongoPro Logo" class="h-11 object-cover" />
+		<div class="flex flex-col gap-1 px-1 pt-4 pb-2 group-data-[collapsible=icon]:hidden">
+			<img src={logoFull} alt="Gakkobit Logo" class="h-6 object-cover" />
 		</div>
 	</Sidebar.Header>
 

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { flushSync, mount, unmount } from 'svelte';
 import CourseAdminLevelsView from './course-admin-levels-view.svelte';
 import CourseAdminLevelEditorView from './course-admin-level-editor-view.svelte';
@@ -112,6 +113,31 @@ describe('CourseAdminLevelsView', () => {
 		expect(target.textContent).toContain('Aktif');
 		expect(target.textContent).toContain('Nonaktif');
 		expect(target.querySelector('[aria-label="Filter status"]')).not.toBeNull();
+	});
+
+	it('returns to the first page and preserves filters when the page size changes', async () => {
+		mock.searchParams = new URLSearchParams('page=2&status=active');
+		const target = document.createElement('div');
+		document.body.appendChild(target);
+		component = mount(CourseAdminLevelsView, {
+			target,
+			props: {
+				data: {
+					levels: [activeLevel],
+					meta: { page: 2, limit: 10, total: 30, total_pages: 3 }
+				}
+			}
+		});
+
+		const picker = page.getByRole('combobox', { name: 'Per halaman:' });
+		await expect.element(picker).toHaveTextContent('10');
+		await picker.click();
+		await page.getByRole('option', { name: '20', exact: true }).click();
+
+		expect(mock.goto).toHaveBeenCalledWith(
+			'/admin/levels?status=active&limit=20',
+			expect.objectContaining({ keepFocus: true })
+		);
 	});
 
 	it('quick-toggles level status and invalidates course:levels', async () => {

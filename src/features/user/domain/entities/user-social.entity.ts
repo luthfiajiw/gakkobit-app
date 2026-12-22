@@ -11,6 +11,7 @@ export interface PublicProfile {
 	display_name: string;
 	avatar_url: string | null;
 	total_xp: number | null;
+	account_level?: import('$features/activity/domain/entities/activity.entity').AccountLevel;
 	streak: number | null;
 	featured_badges: string[];
 }

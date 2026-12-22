@@ -16,6 +16,7 @@
 <AchievementNotice />
 
 <DashboardView
+	pathHint={data.pathHint}
 	displayName={data.user?.display_name ?? 'Pengguna'}
 	srsSummary={data.srsSummary}
 	activityToday={data.activityToday}

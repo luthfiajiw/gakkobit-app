@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private';
 import { getPublicLevelsUseCase } from '$dependencies/course.dependency';
 import { srsRepository } from '$dependencies/srs.dependency';
 import type { SrsSummary } from '$features/srs/domain/entities/srs.entity';
@@ -20,6 +21,8 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		.filter((code, index, list) => code.length > 0 && list.indexOf(code) === index);
 
 	return {
+		pathEnabled: env.LEARNING_PATH_ENABLED !== 'false',
+		celebrate: env.LEARNING_PATH_CELEBRATIONS_ENABLED !== 'false',
 		user: locals.user,
 		srsSummary,
 		activeLevels

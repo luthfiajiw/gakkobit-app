@@ -5,6 +5,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import { Check, Clock, Compass, Flame, Globe, LoaderCircle, Mail, Sparkles } from 'lucide-svelte';
 	import { cn } from '$lib/utils.js';
 	import type {
@@ -43,8 +44,8 @@
 	];
 
 	const REMINDER_HOURS = Array.from({ length: 24 }, (_, hour) => ({
-		value: hour,
-		label: `${String(hour).padStart(2, '0')}:00`
+		value: String(hour),
+		label: `${String(hour).padStart(2, '0')}:00 (waktu lokal)`
 	}));
 
 	let { profile }: Props = $props();
@@ -220,22 +221,19 @@
 					</div>
 
 					<div class="flex flex-col gap-2.5 sm:flex-row">
-						<div class="relative flex-1">
-							<Globe
-								class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-								aria-hidden="true"
-							/>
-							<select
-								id="timezone"
-								name="timezone"
-								bind:value={timezone}
-								class="flex h-10 w-full rounded-md border border-input bg-background py-2 pr-3 pl-9 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-							>
+						<Select.Root type="single" name="timezone" items={timezoneOptions} bind:value={timezone}>
+							<Select.Trigger id="timezone" class="w-full min-w-0 flex-1">
+								<span class="flex min-w-0 items-center gap-2">
+									<Globe class="size-4 text-muted-foreground" aria-hidden="true" />
+									<Select.Value />
+								</span>
+							</Select.Trigger>
+							<Select.Content>
 								{#each timezoneOptions as option (option.value)}
-									<option value={option.value}>{option.label}</option>
+									<Select.Item {...option} />
 								{/each}
-							</select>
-						</div>
+							</Select.Content>
+						</Select.Root>
 
 						<Button
 							type="button"
@@ -312,23 +310,29 @@
 							</Badge>
 						</div>
 						<input type="hidden" name="email_reminder_hour" value={emailReminderHour} />
-						<div class="relative max-w-xs">
-							<Clock
-								class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-								aria-hidden="true"
-							/>
-							<select
+						<Select.Root
+							type="single"
+							items={REMINDER_HOURS}
+							value={String(emailReminderHour)}
+							onValueChange={(value) => (emailReminderHour = Number(value))}
+							disabled={isSaving || !emailReminderEnabled}
+						>
+							<Select.Trigger
 								id="email_reminder_hour"
-								bind:value={emailReminderHour}
-								disabled={isSaving || !emailReminderEnabled}
 								aria-label="Pilih jam pengiriman pengingat email"
-								class="flex h-10 w-full rounded-md border border-input bg-background py-2 pr-3 pl-9 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+								class="w-full max-w-xs"
 							>
+								<span class="flex items-center gap-2">
+									<Clock class="size-4 text-muted-foreground" aria-hidden="true" />
+									<Select.Value />
+								</span>
+							</Select.Trigger>
+							<Select.Content>
 								{#each REMINDER_HOURS as option (option.value)}
-									<option value={option.value}>{option.label} (waktu lokal)</option>
+									<Select.Item {...option} />
 								{/each}
-							</select>
-						</div>
+							</Select.Content>
+						</Select.Root>
 						<Field.FieldDescription class="text-xs">
 							Email dikirim sesuai zona waktu Anda ({timezone}). Jika Anda sudah belajar hari itu,
 							pengingat tidak akan dikirim.

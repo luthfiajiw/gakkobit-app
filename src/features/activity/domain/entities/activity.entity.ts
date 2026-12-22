@@ -1,4 +1,15 @@
+export interface AccountLevel {
+	level: number;
+	current_level_min_xp: number;
+	next_level_min_xp: number;
+	current_xp: number;
+	required_xp: number;
+	remaining_xp: number;
+	progress_percentage: number;
+}
+
 export interface ActivityXpSummary {
+	account_level?: AccountLevel | null;
 	total_xp: number;
 	weekly_league_xp: number;
 	league_participating: boolean;
@@ -41,10 +52,7 @@ export interface ActivityAwardSummary {
 }
 
 export type PracticeCompleteKind =
-	| 'kanji_practice'
-	| 'grammar_practice'
-	| 'reading_complete'
-	| 'speaking_practice';
+	'kanji_practice' | 'grammar_practice' | 'reading_complete' | 'speaking_practice';
 
 export interface PracticeCompletePayload {
 	kind: PracticeCompleteKind;

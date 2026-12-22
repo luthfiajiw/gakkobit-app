@@ -3,6 +3,7 @@
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { Input } from '$lib/components/ui/input';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiLevels, contentKey } from '$lib/http/ai-generation';
 	import { kotobaTypes, kotobaTypeLabels, type KotobaType } from '../../data/kotoba-topic-detail';
@@ -28,9 +29,22 @@
 		apply: (result: KotobaGenerationResult, request: KotobaGenerationRequest) => void;
 	} = $props();
 
+	const id = $props.id();
+	const modeItems = [
+		{ value: 'generate_topic', label: 'Isi topik dan kosakata' },
+		{ value: 'generate_vocabulary', label: 'Tambah kosakata berdasarkan topik' },
+		{ value: 'from_list', label: 'Lengkapi daftar kata' }
+	] satisfies { value: KotobaGenerationRequest['mode']; label: string }[];
+	const modes = $derived(isNew ? modeItems : modeItems.slice(1));
+	const levels = aiLevels.map((value) => ({ value, label: value }));
+	const levelItems = $derived([
+		{ value: 'editor', label: `${currentLevel} (level editor)` },
+		...levels
+	]);
+
 	let mode = $state<KotobaGenerationRequest['mode']>('generate_vocabulary');
 	let topic = $state('');
-	let level = $state('');
+	let level = $state('editor');
 	let count = $state(15);
 	let list = $state('');
 	let source = $state('');
@@ -47,7 +61,7 @@
 			.filter(Boolean);
 		return {
 			mode,
-			level: level || currentLevel,
+			level: level === 'editor' ? currentLevel : level,
 			...(mode === 'from_list'
 				? { words, count: words.length }
 				: {
@@ -101,22 +115,41 @@
 </script>
 
 {#snippet fields()}
-	<label class="grid gap-1">
-		Mode
-		<select bind:value={mode} class="h-9 rounded-md border bg-background px-2">
-			{#if isNew}<option value="generate_topic">Isi topik dan kosakata</option>{/if}
-			<option value="generate_vocabulary">Tambah kosakata berdasarkan topik</option>
-			<option value="from_list">Lengkapi daftar kata</option>
-		</select>
-	</label>
+	<div class="grid gap-1">
+		<label for={`${id}-mode`}>Mode</label>
+		<Select.Root
+			type="single"
+			items={modes}
+			value={mode}
+			onValueChange={(value) => {
+				const option = modes.find((item) => item.value === value);
+				if (option) mode = option.value;
+			}}
+		>
+			<Select.Trigger id={`${id}-mode`} class="h-9 w-full">
+				<Select.Value />
+			</Select.Trigger>
+			<Select.Content>
+				{#each modes as option (option.value)}
+					<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	</div>
 	{#if isNew}
-		<label class="grid gap-1">
-			Level
-			<select bind:value={level} class="h-9 rounded-md border bg-background px-2">
-				<option value="">{currentLevel} (level editor)</option>
-				{#each aiLevels as value (value)}<option {value}>{value}</option>{/each}
-			</select>
-		</label>
+		<div class="grid gap-1">
+			<label for={`${id}-level`}>Level</label>
+			<Select.Root type="single" items={levelItems} bind:value={level}>
+				<Select.Trigger id={`${id}-level`} class="h-9 w-full">
+					<Select.Value />
+				</Select.Trigger>
+				<Select.Content>
+					{#each levelItems as option (option.value)}
+						<Select.Item value={option.value} label={option.label}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		</div>
 	{:else}
 		<p>Level topik: {currentLevel}</p>
 	{/if}

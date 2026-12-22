@@ -10,6 +10,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
@@ -40,6 +41,14 @@
 
 	let { items, meta, filters }: Props = $props();
 	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
+	const levelOptions = JLPT_LEVELS.map((value) => ({ value, label: value }));
+	const sectionOptions = JLPT_SECTIONS.map((value) => ({
+		value,
+		label: JLPT_SECTION_META[value].label
+	}));
+	const allFilterValue = 'all';
+	const levelFilterOptions = [{ value: allFilterValue, label: 'Semua Level' }, ...levelOptions];
+	const sectionFilterOptions = [{ value: allFilterValue, label: 'Semua Bagian' }, ...sectionOptions];
 
 	let filterLevel = $state('');
 	let filterSection = $state('');
@@ -229,26 +238,46 @@
 				<form class="space-y-4" onsubmit={handleSave}>
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<div>
-							<Label>Level</Label>
-							<select
-								bind:value={level}
-								class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+							<Label for="jlpt-stimulus-level">Level</Label>
+							<Select.Root
+								type="single"
+								items={levelOptions}
+								value={level}
+								onValueChange={(value) => {
+									const next = levelOptions.find((option) => option.value === value);
+									if (next) level = next.value;
+								}}
 							>
-								{#each JLPT_LEVELS as lv (lv)}
-									<option value={lv}>{lv}</option>
-								{/each}
-							</select>
+								<Select.Trigger id="jlpt-stimulus-level" class="mt-1 h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each levelOptions as option (option.value)}
+										<Select.Item value={option.value} label={option.label} />
+									{/each}
+								</Select.Content>
+							</Select.Root>
 						</div>
 						<div>
-							<Label>Bagian</Label>
-							<select
-								bind:value={section}
-								class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+							<Label for="jlpt-stimulus-section">Bagian</Label>
+							<Select.Root
+								type="single"
+								items={sectionOptions}
+								value={section}
+								onValueChange={(value) => {
+									const next = sectionOptions.find((option) => option.value === value);
+									if (next) section = next.value;
+								}}
 							>
-								{#each JLPT_SECTIONS as sec (sec)}
-									<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
-								{/each}
-							</select>
+								<Select.Trigger id="jlpt-stimulus-section" class="mt-1 h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each sectionOptions as option (option.value)}
+										<Select.Item value={option.value} label={option.label} />
+									{/each}
+								</Select.Content>
+							</Select.Root>
 						</div>
 						<div>
 							<Label>Judul Stimulus</Label>
@@ -353,26 +382,42 @@
 				}}
 			>
 				<Input bind:value={filterSearch} placeholder="Cari judul stimulus..." />
-				<select
-					bind:value={filterLevel}
-					onchange={() => applyFilters(1)}
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+				<Select.Root
+					type="single"
+					items={levelFilterOptions}
+					value={filterLevel || allFilterValue}
+					onValueChange={(value) => {
+						filterLevel = value === allFilterValue ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Level</option>
-					{#each JLPT_LEVELS as lv (lv)}
-						<option value={lv}>{lv}</option>
-					{/each}
-				</select>
-				<select
-					bind:value={filterSection}
-					onchange={() => applyFilters(1)}
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					<Select.Trigger aria-label="Filter level" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each levelFilterOptions as option (option.value)}
+							<Select.Item value={option.value} label={option.label} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
+				<Select.Root
+					type="single"
+					items={sectionFilterOptions}
+					value={filterSection || allFilterValue}
+					onValueChange={(value) => {
+						filterSection = value === allFilterValue ? '' : value;
+						applyFilters(1);
+					}}
 				>
-					<option value="">Semua Bagian</option>
-					{#each JLPT_SECTIONS as sec (sec)}
-						<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
-					{/each}
-				</select>
+					<Select.Trigger aria-label="Filter bagian" class="h-9 w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each sectionFilterOptions as option (option.value)}
+							<Select.Item value={option.value} label={option.label} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
 			</form>
 
 			{#if items.length === 0}

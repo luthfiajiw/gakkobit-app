@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import courseCover from '$lib/assets/images/course-bg.jpg';
+	import courseCover from '$lib/assets/images/dashboard-flashcard-bg.jpg';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -54,7 +54,7 @@
 			<div class="flex h-full flex-col items-start justify-between gap-5 md:col-span-7">
 				<Badge variant="secondary" class="h-auto gap-1.5 px-3.5 py-1 text-xs font-semibold">
 					<BookOpen class="size-3.5" aria-hidden="true" />
-					Lanjutkan Belajar
+					Lanjutkan Kursus
 				</Badge>
 
 				<header class="flex flex-col gap-2">

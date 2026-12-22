@@ -10,6 +10,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import {
 		jlptAdminRepository,
@@ -47,6 +48,7 @@
 	}
 
 	let { detail, availableQuestions }: Props = $props();
+	const levelOptions = JLPT_LEVELS.map((value) => ({ value, label: value }));
 
 	let currentPkg = $state<JlptAdminPackageDetail | null>(null);
 	let level = $state<JlptLevel>('N5');
@@ -401,15 +403,24 @@
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<div>
 							<Label for="pkg-level">Level JLPT</Label>
-							<select
-								id="pkg-level"
-								bind:value={level}
-								class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+							<Select.Root
+								type="single"
+								items={levelOptions}
+								value={level}
+								onValueChange={(value) => {
+									const selectedLevel = JLPT_LEVELS.find((option) => option === value);
+									if (selectedLevel) level = selectedLevel;
+								}}
 							>
-								{#each JLPT_LEVELS as lv (lv)}
-									<option value={lv}>{lv}</option>
-								{/each}
-							</select>
+								<Select.Trigger id="pkg-level" class="mt-1 h-9 w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each levelOptions as { value, label } (value)}
+										<Select.Item {value} {label}>{label}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
 						</div>
 						<div>
 							<Label for="pkg-code">Kode Paket (Unik)</Label>

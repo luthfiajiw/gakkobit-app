@@ -1,0 +1,538 @@
+<script lang="ts">
+	import { goto, invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
+	import { tick, onMount } from 'svelte';
+	import {
+		BookOpen,
+		BookText,
+		BookOpenText,
+		Headphones,
+		Mic,
+		Languages,
+		PenTool,
+		Trophy,
+		Lock,
+		Check,
+		ArrowDown,
+		Flame,
+		Layers
+	} from 'lucide-svelte';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Progress } from '$lib/components/ui/progress';
+	import * as Select from '$lib/components/ui/select';
+	import { learningPathRepository } from '$dependencies/belajar.dependency';
+	import type {
+		ActivityXpSummary,
+		ActivityTodaySummary
+	} from '$features/activity/domain/entities/activity.entity';
+	import Level from '$features/activity/presentation/components/activity-level-progress.svelte';
+	import type { LearningPath, PathNode } from '../../domain/entities/belajar-path.entity';
+	import { labels, offset, pathActivities, prerequisiteQuery } from '../models/belajar-path.model';
+	import Landscape from '../components/belajar-landscape.svelte';
+	let {
+		path,
+		xp,
+		today,
+		due,
+		celebrate,
+		focus
+	}: {
+		path: LearningPath;
+		xp: ActivityXpSummary | null;
+		today: ActivityTodaySummary | null;
+		due: number;
+		celebrate: boolean;
+		focus?: string | null;
+	} = $props();
+	const course = $derived(path.courses.find((c) => c.id === path.course_id));
+	const courseOptions = $derived(
+		path.courses.map(({ id, level, title }) => ({ value: id, label: `${level.code} · ${title}` }))
+	);
+	const icons = {
+		kotoba: Languages,
+		kanji: PenTool,
+		grammar: BookText,
+		reading: BookOpenText,
+		listening: Headphones,
+		speaking: Mic
+	};
+	const colors = {
+		kotoba: '#3069bb',
+		kanji: '#c35419',
+		grammar: '#8052ba',
+		reading: '#238363',
+		listening: '#147b92',
+		speaking: '#bb4374'
+	};
+	const map = (id: string) => `/belajar?course=${id}` as Pathname;
+	let selected = $state<PathNode>();
+	let dialog: HTMLDialogElement;
+	let busy = $state(false);
+	let failure = $state('');
+	function center(id?: string | null) {
+		const el = id
+			? document.getElementById(`practice-${id}`)
+			: document.querySelector('[aria-current="step"]');
+		if (
+			el &&
+			(el.getBoundingClientRect().top > window.innerHeight - 150 ||
+				el.getBoundingClientRect().top < 50)
+		)
+			el.scrollIntoView({ block: 'center' });
+	}
+	onMount(() => {
+		center(focus);
+		if (focus) {
+			const target = pathActivities(path).find((node) => node.id === focus);
+			if (target?.status === 'locked') void open(target);
+		}
+	});
+	async function open(node: PathNode) {
+		selected = node;
+		failure = '';
+		await tick();
+		dialog.showModal();
+	}
+	async function launch(node: PathNode, skip = false) {
+		busy = true;
+		try {
+			if (skip) await learningPathRepository.action(node.id, 'skip');
+			dialog.close();
+			if (skip) {
+				await invalidateAll();
+				await tick();
+				center();
+			} else await goto(resolve(`${map(path.course_id)}&latihan=${node.id}` as Pathname));
+		} catch {
+			failure = 'Gagal memperbarui latihan. Coba lagi.';
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+<div
+	class="mx-auto grid max-w-5xl items-start gap-6 px-4 pt-7 pb-5 lg:grid-cols-[1fr_17rem] lg:gap-10 lg:px-8"
+>
+	<main class="min-w-0">
+		<header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+			<h1 class="text-2xl font-extrabold tracking-tight">Jalur Belajar</h1>
+			<a
+				class="rounded-xl border px-3 py-2 text-sm font-bold text-primary-ink"
+				href={resolve(`${map(path.course_id)}&tab=latihan` as Pathname)}
+			>
+				Latihan Saya
+			</a>
+		</header>
+		{#if course}
+			<Select.Root
+				type="single"
+				items={courseOptions}
+				value={path.course_id}
+				onValueChange={(id) => goto(resolve(map(id)))}
+			>
+				<Select.Trigger aria-label="Pilih kursus" class="w-full">
+					<Select.Value />
+				</Select.Trigger>
+				<Select.Content>
+					{#each courseOptions as option (option.value)}
+						<Select.Item {...option} />
+					{/each}
+				</Select.Content>
+			</Select.Root>
+			<div class="my-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+				<span>
+					{path.summary.completed_activities}/{path.summary.total_activities} latihan selesai · {path
+						.summary.unlocked_activities} terbuka
+				</span>
+				<a class="font-bold text-primary-ink" href={resolve(`/courses/${course.id}`)}>
+					Detail kursus →
+				</a>
+			</div>
+			<div
+				class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold lg:hidden"
+			>
+				{#if xp?.account_level}<span>Lv. {xp.account_level.level} · {xp.total_xp} XP</span>{/if}
+				{#if today}<span>🔥 {today.current_streak} hari</span>{/if}
+				<a href={resolve('/review')}>Review SRS ({due})</a>
+			</div>
+			{#each path.units as section, m (section.module_id)}
+				{@const done = section.summary.completed_activities === section.summary.total_activities}
+				<section class="module pb-10" aria-label={section.title}>
+					<div
+						class="banner bg-seigaiha"
+						style:--tone={['#993730', '#335d96', '#317261', '#714995'][m % 4]}
+					>
+						<div>
+							<p class="text-xs font-bold tracking-widest uppercase opacity-85">
+								Unit {m + 1} · {section.summary.completed_activities}/{section.summary
+									.total_activities} latihan
+							</p>
+							<h2 class="mt-1 text-xl font-bold">{section.title}</h2>
+						</div>
+						{#if done}<Trophy class="size-8 shrink-0" />{:else}<BookOpen
+								class="size-8 shrink-0"
+							/>{/if}
+					</div>
+					<ol class="relative mt-8">
+						{#each section.activities as node, i (node.id)}
+							{@const active = node.id === path.recommended_activity_id}
+							{@const locked = node.status === 'locked'}
+							{@const done = node.status === 'completed'}
+							{@const Icon = locked ? Lock : done ? Check : icons[node.type]}
+							<li class="step">
+								{#if i % 4 === 1}
+									<div class="art" class:left={offset(i) > 0}>
+										<Landscape variant={m + Math.floor(i / 4)} />
+									</div>
+								{/if}
+								{#if i < section.activities.length - 1}
+									<svg
+										viewBox="0 0 100 100"
+										preserveAspectRatio="none"
+										class="connector"
+										aria-hidden="true"
+									>
+										<path
+											d={`M${50 + offset(i)} 0 C${50 + offset(i)} 50 ${50 + offset(i + 1)} 50 ${50 + offset(i + 1)} 100`}
+											fill="none"
+											stroke="currentColor"
+											vector-effect="non-scaling-stroke"
+											stroke-width="5"
+											stroke-linecap="round"
+											stroke-dasharray="2 11"
+										/>
+									</svg>
+								{/if}
+								<button
+									id={`practice-${node.id}`}
+									class="stop"
+									style:left={`${50 + offset(i)}%`}
+									onclick={() => open(node)}
+									aria-current={active ? 'step' : undefined}
+									aria-label={`${labels[node.type]}: ${node.title}, ${locked ? 'terkunci' : done ? 'selesai' : node.skipped ? 'dilewati' : active ? 'direkomendasikan' : 'tersedia'}`}
+								>
+									{#if active}<span class="hint" class:before={offset(i) > 0}>
+											{node.status === 'in_progress' ? 'Lanjutkan' : 'Mulai'}
+										</span>{/if}
+									<span
+										class="disc"
+										class:active
+										class:locked
+										class:done
+										class:skipped={node.skipped}
+										class:pulse={celebrate && active}
+										style:--tone={colors[node.type]}
+									>
+										<Icon class="size-7 sm:size-8" strokeWidth={2.6} />
+										{#if node.total_items > 0 && !locked && !done}<small>
+												{node.completed_items}/{node.total_items}
+											</small>{/if}
+									</span>
+									<span class="label">{node.title}</span>
+									<span class="text-xs text-muted-foreground">
+										{node.skipped ? 'Dilewati' : labels[node.type]}
+									</span>
+								</button>
+							</li>
+						{:else}
+							<li class="text-center text-muted-foreground">Latihan belum diterbitkan.</li>
+						{/each}
+					</ol>
+				</section>
+			{:else}
+				<p>Belum ada latihan yang dipetakan untuk kursus ini.</p>
+			{/each}
+			{#if path.recommended_activity_id}
+				<button
+					class="fixed right-5 bottom-6 z-10 rounded-2xl border-2 bg-background p-3 text-primary-ink shadow-md"
+					aria-label="Ke langkah yang disarankan"
+					onclick={() => center()}
+				>
+					<ArrowDown />
+				</button>
+			{:else if path.summary.total_activities}
+				<p class="text-center font-semibold text-primary-ink">
+					{path.summary.completion_percentage === 100
+						? ''
+						: 'Lanjutkan kursus untuk membuka latihan, atau ulangi latihan yang sudah tersedia.'}
+				</p>
+			{/if}
+		{:else}
+			<p class="my-6">Belum ada kursus yang tersedia.</p>
+			<Button href={resolve('/courses')}>Jelajahi kursus</Button>
+		{/if}
+	</main>
+	<aside class="space-y-4 lg:sticky lg:top-20">
+		{#if xp?.account_level}
+			<Card.Root size="sm">
+				<Card.Content>
+					<Level level={xp.account_level} />
+				</Card.Content>
+			</Card.Root>
+		{/if}
+		{#if today}
+			{@const goalMax = Math.max(1, today.daily_xp_goal)}
+			<Card.Root size="sm">
+				<Card.Header>
+					<h2 class="flex items-center gap-2 font-bold">
+						<Flame class="text-orange-600" />
+						{today.current_streak} hari berturut-turut
+					</h2>
+				</Card.Header>
+				<Card.Content class="flex flex-col gap-1.5">
+					<p>Target hari ini · {today.xp_today}/{today.daily_xp_goal} XP</p>
+					<Progress
+						class="h-3 [&_[data-slot=progress-indicator]]:bg-orange-500"
+						aria-label="Target XP harian"
+						max={goalMax}
+						value={Math.max(0, Math.min(today.xp_today, goalMax))}
+					/>
+				</Card.Content>
+			</Card.Root>
+		{/if}
+		<Card.Root size="sm" class="gap-3">
+			<Card.Header>
+				<h2 class="flex items-center gap-2 font-bold"><Layers class="size-5" /> Review SRS</h2>
+			</Card.Header>
+			<Card.Content>
+				<p>{due} kartu menunggu review</p>
+			</Card.Content>
+			<Card.Footer>
+				<Button href={resolve('/review')} variant="outline">Buka Review</Button>
+			</Card.Footer>
+		</Card.Root>
+		{#if course}
+			<Card.Root size="sm" class="gap-2">
+				<Card.Header>
+					<p class="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+						Lanjut kursus
+					</p>
+				</Card.Header>
+				<Card.Content class="flex flex-col items-start gap-2">
+					<a class="font-semibold text-primary-ink" href={resolve(`/courses/${course.id}`)}>
+						Buka kursus →
+					</a>
+					<p class="text-muted-foreground">Latihan pendukung boleh dikerjakan nanti.</p>
+				</Card.Content>
+			</Card.Root>
+		{/if}
+	</aside>
+</div>
+<dialog
+	aria-labelledby="path-node-title"
+	bind:this={dialog}
+	class="m-auto w-[min(92vw,24rem)] rounded-3xl border-2 bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
+>
+	{#if selected}
+		{@const node = selected}
+		<p class="text-sm font-bold text-primary-ink">
+			{labels[node.type]}
+			· Opsional
+		</p>
+		<h2 id="path-node-title" class="mt-2 mb-4 text-xl font-bold">{node.title}</h2>
+		<div class="grid gap-3 text-sm">
+			{#if node.status === 'locked'}
+				<p>
+					Selesaikan {node.prerequisite.type === 'lesson_completed' ? 'materi' : 'modul'}
+					<strong>{node.prerequisite.title}</strong>
+					untuk membuka latihan ini.
+				</p>
+				<Button
+					href={resolve(
+						`/courses/${path.course_id}/lessons?${prerequisiteQuery(node.prerequisite)}` as Pathname
+					)}
+				>
+					Buka {node.prerequisite.type === 'lesson_completed' ? 'materi' : 'modul'} kursus
+				</Button>
+			{:else}
+				<p>{node.completed_items}/{node.total_items} item · {node.estimated_minutes} menit</p>
+				<Button disabled={busy} onclick={() => launch(node)}>
+					{node.status === 'completed'
+						? 'Ulangi'
+						: node.status === 'in_progress'
+							? 'Lanjutkan'
+							: 'Mulai latihan'}
+				</Button>
+				{#if !node.skipped && node.status !== 'completed'}<Button
+						disabled={busy}
+						variant="outline"
+						onclick={() => launch(node, true)}
+					>
+						Lewati latihan
+					</Button>{/if}
+			{/if}
+			{#if failure}<p role="alert">{failure}</p>{/if}
+			<button class="py-2 font-semibold" onclick={() => dialog.close()}>Tutup</button>
+		</div>
+	{/if}
+</dialog>
+
+<style>
+	.banner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		background-color: var(--tone);
+		color: white;
+		padding: 1.25rem;
+		margin-right: 4px;
+		border-radius: 1.25rem;
+		box-shadow: 4px 4px 0 color-mix(in srgb, var(--tone), black 30%);
+		background-size: 40px 20px;
+	}
+	.module {
+		content-visibility: auto;
+		contain-intrinsic-size: auto 660px;
+	}
+	.step {
+		height: 172px;
+		position: relative;
+	}
+	.connector {
+		position: absolute;
+		top: 52px;
+		width: 100%;
+		height: 100%;
+		color: var(--border);
+		pointer-events: none;
+	}
+	.stop {
+		position: absolute;
+		top: 12px;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		width: min(55%, 13rem);
+		cursor: pointer;
+		border-radius: 1rem;
+	}
+	.disc {
+		width: 78px;
+		height: 74px;
+		border-radius: 50%;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		background: var(--tone);
+		color: white;
+		box-shadow:
+			inset 0 4px 0 #ffffff38,
+			0 7px color-mix(in srgb, var(--tone), black 28%);
+		transition: translate 0.15s;
+	}
+	.stop:hover .disc {
+		translate: 0 -3px;
+	}
+	.stop:focus-visible {
+		outline: 3px solid var(--primary-ink);
+		outline-offset: 5px;
+	}
+	.stop:active .disc {
+		translate: 0 4px;
+	}
+	.locked {
+		background: var(--muted);
+		color: var(--muted-foreground);
+		box-shadow: 0 6px var(--border);
+	}
+	.done {
+		background: #247b60;
+		box-shadow: 0 6px #185441;
+	}
+	.skipped {
+		opacity: 0.7;
+	}
+	.active {
+		outline: 3px solid var(--tone);
+		outline-offset: 9px;
+	}
+	.label,
+	.stop > span:last-child {
+		background: var(--background);
+		padding: 0 0.4rem;
+		border-radius: 0.5rem;
+	}
+	.label {
+		font-size: 0.9rem;
+		font-weight: 700;
+		margin-top: 17px;
+		line-height: 1.15rem;
+		display: -webkit-box;
+		line-clamp: 2;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	.hint {
+		position: absolute;
+		top: 20px;
+		left: calc(50% + 55px);
+		padding: 0.4rem 0.7rem;
+		background: var(--background);
+		border-radius: 0.7rem;
+		border: 2px solid var(--border);
+		font-weight: 700;
+		font-size: 0.8rem;
+		color: var(--primary-ink);
+	}
+	.art {
+		position: absolute;
+		width: 28%;
+		right: 6%;
+		top: 14px;
+		max-width: 160px;
+	}
+	.art.left {
+		left: 6%;
+	}
+	.hint.before {
+		left: auto;
+		right: calc(50% + 55px);
+	}
+	@media (max-width: 540px) {
+		.step {
+			height: 176px;
+		}
+		.disc {
+			width: 68px;
+			height: 65px;
+		}
+		.label {
+			font-size: 0.8rem;
+		}
+		.hint,
+		.hint.before {
+			left: auto;
+			right: auto;
+			top: -37px;
+			padding: 0.15rem 0.65rem;
+		}
+		.art {
+			right: 0;
+		}
+		.art.left {
+			left: 0;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.pulse {
+			animation: breathe 2s ease-in-out infinite;
+		}
+		@keyframes breathe {
+			50% {
+				outline-offset: 5px;
+			}
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.disc {
+			transition: none;
+		}
+	}
+</style>

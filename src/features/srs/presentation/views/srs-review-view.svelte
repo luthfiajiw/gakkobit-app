@@ -121,6 +121,7 @@
 
 			const decrementDue = shouldDecrementDueCount(sessionState, card, result);
 			sessionState = applyReviewResult(sessionState, card, result);
+			if (result.xp_awarded > 0) window.dispatchEvent(new Event('activity:xp'));
 			if (decrementDue) {
 				srsSummaryContext?.decrementDue(1);
 			}

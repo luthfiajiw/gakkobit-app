@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { testCourseReorder } from './admin-course-reorder.mjs';
+import {createAdminPracticeFixture,testAdminPractice} from './learning-path.mjs';
 import {
 	closeLessonEditor,
 	lessonHTMLValue,
@@ -76,6 +77,7 @@ const lessons = ['Baris A (あ)', 'Baris KA (か)'].map((title, index) => ({
 		tips: ''
 	}
 }));
+const adminPractice = createAdminPracticeFixture(course, modules[0]);
 const set = {
 	id: '44444444-4444-4444-8444-444444444444',
 	title: 'Membaca Hiragana',
@@ -146,6 +148,7 @@ const api = createServer(async (request, response) => {
 	if (request.headers.cookie) transportViolations.push('App cookie reached upstream');
 	backendRequests.push(url.pathname + url.search);
 	allBackendRequests.push(url.pathname + url.search);
+	if (process.argv.includes('--learning-path-only') && await adminPractice.handle(request, response, url)) return;
 	await new Promise((resolve) => setTimeout(resolve, 150));
 	if (await aiFixture(request, response, url)) return;
 	if (/^\/api\/v1\/(admin\/)?kotoba\//.test(url.pathname)) {
@@ -579,6 +582,13 @@ smoke: try {
 		`Admin list must load; upstream requests: ${backendRequests.join(', ')}`
 	);
 	await page.getByText(course.title).waitFor();
+	if (process.argv.includes('--learning-path-only')) {
+		await testAdminPractice(page, origin, modules[0], adminPractice);
+		assert.deepEqual(errors, []);
+		assert.deepEqual(transportViolations, []);
+		console.log('PASS: module activity editor, package snapshot, publish and curriculum coverage.');
+		break smoke;
+	}
 	await mkdir(screenshotDir, { recursive: true });
 	const courseRequests = backendRequests;
 	backendRequests = [];

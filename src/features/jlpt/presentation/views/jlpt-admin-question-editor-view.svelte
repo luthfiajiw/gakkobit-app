@@ -18,6 +18,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import {
 		generateJlpt,
@@ -63,6 +64,21 @@
 
 	let { detail, stimulusTitle }: Props = $props();
 	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
+	const aiDifficultyOptions = [...aiDifficulty];
+	const sectionOptions = JLPT_SECTIONS.map((value) => ({
+		value,
+		label: JLPT_SECTION_META[value].label
+	}));
+	const usageOptions = [
+		{ value: 'mock', label: 'Mock Test (Eksklusif 1 Paket)' },
+		{ value: 'placement', label: 'Placement Test' }
+	] satisfies { value: JlptQuestionUsage; label: string }[];
+	const starSlotOptions = [
+		{ value: '0', label: 'Slot 1 (★ _ _ _)' },
+		{ value: '1', label: 'Slot 2 (_ ★ _ _)' },
+		{ value: '2', label: 'Slot 3 (_ _ ★ _)' },
+		{ value: '3', label: 'Slot 4 (_ _ _ ★)' }
+	];
 
 	let currentId = $state<string | null>(null);
 	let version = $state(1);
@@ -217,13 +233,23 @@
 		}
 	});
 
-	const allowedMondai = $derived(getAllowedMondaiTypes(level, section));
+	const mondaiOptions = $derived(
+		getAllowedMondaiTypes(level, section).map(({ value, label, japaneseLabel }) => ({
+			value,
+			label: `${label} (${japaneseLabel})`
+		}))
+	);
 	const isChoukai = $derived(section === 'choukai');
 	const isSokuji = $derived(mondaiType === 'sokuji_outou');
 	const isNarabekae = $derived(mondaiType === 'narabekae');
 	const isAssignedToPackage = $derived(Boolean(detail?.assigned_package_id));
 
-	const selectableLevels = $derived(usage === 'placement' ? JLPT_QUESTION_LEVELS : JLPT_LEVELS);
+	const levelOptions = $derived(
+		(usage === 'placement' ? JLPT_QUESTION_LEVELS : JLPT_LEVELS).map((value) => ({
+			value,
+			label: value === 'KANA' ? 'Kana (Placement)' : value
+		}))
+	);
 
 	function handleLevelOrSectionChange() {
 		if (level === 'KANA') {
@@ -426,14 +452,19 @@
 						Materi sumber (opsional) <Textarea bind:value={aiSource} maxlength={8000} rows={3} />
 					</label>
 					<AISourceFile maxLength={8000} onImport={(value) => (aiSource = value)} />
-					<label class="grid gap-1">
-						Target kesulitan
-						<select class="h-9 rounded-md border bg-background px-2" bind:value={aiDifficultyValue}>
-							{#each aiDifficulty as option (option.value)}<option value={option.value}>
-									{option.label}
-								</option>{/each}
-						</select>
-					</label>
+					<div class="grid gap-1">
+						<label for="jlpt-ai-difficulty">Target kesulitan</label>
+						<Select.Root type="single" items={aiDifficultyOptions} bind:value={aiDifficultyValue}>
+							<Select.Trigger id="jlpt-ai-difficulty" class="h-9 w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each aiDifficultyOptions as option (option.value)}
+									<Select.Item value={option.value} label={option.label} />
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					</div>
 					<label class="grid gap-1">
 						Jumlah kandidat <Input type="number" min={1} max={5} required bind:value={aiCount} />
 					</label>
@@ -489,64 +520,105 @@
 			<Card.Content class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				<div>
 					<Label for="jlpt-level">Level JLPT</Label>
-					<select
-						id="jlpt-level"
-						bind:value={level}
+					<Select.Root
+						type="single"
+						items={levelOptions}
+						value={level}
 						disabled={isAssignedToPackage}
-						onchange={handleLevelOrSectionChange}
-						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
+						onValueChange={(value) => {
+							const next = levelOptions.find((option) => option.value === value);
+							if (!next) return;
+							level = next.value;
+							handleLevelOrSectionChange();
+						}}
 					>
-						{#each selectableLevels as lv (lv)}
-							<option value={lv}>{lv === 'KANA' ? 'Kana (Placement)' : lv}</option>
-						{/each}
-					</select>
+						<Select.Trigger id="jlpt-level" class="mt-1 h-9 w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each levelOptions as option (option.value)}
+								<Select.Item value={option.value} label={option.label} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div>
 					<Label for="jlpt-section">Bagian (Section)</Label>
-					<select
-						id="jlpt-section"
-						bind:value={section}
-						onchange={handleLevelOrSectionChange}
-						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					<Select.Root
+						type="single"
+						items={sectionOptions}
+						bind:value={
+							() => section,
+							(value: string) => {
+								const next = sectionOptions.find((option) => option.value === value);
+								if (!next) return;
+								section = next.value;
+								handleLevelOrSectionChange();
+							}
+						}
 					>
-						{#each JLPT_SECTIONS as sec (sec)}
-							<option value={sec}>{JLPT_SECTION_META[sec].label}</option>
-						{/each}
-					</select>
+						<Select.Trigger id="jlpt-section" class="mt-1 h-9 w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each sectionOptions as option (option.value)}
+								<Select.Item value={option.value} label={option.label} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div>
 					<Label for="jlpt-mondai">Tipe Mondai Resmi</Label>
-					<select
-						id="jlpt-mondai"
-						bind:value={mondaiType}
-						onchange={() => handleMondaiChange(mondaiType)}
-						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+					<Select.Root
+						type="single"
+						items={mondaiOptions}
+						value={mondaiType}
+						onValueChange={(value) => {
+							const next = mondaiOptions.find((option) => option.value === value);
+							if (!next) return;
+							mondaiType = next.value;
+							handleMondaiChange(mondaiType);
+						}}
 					>
-						{#each allowedMondai as mt (mt.value)}
-							<option value={mt.value}>{mt.label} ({mt.japaneseLabel})</option>
-						{/each}
-					</select>
+						<Select.Trigger id="jlpt-mondai" class="mt-1 h-9 w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each mondaiOptions as option (option.value)}
+								<Select.Item value={option.value} label={option.label} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div>
 					<Label for="jlpt-usage">Penggunaan</Label>
-					<select
-						id="jlpt-usage"
-						bind:value={usage}
+					<Select.Root
+						type="single"
+						items={usageOptions}
+						value={usage}
 						disabled={isAssignedToPackage}
-						onchange={() => {
+						onValueChange={(value) => {
+							const next = usageOptions.find((option) => option.value === value);
+							if (!next) return;
+							usage = next.value;
 							if (usage === 'mock' && level === 'KANA') {
 								level = 'N5';
 								handleLevelOrSectionChange();
 							}
 						}}
-						class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
 					>
-						<option value="mock">Mock Test (Eksklusif 1 Paket)</option>
-						<option value="placement">Placement Test</option>
-					</select>
+						<Select.Trigger id="jlpt-usage" class="mt-1 h-9 w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each usageOptions as option (option.value)}
+								<Select.Item value={option.value} label={option.label} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div class="sm:col-span-2">
@@ -636,16 +708,22 @@
 								/>
 							</div>
 							<div>
-								<Label>Posisi ★ (0–3)</Label>
-								<select
-									bind:value={narabekaeSlots.star_slot}
-									class="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+								<Label for="jlpt-star-slot">Posisi ★ (0–3)</Label>
+								<Select.Root
+									type="single"
+									items={starSlotOptions}
+									value={String(narabekaeSlots.star_slot)}
+									onValueChange={(value) => (narabekaeSlots.star_slot = Number(value))}
 								>
-									<option value={0}>Slot 1 (★ _ _ _)</option>
-									<option value={1}>Slot 2 (_ ★ _ _)</option>
-									<option value={2}>Slot 3 (_ _ ★ _)</option>
-									<option value={3}>Slot 4 (_ _ _ ★)</option>
-								</select>
+									<Select.Trigger id="jlpt-star-slot" class="mt-1 h-9 w-full">
+										<Select.Value />
+									</Select.Trigger>
+									<Select.Content>
+										{#each starSlotOptions as option (option.value)}
+											<Select.Item value={option.value} label={option.label} />
+										{/each}
+									</Select.Content>
+								</Select.Root>
 							</div>
 							<div>
 								<Label>Teks Akhir (Suffix)</Label>

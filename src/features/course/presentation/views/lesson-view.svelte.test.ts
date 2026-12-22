@@ -12,7 +12,12 @@ const mock = vi.hoisted(() => ({
 	getLessonDetail: vi.fn(),
 	updateProgress: vi.fn(),
 	goto: vi.fn(),
+	action: vi.fn(),
 	toastSuccess: vi.fn()
+}));
+
+vi.mock('$dependencies/belajar.dependency', () => ({
+	learningPathRepository: { action: mock.action }
 }));
 
 vi.mock('svelte-sonner', () => ({
@@ -169,6 +174,52 @@ afterEach(() => {
 });
 
 describe('LessonView module progress synchronization', () => {
+	it('allows advancing even if the optional skip request fails', async () => {
+		mock.updateProgress.mockImplementation(async (_id: string, body: { status: Status }) =>
+			progress('m1', body.status, 'in_progress')
+		);
+		mock.action.mockRejectedValueOnce(new Error('offline'));
+		const moduleLessons = [
+			moduleLesson('m1', 'in_progress', [lesson('l1', 'in_progress'), lesson('l2', 'locked')])
+		];
+		const learning = createLearning(moduleLessons, 'l1');
+		component = mount(Fixture, {
+			target: document.body,
+			props: {
+				learning,
+				moduleLessons,
+				moduleExams: {},
+				practice: [
+					{
+						id: 'extra',
+						type: 'kotoba',
+						title: 'Salam',
+						prerequisite: {
+							type: 'lesson_completed',
+							id: 'l1',
+							title: 'Materi',
+							is_completed: false
+						},
+						status: 'locked',
+						total_items: 1,
+						completed_items: 0,
+						estimated_minutes: 2,
+						skipped: false
+					}
+				]
+			}
+		});
+		await click('Materi l2');
+		await vi.waitFor(() =>
+			expect(document.querySelector('dialog[open]')?.textContent).toContain('Salam')
+		);
+		const skip = [...document.querySelectorAll<HTMLButtonElement>('dialog[open] button')].find(
+			(b) => b.textContent?.includes('Lanjutkan kursus')
+		);
+		skip!.click();
+		await vi.waitFor(() => expect(learning.selectLesson).toHaveBeenCalledWith('l2'));
+		expect(mock.action).toHaveBeenCalledWith('extra', 'skip');
+	});
 	it('syncs module_status from opening an uncompleted lesson into the course learning context', async () => {
 		mock.updateProgress.mockResolvedValue(progress('m1', 'in_progress', 'in_progress'));
 		const learning = render(

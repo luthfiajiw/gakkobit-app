@@ -18,8 +18,14 @@
 	import DashboardXpGoalCard from '../components/dashboard-xp-goal-card.svelte';
 	import type { DashboardCourseResume } from '../server/dashboard-course-resume';
 	import { AlertCircle, Library } from 'lucide-svelte';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
+	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';
+	import * as Card from '$lib/components/ui/card';
+	import { Button } from '$lib/components/ui/button';
 
 	interface Props {
+		pathHint?: { id: string; title?: string; node?: PathNode } | null;
 		displayName: string;
 		srsSummary: SrsSummary | null;
 		activityToday: ActivityTodaySummary | null;
@@ -32,6 +38,7 @@
 	}
 
 	let {
+		pathHint,
 		displayName,
 		srsSummary,
 		activityToday,
@@ -62,8 +69,8 @@
 				Dashboard
 			</h1>
 			<p class="text-sm text-pretty text-muted-foreground sm:text-base">
-				Halo {firstName}, lanjutkan kursus, pantau progres modul, jaga streak harian, dan capai target
-				XP Anda hari ini.
+				Halo {firstName}, lanjutkan kursus, pantau progres modul, jaga streak harian, dan capai
+				target XP Anda hari ini.
 			</p>
 		</div>
 
@@ -93,6 +100,36 @@
 	<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 		<div class="contents flex-col gap-6 lg:col-span-8 lg:flex">
 			<DashboardContinueLearningCard resume={courseResume} />
+			{#if pathHint}
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>Latihan yang Disarankan</Card.Title>
+						<Card.Description>{pathHint.title}</Card.Description>
+					</Card.Header>
+					<Card.Content class="space-y-3">
+						{#if pathHint.node}
+							<p class="font-semibold">{pathHint.node.title}</p>
+							<p class="text-sm">
+								{pathHint.node.completed_items}/{pathHint.node.total_items} item · Latihan opsional
+							</p>
+							<Button
+								href={resolve(
+									`/belajar?course=${pathHint.id}&latihan=${pathHint.node.id}` as Pathname
+								)}
+							>
+								{pathHint.node.status === 'in_progress' ? 'Lanjutkan Latihan' : 'Mulai Latihan'}
+							</Button>
+						{:else}
+							<p class="text-sm">
+								Belum ada latihan untuk dilanjutkan. Lihat jalur atau lanjutkan kursus.
+							</p>
+						{/if}
+						<Button variant="outline" href={resolve(`/belajar?course=${pathHint.id}` as Pathname)}>
+							Lihat Jalur Belajar
+						</Button>
+					</Card.Content>
+				</Card.Root>
+			{/if}
 			<div class="order-1 flex flex-col gap-6">
 				<DashboardModuleProgressCard progress={learningProgress} />
 				<DashboardJlptMasteryCard stats={srsStats} />
