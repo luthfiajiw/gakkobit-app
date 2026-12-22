@@ -3,9 +3,10 @@ import { env } from '$env/dynamic/private';
 import { getPublicLevelsUseCase } from '$dependencies/course.dependency';
 import { srsRepository } from '$dependencies/srs.dependency';
 import type { SrsSummary } from '$features/srs/domain/entities/srs.entity';
+import { SIDEBAR_OPEN_COOKIE } from '$lib/components/ui/sidebar/constants.js';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ locals }) => {
+export const load: LayoutServerLoad = async ({ cookies, locals }) => {
 	if (!locals.session || !locals.user) {
 		redirect(303, '/signin');
 	}
@@ -24,6 +25,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		pathEnabled: env.LEARNING_PATH_ENABLED !== 'false',
 		celebrate: env.LEARNING_PATH_CELEBRATIONS_ENABLED !== 'false',
 		user: locals.user,
+		sidebarOpen: cookies.get(SIDEBAR_OPEN_COOKIE) === 'true',
 		srsSummary,
 		activeLevels
 	};

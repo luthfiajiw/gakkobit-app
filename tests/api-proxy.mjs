@@ -353,6 +353,28 @@ try {
 		'Nested SSR refresh must reach the browser cookie'
 	);
 	assert.equal(requests.filter((r) => r.path.endsWith('/auth/token')).length, 1);
+
+	const assertServerSidebarState = async (expected) => {
+		const response = await page.reload({ waitUntil: 'networkidle' });
+		assert(response?.ok());
+		const html = await response.text();
+		const sidebarState = await page.evaluate((markup) => {
+			return new DOMParser()
+				.parseFromString(markup, 'text/html')
+				.querySelector('[data-slot="sidebar"]')
+				?.getAttribute('data-state');
+		}, html);
+		assert.equal(sidebarState, expected, 'Sidebar state must match in the HTML before hydration');
+	};
+	// Upgrade a preference saved before SSR could see it, without another desktop toggle.
+	await page.evaluate(() => localStorage.setItem('sidebar_state', 'true'));
+	await page.reload({ waitUntil: 'networkidle' });
+	await page.locator('[data-slot="sidebar"][data-state="expanded"]').waitFor();
+	await assertServerSidebarState('expanded');
+	await page.locator('[data-slot="sidebar-trigger"]').click();
+	await page.locator('[data-slot="sidebar"][data-state="collapsed"]').waitFor();
+	await assertServerSidebarState('collapsed');
+
 	await page.getByRole('link', { name: 'Lihat Detail', exact: true }).click();
 	await page.getByRole('button', { name: 'Mulai Belajar', exact: true }).waitFor();
 	rejectNextMutation = true;
@@ -436,7 +458,7 @@ try {
 	assert.deepEqual(errors, [], 'Browser must not throw');
 	assert.deepEqual(violations, [], 'Credentials must stay within the server boundary');
 	console.log(
-		'PASS: signin/signout, SSR cookie rotation, course/lesson reads, dashboard resume, progress retry/body, start/submit/keepalive abandon, invalid refresh, browser/proxy credential boundary.'
+		'PASS: signin/signout, SSR cookie rotation and sidebar state, course/lesson reads, dashboard resume, progress retry/body, start/submit/keepalive abandon, invalid refresh, browser/proxy credential boundary.'
 	);
 } catch (error) {
 	console.error('Browser errors:', errors, 'Boundary violations:', violations);

@@ -281,7 +281,7 @@
 		</section>
 	</div>
 {:else}
-	<Sidebar.Provider>
+	<Sidebar.Provider open={data.sidebarOpen}>
 		{#if navigating.to}
 			<div
 				class="absolute inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-primary/15"
