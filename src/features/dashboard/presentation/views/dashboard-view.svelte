@@ -7,6 +7,7 @@
 	} from '$features/activity/domain/entities/activity.entity';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import taiko from '$lib/assets/images/taiko.webp';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import DashboardAccuracyCard from '../components/dashboard-accuracy-card.svelte';
 	import DashboardActivityHeatmap from '../components/dashboard-activity-heatmap.svelte';
@@ -60,31 +61,23 @@
 	});
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1">
-			<h1
-				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-			>
-				Dashboard
-			</h1>
+		<div class="flex w-full flex-col">
+			<div class="flex items-center gap-3">
+				<h1
+					class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
+				>
+					{firstName}-san,
+					<span class="whitespace-nowrap">Ganbatte</span>
+				</h1>
+				<img src={taiko} alt="" class="size-9" />
+			</div>
 			<p class="text-sm text-pretty text-muted-foreground sm:text-base">
-				Halo {firstName}, lanjutkan kursus, pantau progres modul, jaga streak harian, dan capai
-				target XP Anda hari ini.
+				Lanjutkan kursus, pantau progres modul, jaga streak harian, dan capai target XP kamu hari
+				ini.
 			</p>
 		</div>
-
-		{#if srsSummary}
-			<Badge
-				variant="outline"
-				class="h-auto gap-2 self-start rounded-full border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground tabular-nums sm:self-auto"
-			>
-				<Library class="size-4 text-primary-ink" aria-hidden="true" />
-				<span>
-					{srsSummary.enrolled_topics_count} topik terdaftar · {srsSummary.total_cards} kartu
-				</span>
-			</Badge>
-		{/if}
 	</section>
 
 	{#if errorMessage}

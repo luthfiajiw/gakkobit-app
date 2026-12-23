@@ -22,6 +22,10 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+# Vitest
+/.vitest-attachments/
+__screenshots__/
+
 # Paraglide
 src/lib/paraglide
 project.inlang/cache/

@@ -17,8 +17,9 @@
 	import type { SrsSummary } from '$features/srs/domain/entities/srs.entity';
 	import { setSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
+ 	import * as Avatar from '$lib/components/ui/avatar/index.js';
+ 	import * as Breadcrumb from '$lib/components/ui/breadcrumb/index.js';
+ 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
 	import AppSidebar from '$lib/components/app-sidebar.svelte';
@@ -46,7 +47,59 @@
 	let attemptResponse = $state<AttemptResponse | null>(null);
 	let srsSummary = $derived<SrsSummary | null>(data.srsSummary ?? null);
 	const displayName = $derived(data.user?.display_name ?? 'Pengguna');
-	const firstName = $derived(displayName.trim().split(/\s+/)[0] || 'Pengguna');
+	const breadcrumbLabels: Readonly<Record<string, string>> = {
+		'/dashboard': 'Dashboard',
+		'/courses': 'Kursus',
+		'/courses/[id]': 'Detail Kursus',
+		'/courses/[id]/lessons': 'Materi',
+		'/belajar': 'Belajar',
+		'/review': 'Review',
+		'/jlpt': 'Simulasi JLPT',
+		'/jlpt/placement': 'Placement Test',
+		'/jlpt/placement/results/[attemptId]': 'Hasil Placement Test',
+		'/jlpt/mistakes': 'Bank Soal Salah',
+		'/jlpt/mistakes/review': 'Review Soal Salah',
+		'/jlpt/analysis': 'Analisis JLPT',
+		'/jlpt/attempts/[attemptId]': 'Hasil Simulasi',
+		'/jlpt/mock/[id]': 'Paket Simulasi',
+		'/achievements': 'Pencapaian',
+		'/certificates': 'Sertifikat',
+		'/league': 'Liga',
+		'/profile': 'Akun Saya',
+		'/profile/social': 'Sosial',
+		'/kotoba': 'Kotoba',
+		'/kotoba/[id]': 'Set Kotoba',
+		'/kotoba/[id]/play': 'Latihan Kotoba',
+		'/kanji': 'Kanji',
+		'/kanji/[id]': 'Detail Kanji',
+		'/bunpou': 'Bunpou',
+		'/bunpou/topics/[id]': 'Topik Bunpou',
+		'/bunpou/points/[id]': 'Materi Bunpou',
+		'/dokkai': 'Dokkai',
+		'/dokkai/[id]': 'Materi Dokkai',
+		'/choukai': 'Choukai',
+		'/choukai/[id]': 'Materi Choukai',
+		'/shadowing': 'Shadowing'
+	};
+	const breadcrumbs = $derived.by(() => {
+		const route = page.route.id?.replace(/^\/\(protected\)/, '');
+		if (!route || !breadcrumbLabels[route]) return [];
+
+		const trail: { label: string; href: string }[] = [];
+
+		let path = '';
+		for (const segment of route.slice(1).split('/')) {
+			path += `/${segment}`;
+			const label = breadcrumbLabels[path];
+			if (!label) continue;
+			// Only link prefixes that are pages, not URL-only segments such as "results".
+			const href = path.replace(/\[([^\]]+)\]/g, (_, key: keyof typeof page.params) =>
+				encodeURIComponent(page.params[key] ?? '')
+			);
+			trail.push({ label, href: resolve(href as Pathname) });
+		}
+		return trail;
+	});
 	const isAssessmentRoute = $derived(
 		page.route.id?.startsWith('/(protected)/exam') === true ||
 			page.route.id?.startsWith('/(protected)/practice') === true
@@ -300,8 +353,28 @@
 			>
 				<div class="flex min-w-0 flex-1 items-center gap-2 px-2 md:px-4">
 					<Sidebar.Trigger />
-					{#if !isAdminRoute}
-						<p class="pl-1 text-base">Ganbare, {firstName}!</p>
+					{#if !isAdminRoute && breadcrumbs.length}
+						<Breadcrumb.Root aria-label="Jejak navigasi" class="min-w-0 pl-1">
+							<Breadcrumb.List class="flex-nowrap">
+								{#each breadcrumbs as crumb, index (crumb.href)}
+									{#if index === breadcrumbs.length - 1}
+										<Breadcrumb.Item class="min-w-0">
+											<Breadcrumb.Page class="truncate">{crumb.label}</Breadcrumb.Page>
+										</Breadcrumb.Item>
+									{:else}
+										{@const isDirectParent = index === breadcrumbs.length - 2}
+										<Breadcrumb.Item
+											class={isDirectParent ? 'min-w-0' : 'hidden shrink-0 sm:inline-flex'}
+										>
+											<Breadcrumb.Link href={crumb.href} class="truncate">{crumb.label}</Breadcrumb.Link>
+										</Breadcrumb.Item>
+										<Breadcrumb.Separator
+											class={isDirectParent ? 'shrink-0' : 'hidden shrink-0 sm:block'}
+										/>
+									{/if}
+								{/each}
+							</Breadcrumb.List>
+						</Breadcrumb.Root>
 					{/if}
 				</div>
 
@@ -355,6 +428,7 @@
 				</div>
 			</header>
 			<section
+				data-app-scroll
 				aria-busy={Boolean(navigating.to)}
 				class="h-[calc(100svh-4rem)] min-h-0 flex-1 overflow-y-auto bg-app-background group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100svh-3rem)]"
 			>

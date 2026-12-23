@@ -200,7 +200,7 @@
 			class="hidden size-6 object-cover group-data-[collapsible=icon]:block"
 		/>
 		<div class="flex flex-col gap-1 px-1 pt-4 pb-2 group-data-[collapsible=icon]:hidden">
-			<img src={logoFull} alt="Gakkobit Logo" class="h-6 object-cover" />
+			<img src={logoFull} alt="Gakkobit Logo" class="h-5 object-cover" />
 		</div>
 	</Sidebar.Header>
 

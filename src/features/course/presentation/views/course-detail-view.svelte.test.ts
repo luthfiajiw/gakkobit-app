@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { flushSync, mount, unmount } from 'svelte';
+import type { PathSummary } from '$features/belajar/domain/entities/belajar-path.entity';
 import type { Course, CourseDetail, Module, Status } from '../../domain/entities/course.entity';
 import type { CourseLearningContext } from '../contexts/course-learning-context';
 import Fixture from './course-detail-view.test-fixture.svelte';
@@ -77,11 +79,11 @@ function createLearning() {
 
 let component: ReturnType<typeof mount> | undefined;
 
-function render(course: CourseDetail | null) {
+function render(course: CourseDetail | null, practiceStats: PathSummary | null = null) {
 	const learning = createLearning();
 	component = mount(Fixture, {
 		target: document.body,
-		props: { learning, course }
+		props: { learning, course, practiceStats }
 	});
 	flushSync();
 	return learning;
@@ -106,6 +108,98 @@ afterEach(() => {
 });
 
 describe('CourseDetailView', () => {
+	it.each([1440, 375])('lays out the optional practice summary at %i px', async (width) => {
+		const viewport = { width: innerWidth, height: innerHeight };
+		try {
+			await page.viewport(width, 800);
+			render(createCourse([createModule('m1', 'Hiragana', 'unlocked', true)]), {
+				total_activities: 1,
+				completed_activities: 0,
+				unlocked_activities: 1,
+				estimated_minutes: 5,
+				completion_percentage: 0
+			});
+
+			const practice = page.getByRole('region', { name: 'Latihan Opsional' });
+			await expect.element(practice.getByText('0/1', { exact: true })).toBeVisible();
+			await expect.element(practice.getByText('1', { exact: true })).toBeVisible();
+			await expect.element(practice.getByText('5 menit', { exact: true })).toBeVisible();
+			await expect
+				.element(practice.getByRole('link', { name: 'Buka Jalur Belajar' }))
+				.toHaveAttribute('href', '/belajar?course=course-1');
+
+			const card = practice.element().getBoundingClientRect();
+			const progressCard = page
+				.getByRole('progressbar', { name: 'Progres kursus' })
+				.element()
+				.closest('[data-slot=card]')!
+				.getBoundingClientRect();
+			expect(card.left).toBe(progressCard.left);
+			expect(card.right).toBe(progressCard.right);
+			expect(card.top).toBeGreaterThan(progressCard.bottom);
+			if (width > 1024) {
+				expect(card.left).toBeGreaterThan(width / 2);
+			} else {
+				expect(card.width).toBeGreaterThan(width / 2);
+				expect(card.right).toBeLessThanOrEqual(width);
+			}
+		} finally {
+			await page.viewport(viewport.width, viewport.height);
+		}
+	});
+
+	it('hides only the duration row when estimated duration is zero', async () => {
+		render(createCourse([createModule('m1', 'Hiragana', 'unlocked', true)]), {
+			total_activities: 1,
+			completed_activities: 0,
+			unlocked_activities: 1,
+			estimated_minutes: 0,
+			completion_percentage: 0
+		});
+
+		const practice = page.getByRole('region', { name: 'Latihan Opsional' });
+		await expect.element(practice.getByText('0/1', { exact: true })).toBeVisible();
+		await expect.element(practice.getByText('1', { exact: true })).toBeVisible();
+		await expect.element(practice.getByRole('link', { name: 'Buka Jalur Belajar' })).toBeVisible();
+		expect(practice.getByText('Estimasi durasi', { exact: true }).query()).toBeNull();
+		expect(practice.getByText('0 menit', { exact: true }).query()).toBeNull();
+	});
+
+	it.each([4, 10])('shows all %i modules without a toggle', (count) => {
+		const titles = Array.from({ length: count }, (_, index) => `Materi ${index + 1}`);
+		render(createCourse(titles.map((title) => createModule(title, title, 'locked'))));
+
+		expect(page.getByRole('heading', { name: /^Materi \d+$/ }).elements()).toHaveLength(count);
+		expect(page.getByRole('button', { name: /Lihat Selengkapnya|Sembunyikan/ }).query()).toBeNull();
+	});
+
+	it('shows the first ten modules and expands or collapses the rest from the bottom', async () => {
+		const titles = Array.from({ length: 12 }, (_, index) => `Materi ${index + 1}`);
+		render(createCourse(titles.map((title) => createModule(title, title, 'locked'))));
+
+		const visibleTitles = () =>
+			page
+				.getByRole('heading', { name: /^Materi \d+$/ })
+				.elements()
+				.map((el) => el.textContent);
+		const showMore = page.getByRole('button', { name: 'Lihat Selengkapnya' });
+		expect(visibleTitles()).toEqual(titles.slice(0, 10));
+		await expect.element(showMore).toHaveAttribute('aria-expanded', 'false');
+		await showMore.click();
+
+		const collapse = page.getByRole('button', { name: 'Sembunyikan' });
+		expect(visibleTitles()).toEqual(titles);
+		await expect.element(collapse).toHaveAttribute('aria-expanded', 'true');
+		const lastModule = page.getByRole('heading', { name: 'Materi 12' }).element();
+		expect(collapse.element().getBoundingClientRect().top).toBeGreaterThan(
+			lastModule.getBoundingClientRect().bottom
+		);
+		await collapse.click();
+
+		expect(visibleTitles()).toEqual(titles.slice(0, 10));
+		await expect.element(showMore).toHaveAttribute('aria-expanded', 'false');
+	});
+
 	it('navigates to the lessons page for the clicked module without changing any module status', async () => {
 		const hiragana = createModule('m1', 'Hiragana', 'completed', true);
 		const katakana = createModule('m2', 'Katakana', 'unlocked');
@@ -162,6 +256,7 @@ describe('CourseDetailView', () => {
 
 		expect(document.body.textContent).toContain('Belum ada modul yang dapat dipelajari.');
 		expect(document.body.textContent).not.toContain('Selamat!');
+		expect(page.getByRole('region', { name: 'Latihan Opsional' }).query()).toBeNull();
 	});
 
 	it('displays exact hours and minutes for module and course durations without rounding', () => {

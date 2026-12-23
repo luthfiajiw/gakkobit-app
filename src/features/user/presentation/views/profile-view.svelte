@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import ActivityHistory from '$features/activity/presentation/components/activity-history.svelte';
+	import type { AccountLevel } from '$features/activity/domain/entities/activity.entity';
 	import type { ActivityHistoryPage } from '$features/activity/domain/entities/activity-history.entity';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { AlertCircle, CheckCircle2 } from 'lucide-svelte';
@@ -22,6 +24,7 @@
 	interface Props {
 		data: {
 			profile: UserProfileData;
+			accountLevel?: AccountLevel | null;
 			placementStatus?: PlacementStatusData | null;
 			history?: ActivityHistoryPage | null;
 			historyQuery?: string;
@@ -81,12 +84,20 @@
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<!-- Page Header -->
-	<section class="flex flex-col gap-1">
-		<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Akun Saya</h1>
-		<p class="text-sm leading-relaxed text-muted-foreground">
-			Kelola identitas diri, avatar karakter, kredensial kata sandi, dan riwayat sesi masuk akun
-			pembelajaran Anda.
-		</p>
+	<section class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+		<div class="min-w-0 flex-1 basis-80 space-y-1">
+			<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Akun Saya</h1>
+			<p class="text-sm leading-relaxed text-muted-foreground">
+				Kelola identitas diri, avatar karakter, kredensial kata sandi, dan riwayat sesi masuk akun
+				pembelajaran Anda.
+			</p>
+		</div>
+		<a
+			class="text-sm font-semibold text-primary-ink underline-offset-4 hover:underline"
+			href={resolve('/profile/social')}
+		>
+			Privasi profil publik
+		</a>
 	</section>
 
 	<!-- Form Status Feedback -->
@@ -125,6 +136,7 @@
 			<Tabs.Content value="profile" class="flex flex-col gap-6 focus-visible:outline-none">
 				<ProfileAvatarCard
 					profile={data.profile}
+					accountLevel={data.accountLevel}
 					{currentAvatar}
 					defaultAvatar={DEFAULT_AVATAR}
 					onOpenAvatarDialog={() => (avatarDialogOpen = true)}

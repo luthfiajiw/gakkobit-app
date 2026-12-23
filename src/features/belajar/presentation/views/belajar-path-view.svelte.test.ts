@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { cdp, page, userEvent } from 'vitest/browser';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import Path from './belajar-path-view.svelte';
 import type { LearningPath, PathNode } from '../../domain/entities/belajar-path.entity';
@@ -66,13 +66,26 @@ afterEach(async () => {
 	if (app) await unmount(app);
 	vi.clearAllMocks();
 });
-function render() {
+function render(learningPath = path, target = document.body) {
 	app = mount(Path, {
-		target: document.body,
-		props: { path, xp: null, today: null, due: 0, celebrate: false }
+		target,
+		props: { path: learningPath, xp: null, today: null, due: 0, celebrate: false }
 	});
 	flushSync();
 }
+it.each([
+	[0, '2/5 item'],
+	[2, '2/5 item · 2 menit']
+])('renders the dialog metadata for a %i-minute estimate', async (minutes, metadata) => {
+	const [unit] = path.units;
+	render({
+		...path,
+		units: [{ ...unit, activities: [{ ...optional, estimated_minutes: minutes }] }]
+	});
+
+	await page.getByRole('button', { name: /Kotoba: Sapaan/ }).click();
+	await expect.element(page.getByRole('dialog').getByText(metadata, { exact: true })).toBeVisible();
+});
 it('only renders practice nodes and allows skipping', async () => {
 	render();
 	expect(document.querySelectorAll('ol button')).toHaveLength(2);
@@ -116,6 +129,88 @@ it('keeps the current course when dismissed and navigates when another course is
 	await picker.click();
 	await options.getByRole('option', { name: 'N4 · Jepang Lanjutan' }).click();
 	expect(mock.goto).toHaveBeenCalledWith('/belajar?course=next-course');
+});
+it.each([
+	{ width: 360, motion: 'no-preference' },
+	{ width: 1200, motion: 'reduce' }
+])('swaps banners and reveals the picker at $width px', async ({ width, motion }) => {
+	const viewport = { width: innerWidth, height: innerHeight };
+	const session = cdp();
+	const scrollport = document.createElement('div');
+	scrollport.setAttribute('data-app-scroll', '');
+	scrollport.style.cssText = 'position: fixed; inset: 48px 0 0; overflow-y: auto';
+	document.body.append(scrollport);
+	try {
+		await page.viewport(width, 740);
+		await session.send('Emulation.setEmulatedMedia', {
+			features: [{ name: 'prefers-reduced-motion', value: motion }]
+		});
+		render(
+			{
+				...path,
+				recommended_activity_id: null,
+				units: ['Modul pertama', 'Modul berikutnya'].map((title, index) => ({
+					...path.units[0],
+					module_id: `module-${index}`,
+					title,
+					activities: Array.from({ length: 6 }, (_, i) => ({
+						...optional,
+						id: `practice-${index}-${i}`
+					}))
+				}))
+			},
+			scrollport
+		);
+
+		const header = scrollport.querySelector('header')!;
+		const [firstUnit, secondUnit] = scrollport.querySelectorAll('.module');
+		const first = firstUnit.querySelector('.banner')!;
+		const second = secondUnit.querySelector('.banner')!;
+		const edge = scrollport.getBoundingClientRect().top;
+		const top = (el: Element) => el.getBoundingClientRect().top - edge;
+		const bottom = (el: Element) => el.getBoundingClientRect().bottom - edge;
+		const scrollTo = (position: number) => {
+			const { promise, resolve } = Promise.withResolvers<void>();
+			scrollport.addEventListener('scroll', () => resolve(), { once: true });
+			scrollport.scrollTop = position;
+			return promise;
+		};
+
+		for (const element of [header, first]) {
+			expect(parseFloat(getComputedStyle(element).transitionDuration) > 0).toBe(
+				motion === 'no-preference'
+			);
+		}
+		const initialHeaderTop = top(header);
+		await scrollTo(12);
+		await expect.poll(() => top(header)).toBeCloseTo(initialHeaderTop - 12, 0);
+
+		await scrollTo(scrollport.scrollTop + top(firstUnit) + 64);
+		await expect.poll(() => bottom(header)).toBeCloseTo(0, 0);
+		await expect.poll(() => top(first)).toBeCloseTo(0, 0);
+
+		const secondStart = scrollport.scrollTop + top(secondUnit);
+		await scrollTo(secondStart - 36);
+		await expect.poll(() => top(second)).toBeCloseTo(36, 0);
+		await expect.poll(() => bottom(first)).toBeCloseTo(top(second), 0);
+
+		await scrollTo(secondStart + 100);
+		await expect.poll(() => top(second)).toBeCloseTo(0, 0);
+		expect(bottom(first)).toBeLessThan(0);
+
+		await scrollTo(scrollport.scrollTop - 20);
+		await expect.poll(() => top(header)).toBeCloseTo(0, 0);
+		await expect.poll(() => top(second)).toBeCloseTo(bottom(header), 0);
+
+		await page.getByRole('combobox', { name: 'Pilih kursus' }).click();
+		await page.getByRole('option', { name: 'N4 · Jepang Lanjutan' }).click();
+		expect(mock.goto).toHaveBeenCalledWith('/belajar?course=next-course');
+		expect(scrollport.scrollTop).toBeGreaterThan(secondStart);
+	} finally {
+		scrollport.remove();
+		await session.send('Emulation.setEmulatedMedia', { features: [] });
+		await page.viewport(viewport.width, viewport.height);
+	}
 });
 it('shows bounded progress with contextual fills and keeps the earned XP visible', () => {
 	app = mount(Path, {

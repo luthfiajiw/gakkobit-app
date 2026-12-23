@@ -3,8 +3,6 @@
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { Button } from '$lib/components/ui/button';
-	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';
-	import { learningPathRepository } from '$dependencies/belajar.dependency';
 	import * as Card from '$lib/components/ui/card';
 	import { untrack } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
@@ -24,7 +22,6 @@
 	} from '$dependencies/course.dependency';
 
 	interface Props {
-		practice?: PathNode[];
 		courseId: string;
 		requestedLessonId?: string | null;
 		moduleLessons: ModuleLesson[];
@@ -34,7 +31,6 @@
 	}
 
 	let {
-		practice = [],
 		courseId,
 		requestedLessonId = null,
 		moduleLessons,
@@ -42,31 +38,6 @@
 		errorMessage = null,
 		onLessonOpened
 	}: Props = $props();
-	let prompt: HTMLDialogElement;
-	let offered = $state<PathNode[]>([]);
-	let offerError = $state('');
-	let openingPractice = $state(false);
-	async function practiceChoice(node?: PathNode) {
-		if (openingPractice) return;
-		openingPractice = true;
-		offerError = '';
-		try {
-			if (!node) {
-				// A failed skip must never block advancement through the course.
-				void Promise.allSettled(
-					offered.map((item) => learningPathRepository.action(item.id, 'skip'))
-				);
-				prompt.close();
-				await handleNextLesson();
-			} else {
-				await goto(resolve(`/belajar?course=${courseId}&latihan=${node.id}` as Pathname));
-			}
-		} catch {
-			offerError = 'Latihan belum dapat dimuat. Anda tetap bisa melanjutkan kursus.';
-		} finally {
-			openingPractice = false;
-		}
-	}
 	let handledRequestedLessonId = $state<string | null>(null);
 	const courseLearning = getCourseLearningContext();
 	const assessment = getAssessmentContext();
@@ -362,18 +333,6 @@
 			const shouldNavigate = activeLessonId === currentLessonId;
 			updateLessonStatus(currentLessonId, 'completed');
 			if (currentModuleId) applyModuleStatus(currentModuleId, response.data?.module_status);
-			offered = practice.filter(
-				({ status, prerequisite }) =>
-					status === 'locked' &&
-					(prerequisite.type === 'lesson_completed'
-						? prerequisite.id === currentLessonId
-						: prerequisite.id === currentModuleId && response.data?.module_status === 'completed')
-			);
-			if (shouldNavigate && offered.length) {
-				offerError = '';
-				prompt.showModal();
-				return;
-			}
 
 			if (!stayOnLesson && targetLesson && shouldNavigate) {
 				moveToLesson(targetLesson);
@@ -445,45 +404,6 @@
 		});
 	});
 </script>
-
-<dialog
-	aria-labelledby="lesson-practice-title"
-	class="m-auto w-[min(94vw,26rem)] rounded-3xl border-2 bg-background p-6 text-foreground shadow-xl backdrop:bg-black/40"
-	bind:this={prompt}
->
-	<h2 id="lesson-practice-title" class="text-xl font-bold">Materi selesai!</h2>
-	<p class="mt-2 text-sm">Coba latihan pendukung ini, atau lanjutkan kursus.</p>
-	<ul class="my-5 space-y-2">
-		{#each offered as node (node.id)}<li>
-				<button
-					class="flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left hover:bg-muted"
-					disabled={openingPractice}
-					onclick={() => practiceChoice(node)}
-				>
-					<span class="font-semibold">{node.title}</span>
-					<span class="shrink-0 text-sm">{node.estimated_minutes} menit →</span>
-				</button>
-			</li>{/each}
-	</ul>
-	{#if offerError}<p role="alert">{offerError}</p>{/if}
-	<div class="grid gap-2">
-		<Button disabled={openingPractice} onclick={() => practiceChoice(offered[0])}>
-			Mulai latihan
-		</Button>
-		<Button disabled={openingPractice} variant="outline" onclick={() => practiceChoice()}>
-			Lanjutkan kursus
-		</Button>
-		<button onclick={() => prompt.close()}>Tutup</button>
-	</div>
-</dialog>
-{#if practice.length}
-	<a
-		href={resolve(`/belajar?course=${courseId}` as Pathname)}
-		class="mx-5 mt-3 inline-block text-sm font-bold text-primary-ink"
-	>
-		← Jalur Belajar
-	</a>
-{/if}
 
 <svelte:head>
 	<title>{courseName ?? 'Kursus'} - Gakkobit</title>

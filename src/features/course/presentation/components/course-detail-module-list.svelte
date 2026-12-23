@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils.js';
 	import {
 		CheckCircle2Icon,
+		ChevronDownIcon,
 		ChevronRightIcon,
 		CircleDotIcon,
 		ClockIcon,
@@ -29,6 +31,13 @@
 		openingModuleId = null,
 		class: className = ''
 	}: Props = $props();
+
+	const initialModuleCount = 10;
+	let isExpanded = $state(false);
+	const hasMoreModules = $derived(modules.length > initialModuleCount);
+	const visibleModules = $derived(
+		hasMoreModules && !isExpanded ? modules.slice(0, initialModuleCount) : modules
+	);
 </script>
 
 <Card.Root class={`flex h-full w-full flex-col justify-between ${className}`}>
@@ -42,7 +51,7 @@
 				Belum ada modul pada kursus ini.
 			</p>
 		{:else}
-			{#each modules as courseModule, index (courseModule.id)}
+			{#each visibleModules as courseModule, index (courseModule.id)}
 				{@const isActive = activeModuleId === courseModule.id}
 				{@const isOpening = openingModuleId === courseModule.id}
 				<button
@@ -123,6 +132,18 @@
 					{/if}
 				</button>
 			{/each}
+			{#if hasMoreModules}
+				<Button
+					type="button"
+					variant="ghost"
+					class="mt-2 w-full"
+					aria-expanded={isExpanded}
+					onclick={() => (isExpanded = !isExpanded)}
+				>
+					{isExpanded ? 'Sembunyikan' : 'Lihat Selengkapnya'}
+					<ChevronDownIcon class={isExpanded ? 'rotate-180' : undefined} aria-hidden="true" />
+				</Button>
+			{/if}
 		{/if}
 	</Card.Content>
 </Card.Root>

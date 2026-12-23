@@ -17,7 +17,7 @@
 		class="absolute top-6 left-6 text-5xl font-bold text-dusk-600"
 		style="writing-mode: vertical-rl;"
 	>
-		<img src={logo} alt="Logo Gakkobit" class="mx-auto h-8 object-contain" />
+		<img src={logo} alt="Logo Gakkobit" class="mx-auto h-6 object-contain" />
 	</div>
 	<SignInView />
 </main>

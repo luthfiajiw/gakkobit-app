@@ -33,7 +33,7 @@
 				href="#beranda"
 				onclick={(e) => scrollTo('beranda', e)}
 			>
-				<img alt="Gakkobit Ganbare Logo" class="h-7 w-auto object-contain" src={logoFull} />
+				<img alt="Gakkobit Ganbare Logo" class="h-6 w-auto object-contain" src={logoFull} />
 			</a>
 		</div>
 

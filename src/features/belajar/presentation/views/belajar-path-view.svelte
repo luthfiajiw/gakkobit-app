@@ -71,23 +71,45 @@
 	let dialog: HTMLDialogElement;
 	let busy = $state(false);
 	let failure = $state('');
+	let header: HTMLElement;
+	let headerHeight = $state(0);
+	let scrollingDown = $state(false);
+	let pickerOpen = $state(false);
+	let scrollport: HTMLElement | null;
+
 	function center(id?: string | null) {
 		const el = id
 			? document.getElementById(`practice-${id}`)
 			: document.querySelector('[aria-current="step"]');
-		if (
-			el &&
-			(el.getBoundingClientRect().top > window.innerHeight - 150 ||
-				el.getBoundingClientRect().top < 50)
-		)
+		if (!el) return;
+		const bounds = scrollport?.getBoundingClientRect();
+		const banner = el.closest('.module')?.querySelector('.banner');
+		const visibleTop = Math.max(
+			bounds?.top ?? 0,
+			header.getBoundingClientRect().bottom,
+			banner?.getBoundingClientRect().bottom ?? 0
+		);
+		const top = el.getBoundingClientRect().top;
+		if (top < visibleTop || top > (bounds?.bottom ?? window.innerHeight) - 150)
 			el.scrollIntoView({ block: 'center' });
 	}
 	onMount(() => {
+		scrollport = header.closest('[data-app-scroll]');
+		const container = scrollport;
+		let previous = Math.max(0, container?.scrollTop ?? 0);
+		function trackScroll(this: HTMLElement) {
+			const current = Math.max(0, this.scrollTop);
+			if (current === previous) return;
+			scrollingDown = current > previous;
+			previous = current;
+		}
+		container?.addEventListener('scroll', trackScroll, { passive: true });
 		center(focus);
 		if (focus) {
 			const target = pathActivities(path).find((node) => node.id === focus);
 			if (target?.status === 'locked') void open(target);
 		}
+		return () => container?.removeEventListener('scroll', trackScroll);
 	});
 	async function open(node: PathNode) {
 		selected = node;
@@ -116,41 +138,54 @@
 <div
 	class="mx-auto grid max-w-5xl items-start gap-6 px-4 pt-7 pb-5 lg:grid-cols-[1fr_17rem] lg:gap-10 lg:px-8"
 >
-	<main class="min-w-0">
-		<header class="mb-5 flex flex-wrap items-center justify-between gap-3">
-			<h1 class="text-2xl font-extrabold tracking-tight">Jalur Belajar</h1>
-			<a
-				class="rounded-xl border px-3 py-2 text-sm font-bold text-primary-ink"
-				href={resolve(`${map(path.course_id)}&tab=latihan` as Pathname)}
-			>
-				Latihan Saya
-			</a>
-		</header>
-		{#if course}
-			<Select.Root
-				type="single"
-				items={courseOptions}
-				value={path.course_id}
-				onValueChange={(id) => goto(resolve(map(id)))}
-			>
-				<Select.Trigger aria-label="Pilih kursus" class="w-full">
-					<Select.Value />
-				</Select.Trigger>
-				<Select.Content>
-					{#each courseOptions as option (option.value)}
-						<Select.Item {...option} />
-					{/each}
-				</Select.Content>
-			</Select.Root>
-			<div class="my-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-				<span>
-					{path.summary.completed_activities}/{path.summary.total_activities} latihan selesai · {path
-						.summary.unlocked_activities} terbuka
-				</span>
-				<a class="font-bold text-primary-ink" href={resolve(`/courses/${course.id}`)}>
-					Detail kursus →
+	<main
+		class="isolate min-w-0"
+		class:header-hidden={scrollingDown && !pickerOpen}
+		style:--path-header-height={`${headerHeight}px`}
+	>
+		<header
+			class="path-header bg-app-background"
+			bind:this={header}
+			bind:offsetHeight={headerHeight}
+		>
+			<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+				<h1 class="text-2xl font-extrabold tracking-tight">Jalur Belajar</h1>
+				<a
+					class="rounded-xl border px-3 py-2 text-sm font-bold text-primary-ink"
+					href={resolve(`${map(path.course_id)}&tab=latihan` as Pathname)}
+				>
+					Latihan Saya
 				</a>
 			</div>
+			{#if course}
+				<Select.Root
+					type="single"
+					items={courseOptions}
+					value={path.course_id}
+					bind:open={pickerOpen}
+					onValueChange={(id) => goto(resolve(map(id)))}
+				>
+					<Select.Trigger aria-label="Pilih kursus" class="w-full">
+						<Select.Value />
+					</Select.Trigger>
+					<Select.Content>
+						{#each courseOptions as option (option.value)}
+							<Select.Item {...option} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
+				<div class="my-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+					<span>
+						{path.summary.completed_activities}/{path.summary.total_activities} latihan selesai · {path
+							.summary.unlocked_activities} terbuka
+					</span>
+					<a class="font-bold text-primary-ink" href={resolve(`/courses/${course.id}`)}>
+						Detail kursus →
+					</a>
+				</div>
+			{/if}
+		</header>
+		{#if course}
 			<div
 				class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold lg:hidden"
 			>
@@ -160,7 +195,7 @@
 			</div>
 			{#each path.units as section, m (section.module_id)}
 				{@const done = section.summary.completed_activities === section.summary.total_activities}
-				<section class="module pb-10" aria-label={section.title}>
+				<section class="module" aria-label={section.title}>
 					<div
 						class="banner bg-seigaiha"
 						style:--tone={['#993730', '#335d96', '#317261', '#714995'][m % 4]}
@@ -176,7 +211,7 @@
 								class="size-8 shrink-0"
 							/>{/if}
 					</div>
-					<ol class="relative mt-8">
+					<ol class="relative mt-8 pb-10">
 						{#each section.activities as node, i (node.id)}
 							{@const active = node.id === path.recommended_activity_id}
 							{@const locked = node.status === 'locked'}
@@ -218,18 +253,17 @@
 											{node.status === 'in_progress' ? 'Lanjutkan' : 'Mulai'}
 										</span>{/if}
 									<span
-										class="disc"
+										class="disc-shell"
 										class:active
-										class:locked
-										class:done
-										class:skipped={node.skipped}
 										class:pulse={celebrate && active}
 										style:--tone={colors[node.type]}
 									>
-										<Icon class="size-7 sm:size-8" strokeWidth={2.6} />
-										{#if node.total_items > 0 && !locked && !done}<small>
-												{node.completed_items}/{node.total_items}
-											</small>{/if}
+										<span class="disc" class:locked class:done class:skipped={node.skipped}>
+											<Icon class="size-7 sm:size-8" strokeWidth={2.6} />
+											{#if node.total_items > 0 && !locked && !done}<small>
+													{node.completed_items}/{node.total_items}
+												</small>{/if}
+										</span>
 									</span>
 									<span class="label">{node.title}</span>
 									<span class="text-xs text-muted-foreground">
@@ -348,7 +382,10 @@
 					Buka {node.prerequisite.type === 'lesson_completed' ? 'materi' : 'modul'} kursus
 				</Button>
 			{:else}
-				<p>{node.completed_items}/{node.total_items} item · {node.estimated_minutes} menit</p>
+				<p>
+					{node.completed_items}/{node.total_items} item{#if node.estimated_minutes > 0}
+						{` · ${node.estimated_minutes} menit`}{/if}
+				</p>
 				<Button disabled={busy} onclick={() => launch(node)}>
 					{node.status === 'completed'
 						? 'Ulangi'
@@ -371,7 +408,25 @@
 </dialog>
 
 <style>
+	main {
+		--path-header-offset: var(--path-header-height);
+	}
+	main.header-hidden:not(:has(.path-header :focus-visible)) {
+		--path-header-offset: 0px;
+	}
+	.path-header,
 	.banner {
+		position: sticky;
+		transition: top 220ms ease-out;
+	}
+	.path-header {
+		display: flow-root;
+		top: calc(var(--path-header-offset) - var(--path-header-height));
+		z-index: 20;
+	}
+	.banner {
+		top: var(--path-header-offset);
+		z-index: 10;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -411,6 +466,13 @@
 		cursor: pointer;
 		border-radius: 1rem;
 	}
+	.disc-shell {
+		position: relative;
+		isolation: isolate;
+		display: block;
+		border-radius: 50%;
+		transition: translate 0.15s;
+	}
 	.disc {
 		width: 78px;
 		height: 74px;
@@ -423,16 +485,15 @@
 		box-shadow:
 			inset 0 4px 0 #ffffff38,
 			0 7px color-mix(in srgb, var(--tone), black 28%);
-		transition: translate 0.15s;
 	}
-	.stop:hover .disc {
+	.stop:hover .disc-shell {
 		translate: 0 -3px;
 	}
 	.stop:focus-visible {
 		outline: 3px solid var(--primary-ink);
 		outline-offset: 5px;
 	}
-	.stop:active .disc {
+	.stop:active .disc-shell {
 		translate: 0 4px;
 	}
 	.locked {
@@ -447,9 +508,16 @@
 	.skipped {
 		opacity: 0.7;
 	}
-	.active {
-		outline: 3px solid var(--tone);
-		outline-offset: 9px;
+	.disc-shell.active::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--tone);
+		pointer-events: none;
+		transform: scale(1.14);
+		opacity: 0.32;
 	}
 	.label,
 	.stop > span:last-child {
@@ -521,17 +589,25 @@
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.pulse {
-			animation: breathe 2s ease-in-out infinite;
+		.disc-shell.pulse::before {
+			animation: path-ripple 1s cubic-bezier(0, 0, 0.2, 1) infinite;
 		}
-		@keyframes breathe {
-			50% {
-				outline-offset: 5px;
+		@keyframes path-ripple {
+			from {
+				transform: scale(1.08);
+				opacity: 0.42;
+			}
+			75%,
+			100% {
+				transform: scale(1.38);
+				opacity: 0;
 			}
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.disc {
+		.path-header,
+		.banner,
+		.disc-shell {
 			transition: none;
 		}
 	}

@@ -30,21 +30,21 @@
 	<Card.Content class="flex flex-1 flex-col justify-center space-y-2">
 		<div class="flex flex-wrap items-center justify-center gap-4 py-2">
 			<div
-				class="relative flex size-32 shrink-0 items-center justify-center"
+				class="relative flex size-28 shrink-0 items-center justify-center"
 				role="progressbar"
 				aria-label="Progres kursus"
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={progressPercentage}
 			>
-				<svg class="size-full -rotate-90 text-dusk-500" viewBox="0 0 128 128" aria-hidden="true">
+				<svg class="size-full -rotate-90 text-dusk-400" viewBox="0 0 128 128" aria-hidden="true">
 					<circle
 						cx="64"
 						cy="64"
 						r="55"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="18"
+						stroke-width="16"
 						opacity="0.1"
 					/>
 					<circle
@@ -53,7 +53,7 @@
 						r="55"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="18"
+						stroke-width="16"
 						pathLength="100"
 						stroke-dasharray={`${progressPercentage} 100`}
 					/>

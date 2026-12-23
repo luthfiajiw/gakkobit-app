@@ -97,7 +97,7 @@ Wadah utama untuk setiap sub-bab materi[cite: 1]. Gunakan `<p>` untuk seluruh ka
 
 ```html
 <section
-	style="background-color: #F7F6F8; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px"
+	style="background-color: #FFFFFF; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px"
 >
 	<h2 style="color: #2A0E16; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0">
 		Judul Bagian Materi

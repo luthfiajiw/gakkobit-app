@@ -104,7 +104,38 @@ export async function testLearningPath(page, origin) {
 	await step.waitFor();
 	assert.equal(await step.getAttribute('aria-current'), 'step');
 	assert.equal(await page.locator('ol button').count(), 2);
-	await page.getByRole('button', { name: /Choukai: Simulasi percakapan/ }).click();
+	const shell = step.locator('.disc-shell');
+	const { haloColor, discColor, early, late } = await shell.evaluate(async (el) => {
+		const { animationName } = getComputedStyle(el, '::before');
+		const ripple = el
+			.getAnimations({ subtree: true })
+			.find((animation) => animation.animationName === animationName);
+		if (!ripple) throw new Error(`Recommended activity is missing its ripple (${animationName})`);
+		const sample = (time) => {
+			ripple.currentTime = time;
+			const style = getComputedStyle(el, '::before');
+			return { scale: new DOMMatrixReadOnly(style.transform).a, opacity: Number(style.opacity) };
+		};
+		ripple.pause();
+		await ripple.ready;
+		const early = sample(100);
+		const late = sample(500);
+		const haloColor = getComputedStyle(el, '::before').backgroundColor;
+		const discColor = getComputedStyle(el.querySelector('.disc')).backgroundColor;
+		ripple.play();
+		return { haloColor, discColor, early, late };
+	});
+	assert.equal(haloColor, discColor);
+	assert(late.scale > early.scale, 'Ripple expands');
+	assert(late.opacity < early.opacity, 'Ripple fades');
+	const lockedStep = page.getByRole('button', { name: /Choukai: Simulasi percakapan/ });
+	assert.equal(
+		await lockedStep
+			.locator('.disc-shell')
+			.evaluate((el) => getComputedStyle(el, '::before').content),
+		'none'
+	);
+	await lockedStep.click();
 	const locked = page.getByRole('dialog');
 	assert.match(await locked.innerText(), /Selesaikan modul Fixture Module/);
 	await locked.getByRole('button', { name: 'Tutup' }).click();
@@ -117,17 +148,31 @@ export async function testLearningPath(page, origin) {
 		);
 	}
 	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
-	assert.equal(
-		await step.locator('.disc').evaluate((el) => getComputedStyle(el).animationName),
-		'none'
-	);
+	const reduced = await shell.evaluate((el) => {
+		const style = getComputedStyle(el, '::before');
+		return {
+			animationName: style.animationName,
+			haloColor: style.backgroundColor,
+			discColor: getComputedStyle(el.querySelector('.disc')).backgroundColor,
+			opacity: Number(style.opacity)
+		};
+	});
+	assert.equal(reduced.animationName, 'none');
+	assert.equal(reduced.haloColor, reduced.discColor);
+	assert(reduced.opacity > 0, 'Reduced motion retains the static halo');
 	await step.press('Enter');
 	await page.getByRole('dialog').getByRole('button', { name: 'Mulai latihan' }).click();
 	await page.getByRole('button', { name: /Ketuk untuk melihat arti/ }).click();
 	await page.getByRole('button', { name: 'Sudah dipelajari' }).click();
 	await page.getByRole('heading', { name: /Latihan selesai/ }).waitFor();
 	await page.getByRole('link', { name: 'Lanjutkan belajar' }).click();
-	await page.getByRole('button', { name: /Salam sehari-hari, selesai/ }).waitFor();
+	const completedStep = page.getByRole('button', { name: /Salam sehari-hari, selesai/ });
+	assert.equal(
+		await completedStep
+			.locator('.disc-shell')
+			.evaluate((el) => getComputedStyle(el, '::before').content),
+		'none'
+	);
 	await page.setViewportSize(size);
 	await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
 	await page.getByRole('link', { name: 'Latihan Saya' }).click();
