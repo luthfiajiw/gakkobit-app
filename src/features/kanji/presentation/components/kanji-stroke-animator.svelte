@@ -24,7 +24,7 @@
 		RotateCcw,
 		SkipBack,
 		SkipForward
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		character: string;

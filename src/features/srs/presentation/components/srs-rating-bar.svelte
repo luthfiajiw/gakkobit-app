@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { SrsPreviewIntervals, SrsRating } from '../../domain/entities/srs.entity';
 	import { cn } from '$lib/utils.js';
-	import { LoaderCircle } from 'lucide-svelte';
+	import { LoaderCircle } from '@lucide/svelte';
 
 	interface Props {
 		intervals: SrsPreviewIntervals;

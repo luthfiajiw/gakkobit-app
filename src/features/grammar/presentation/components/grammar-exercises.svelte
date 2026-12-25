@@ -3,7 +3,9 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { cn } from '$lib/utils.js';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	checkJlptGrammarStarUseCase
+} from '$dependencies/jlpt.dependency';
 	import type { GrammarExample } from '../../domain/entities/grammar.entity';
 	import {
 		buildJlptStarQuestions,
@@ -14,13 +16,13 @@
 	} from '../models/grammar-exercise.model';
 	import {
 		ArrowRight,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Puzzle,
 		RotateCcw,
 		Sparkles,
 		Star,
-		XCircle
-	} from 'lucide-svelte';
+		CircleX as XCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		grammarPointId?: string;
@@ -154,7 +156,7 @@
 		if (grammarPointId && placedTexts.every((t): t is string => t !== null)) {
 			starChecking = true;
 			try {
-				const res = await jlptRepository.checkGrammarStar(
+				const res = await checkJlptGrammarStarUseCase.exec(
 					grammarPointId,
 					currentStarQuestion.exampleId,
 					placedTexts

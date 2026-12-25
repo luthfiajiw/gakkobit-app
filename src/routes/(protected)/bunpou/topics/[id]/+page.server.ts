@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { grammarRepository } from '$dependencies/grammar.dependency';
+import {
+	getGrammarTopicDetailUseCase
+} from '$dependencies/grammar.dependency';
 import { HttpError } from '$lib/http/http-error';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const topic = await grammarRepository.getTopicDetail(params.id);
+		const topic = await getGrammarTopicDetailUseCase.exec(params.id);
 		return { topic };
 	} catch (cause) {
 		if (cause instanceof HttpError) {

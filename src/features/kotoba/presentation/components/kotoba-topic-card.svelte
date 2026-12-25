@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { ArrowRightIcon, BookOpenIcon, ClipboardListIcon } from 'lucide-svelte';
+	import { ArrowRightIcon, BookOpenIcon, ClipboardListIcon } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import type { KotobaCategory, KotobaTopic } from '../../data/kotoba-topics';
+	import type { KotobaCategory, KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
 
 	let { topic }: { topic: KotobaTopic } = $props();
 

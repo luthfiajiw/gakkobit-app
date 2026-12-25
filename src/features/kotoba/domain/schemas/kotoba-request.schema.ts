@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
-import { defaultKotobaType, kotobaTypes } from '../../data/kotoba-topic-detail';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
+import { defaultKotobaType, kotobaTypes } from '$features/kotoba/domain/entities/kotoba.entity';
 
 const required = z.string().trim().min(1, 'Kolom wajib diisi.');
 const word = z

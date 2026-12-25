@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Accordion from '$lib/components/ui/accordion';
 	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
-	import { BookOpen, Clock, ChevronDown } from 'lucide-svelte';
+	import { BookOpen, Clock, ChevronDown } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import { formatDuration } from '$lib/course-format';
 

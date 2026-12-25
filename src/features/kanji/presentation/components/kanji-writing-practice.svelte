@@ -18,13 +18,13 @@
 		type KanjiWritingPracticeResult
 	} from '../models/kanji-writing-practice.model';
 	import {
-		AlertCircle,
-		CheckCircle2,
+		CircleExclamationPoint as AlertCircle,
+		CircleCheck as CheckCircle2,
 		Eye,
 		EyeOff,
 		RotateCcw,
 		Sparkles
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		character: string;

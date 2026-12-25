@@ -2,14 +2,16 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import { kanjiAdminRepository } from '$dependencies/kanji.dependency';
+	import {
+	updateKanjiAdminRadicalUseCase
+} from '$dependencies/kanji.dependency';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { KanjiApiError, type KanjiRadical } from '../../domain/entities/kanji.entity';
-	import { AlertCircle, ArrowLeft, Check, LoaderCircle, Save, Search } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircle, ArrowLeft, Check, LoaderCircle, Save, Search } from '@lucide/svelte';
 
 	interface Props {
 		radicals: KanjiRadical[];
@@ -44,7 +46,7 @@
 		errorMessage = null;
 
 		try {
-			const updated = await kanjiAdminRepository.updateRadical(radical.id, {
+			const updated = await updateKanjiAdminRadicalUseCase.exec(radical.id, {
 				name_id: (draftNames[radical.id] ?? '').trim()
 			});
 			radicals = radicals.map((item) => (item.id === updated.id ? updated : item));

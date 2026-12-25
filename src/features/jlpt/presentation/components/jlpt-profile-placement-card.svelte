@@ -7,7 +7,7 @@
 	import type { PlacementStatusData } from '../../domain/entities/jlpt-placement.entity';
 	import { formatAttemptDate } from '../models/jlpt-exam.model';
 	import { formatCooldownRemaining } from '../models/jlpt-placement.model';
-	import { Clock, Compass, FileText, Play } from 'lucide-svelte';
+	import { Clock, Compass, FileText, Play } from '@lucide/svelte';
 
 	interface Props {
 		placementLevel?: string | null;

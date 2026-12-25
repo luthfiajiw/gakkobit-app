@@ -10,18 +10,18 @@
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import type { ReadingSummary } from '../../domain/entities/reading.entity';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
 		ArrowRight,
 		BookOpenText,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		ClipboardCheck,
 		FileText,
 		Search,
 		Sparkles
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: ReadingSummary[];

@@ -4,7 +4,7 @@
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import type { SrsAccuracy30d } from '$features/srs/domain/entities/srs.entity';
 	import { cn } from '$lib/utils.js';
-	import { CheckCircle2, TrendingUp } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2, TrendingUp } from '@lucide/svelte';
 
 	interface Props {
 		accuracy: SrsAccuracy30d | null;

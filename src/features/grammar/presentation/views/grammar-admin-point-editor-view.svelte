@@ -4,15 +4,18 @@
 	import type { ResolvedPathname } from '$app/types';
 	import { untrack } from 'svelte';
 	import {
-		generateGrammar,
-		grammarAdminRepository,
-		searchGrammarAdminTopics,
-		type GrammarGenerationRequest,
-		type GrammarGenerationResult
-	} from '$dependencies/grammar.dependency';
+	generateGrammar,
+	searchGrammarAdminTopics,
+	type GrammarGenerationRequest,
+	type GrammarGenerationResult,
+	createGrammarAdminPointUseCase,
+	listGrammarAdminPointsUseCase,
+	updateGrammarAdminPointUseCase
+} from '$dependencies/grammar.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { contentKey } from '$lib/http/ai-generation';
+	import { sanitizeHtml } from '$lib/utils/sanitize-html';
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -40,15 +43,15 @@
 		type GrammarAdminPointDraft
 	} from '../models/grammar-admin-editor.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		LoaderCircle,
 		Plus,
 		RefreshCw,
 		Save,
-		Trash2
-	} from 'lucide-svelte';
+		Trash as Trash2
+	} from '@lucide/svelte';
 
 	interface Props {
 		point: AdminGrammarPointDetail | null;
@@ -162,7 +165,7 @@
 		})
 	);
 	async function searchRelated(search: string) {
-		const { items } = await grammarAdminRepository.listAdminPoints({ search, page: 1, limit: 20 });
+		const { items } = await listGrammarAdminPointsUseCase.exec({ search, page: 1, limit: 20 });
 		return items.filter((point) => point.id !== currentPoint?.id).map(relatedOption);
 	}
 
@@ -195,13 +198,13 @@
 			const isUpdate = Boolean(currentPoint);
 			const payload = buildGrammarPointPayload(draft, isUpdate);
 			if (currentPoint) {
-				const updated = await grammarAdminRepository.updateAdminPoint(currentPoint.id, payload);
+				const updated = await updateGrammarAdminPointUseCase.exec(currentPoint.id, payload);
 				currentPoint = updated;
 				lastKey = `${updated.id}:${updated.version}`;
 				draft = createGrammarPointDraft(updated, updated.topic_id);
 				savedNotice = `Pola “${updated.pattern}” berhasil disimpan (versi ${updated.version}).`;
 			} else {
-				const created = await grammarAdminRepository.createAdminPoint(payload);
+				const created = await createGrammarAdminPointUseCase.exec(payload);
 				await goto(resolve('/(protected)/admin/bunpou/points/[id]', { id: created.id }));
 			}
 		} catch (cause) {
@@ -317,8 +320,10 @@
 						<div class="rounded-lg border p-3">
 							<p class="font-medium">{result.meaning_short}</p>
 							<p>{result.formula.join(' · ')}</p>
-							<div>{@html result.explanation_html}</div>
-							<div>{@html result.notes_html}</div>
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+							<div>{@html sanitizeHtml(result.explanation_html)}</div>
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+							<div>{@html sanitizeHtml(result.notes_html)}</div>
 						</div>
 					{/if}
 				{/snippet}

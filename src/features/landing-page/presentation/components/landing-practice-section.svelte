@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check, ClipboardCheck, Lightbulb, Timer } from 'lucide-svelte';
+	import { Check, ClipboardCheck, Lightbulb, Timer } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	let {

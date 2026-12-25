@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { LoaderCircleIcon, MicIcon, SquareIcon, Volume2Icon } from 'lucide-svelte';
+	import { LoaderCircleIcon, MicIcon, SquareIcon, Volume2Icon } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { resolveJapaneseSpeechText } from '$lib/japanese-speech';
-	import { kotobaTypeLabels, type KotobaVocabulary } from '../../data/kotoba-topic-detail';
+	import { kotobaTypeLabels, type KotobaVocabulary } from '$features/kotoba/domain/entities/kotoba.entity';
 	import { kotobaTypeBadgeClasses } from '../models/kotoba-vocabulary.model';
 	import { cn } from '$lib/utils';
 

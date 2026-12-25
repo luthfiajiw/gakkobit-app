@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { beforeNavigate, onNavigate } from '$app/navigation';
 	import * as Drawer from '$lib/components/ui/drawer';
-	import { ListIcon, XIcon } from 'lucide-svelte';
+	import { ListIcon, XIcon } from '@lucide/svelte';
 	import type {
 		AttemptResult,
 		QuestionKind,
@@ -15,9 +15,13 @@
 	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';
 	import AssessmentStatusCard from '../components/assessment-status-card.svelte';
 	import AssessmentSubmitDialog from '../components/assessment-submit-dialog.svelte';
-	import { getAssessmentContext } from '../contexts/assessment-context';
+	import { getAssessmentContext } from '../contexts/assessment-context.svelte';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
-	import { submitQuestionSetAttemptUseCase } from '$dependencies/question.dependency';
+	import {
+		abandonQuestionSetAttemptUseCase,
+		startQuestionSetAttemptUseCase,
+		submitQuestionSetAttemptUseCase
+	} from '$dependencies/question.dependency';
 	import {
 		isMultipleChoiceAnswerLocked,
 		isQuestionAnswered
@@ -49,6 +53,9 @@
 	let isSubmitting = $state(false);
 	let submitError = $state<string | null>(null);
 	let submitResult = $state<AttemptResult | null>(null);
+	let isRecoveringAttempt = $state(false);
+	let recoveryError = $state<string | null>(null);
+	let attemptedRecoveryFor = $state<string | null>(null);
 	let abandonRequest: Promise<void> | null = null;
 
 	const attempt = $derived(
@@ -57,6 +64,7 @@
 			? assessment.attemptResponse.data
 			: null
 	);
+	const effectiveErrorMessage = $derived(errorMessage ?? recoveryError);
 	const questionSet = $derived(attempt?.question_set ?? null);
 	const questions = $derived(
 		[...(attempt?.questions ?? [])].sort((a, b) => a.order_index - b.order_index)
@@ -79,6 +87,37 @@
 			: questions.length - 1
 	);
 
+	async function recoverAttempt(): Promise<void> {
+		if (isRecoveringAttempt || errorMessage) return;
+		isRecoveringAttempt = true;
+		recoveryError = null;
+		try {
+			const response = await startQuestionSetAttemptUseCase.exec(questionSetId);
+			if (response.data.question_set.kind !== expectedKind) {
+				recoveryError = 'Jenis set soal tidak sesuai dengan halaman ini.';
+				return;
+			}
+			assessment.setAttemptResponse(response);
+			activeIndex = 0;
+			answers = {};
+			submitResult = null;
+			submitError = null;
+			abandonRequest = null;
+		} catch (cause) {
+			recoveryError =
+				cause instanceof Error ? cause.message : 'Gagal memuat ulang sesi pengerjaan soal.';
+		} finally {
+			isRecoveringAttempt = false;
+		}
+	}
+
+	$effect(() => {
+		if (abandonRequest || submitResult || attempt || errorMessage || isRecoveringAttempt) return;
+		if (attemptedRecoveryFor === questionSetId) return;
+		attemptedRecoveryFor = questionSetId;
+		void recoverAttempt();
+	});
+
 	function abandonPracticeAttempt(): Promise<void> | undefined {
 		if (submitResult || !attempt || attempt.status !== 'in_progress') {
 			return;
@@ -86,14 +125,10 @@
 
 		if (abandonRequest) return abandonRequest;
 
-		const endpoint = `/api/v1/question-sets/${encodeURIComponent(questionSetId)}/attempts/${encodeURIComponent(attempt.id)}/abandon`;
-		abandonRequest = fetch(endpoint, {
-			method: 'POST',
-			headers: { Accept: 'application/json' },
-			keepalive: true
-		})
-			.then((response) => {
-				if (response.ok) assessment.clearAttemptResponse();
+		abandonRequest = abandonQuestionSetAttemptUseCase
+			.exec(questionSetId, attempt.id, { keepalive: true })
+			.then(() => {
+				assessment.clearAttemptResponse();
 			})
 			.catch(() => {
 				// Navigasi tetap dilanjutkan jika request abandon gagal.
@@ -213,8 +248,16 @@
 <main
 	class="mx-auto flex h-full max-w-screen-xl flex-col overflow-y-auto px-4 pt-5 pb-28 xl:overflow-hidden xl:pb-5"
 >
-	{#if errorMessage || !attempt || !questionSet}
-		<AssessmentStatusCard variant="error" {backHref} {errorMessage} {isSubmitting} />
+	{#if isRecoveringAttempt}
+		<AssessmentStatusCard variant="loading" {backHref} {isSubmitting} />
+	{:else if effectiveErrorMessage || !attempt || !questionSet}
+		<AssessmentStatusCard
+			variant="error"
+			{backHref}
+			errorMessage={effectiveErrorMessage}
+			{isSubmitting}
+			onRetry={!errorMessage ? recoverAttempt : undefined}
+		/>
 	{:else if questions.length === 0}
 		<AssessmentStatusCard variant="empty" {backHref} {isSubmitting} />
 	{:else}

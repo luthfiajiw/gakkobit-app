@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { readingRepository } from '$dependencies/reading.dependency';
+import {
+	getReadingDetailUseCase
+} from '$dependencies/reading.dependency';
 import { HttpError } from '$lib/http/http-error';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const detail = await readingRepository.getDetail(params.id);
+		const detail = await getReadingDetailUseCase.exec(params.id);
 		return { detail };
 	} catch (cause) {
 		if (cause instanceof HttpError) {

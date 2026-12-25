@@ -18,9 +18,17 @@ import { GetCourseAdminDetailUseCase } from '$features/course/domain/usecases/co
 import { GetCourseAdminContentListUseCase } from '$features/course/domain/usecases/course-admin-content-list.usecase';
 import { GetCourseAdminCatalogUseCase } from '$features/course/domain/usecases/course-admin-catalog.usecase';
 import { requestFetch } from '#request-fetch';
+import { CourseActivityRepositoryImpl } from '$features/course/data/repositories/course-activity.repository';
 import { CourseRepositoryImpl } from '$features/course/data/repositories/course.repository.impl';
 import { CourseSource } from '$features/course/data/sources/course.source';
+import { LessonSpeechSource } from '$features/course/data/sources/lesson-speech.source';
 import type { CourseAdminContentKind } from '$features/course/domain/entities/course-admin.entity';
+import {
+	ListCourseActivitiesUseCase,
+	SaveCourseActivitiesUseCase,
+	SearchCourseActivityItemsUseCase
+} from '$features/course/domain/usecases/course-activity.usecase';
+import { GetLessonSpeechTokenUseCase } from '$features/course/domain/usecases/get-lesson-speech-token.usecase';
 import { GetListCoursesUseCase } from '$features/course/domain/usecases/get-list-courses.usecase';
 import { GetCourseDetailUseCase } from '$features/course/domain/usecases/get-course-detail.usecase';
 import { GetCourseModulesUseCase } from '$features/course/domain/usecases/get-course-modules.usecase';
@@ -30,6 +38,19 @@ import { UpdateLessonProgressUseCase } from '$features/course/domain/usecases/up
 
 const courseSource = new CourseSource(requestFetch);
 const courseRepository = new CourseRepositoryImpl(courseSource);
+const courseActivityRepository = new CourseActivityRepositoryImpl(requestFetch);
+const lessonSpeechRepository = new LessonSpeechSource(requestFetch);
+
+export const listCourseActivitiesUseCase = new ListCourseActivitiesUseCase(
+	courseActivityRepository
+);
+export const saveCourseActivitiesUseCase = new SaveCourseActivitiesUseCase(
+	courseActivityRepository
+);
+export const searchCourseActivityItemsUseCase = new SearchCourseActivityItemsUseCase(
+	courseActivityRepository
+);
+export const getLessonSpeechTokenUseCase = new GetLessonSpeechTokenUseCase(lessonSpeechRepository);
 
 export const getListCoursesUseCase = new GetListCoursesUseCase(courseRepository);
 export const getCourseDetailUseCase = new GetCourseDetailUseCase(courseRepository);

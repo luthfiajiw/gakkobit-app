@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { grammarRepository } from '$dependencies/grammar.dependency';
+import {
+	listGrammarTopicsUseCase
+} from '$dependencies/grammar.dependency';
 import type { GrammarTopicSummary } from '$features/grammar/domain/entities/grammar.entity';
 import type { PageServerLoad } from './$types';
 
@@ -24,7 +26,7 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 
 	if (selectedLevel) {
 		try {
-			topics = await grammarRepository.listTopics({
+			topics = await listGrammarTopicsUseCase.exec({
 				level: selectedLevel,
 				search: search || undefined
 			});

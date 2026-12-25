@@ -5,7 +5,7 @@
 	import * as InputGroup from '$lib/components/ui/input-group/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Pencil, CheckCircle2, Lock, LoaderCircle, Check } from 'lucide-svelte';
+	import { Pencil, CircleCheck as CheckCircle2, Lock, LoaderCircle, Check } from '@lucide/svelte';
 	import type { UserProfileData } from '../../domain/entities/user-profile.entity';
 
 	interface Props {

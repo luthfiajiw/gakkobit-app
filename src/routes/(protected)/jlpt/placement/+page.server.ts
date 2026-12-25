@@ -1,5 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptPlacementAttemptDetailUseCase,
+	getJlptPlacementStatusUseCase
+} from '$dependencies/jlpt.dependency';
 import { JlptApiError } from '$features/jlpt/domain/entities/jlpt.entity';
 import type {
 	PlacementAttemptDetail,
@@ -9,11 +12,11 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	try {
-		const status: PlacementStatusData = await jlptRepository.getPlacementStatus();
+		const status: PlacementStatusData = await getJlptPlacementStatusUseCase.exec();
 		let attempt: PlacementAttemptDetail | null = null;
 		if (status.in_progress_attempt_id) {
-			attempt = await jlptRepository
-				.getPlacementAttemptDetail(status.in_progress_attempt_id)
+			attempt = await getJlptPlacementAttemptDetailUseCase
+				.exec(status.in_progress_attempt_id)
 				.catch(() => null);
 		}
 		return {

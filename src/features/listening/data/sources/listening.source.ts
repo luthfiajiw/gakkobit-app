@@ -1,3 +1,4 @@
+import { createApiClient } from '$lib/http/api-client';
 import {
 	defaultPaginationMeta,
 	type PaginatedResult,
@@ -43,34 +44,22 @@ function inferImageMime(file: File): string {
 }
 
 export class ListeningSource {
-	constructor(private readonly fetcher: typeof fetch) {}
+	private readonly client: ReturnType<typeof createApiClient>;
 
-	private async request<T>(path: string, options: RequestInit = {}): Promise<ApiPayload<T>> {
-		try {
-			const headers = new Headers(options.headers);
-			headers.set('Accept', 'application/json');
-			if (typeof options.body === 'string' && !headers.has('Content-Type')) {
-				headers.set('Content-Type', 'application/json');
-			}
-			const response = await this.fetcher(path, {
-				...options,
-				headers,
-				credentials: 'same-origin',
-				cache: 'no-store'
-			});
-			const payload = (await response.json().catch(() => ({}))) as ApiPayload<T>;
-			if (!response.ok) {
-				throw new ListeningApiError(
-					response.status,
-					payload?.error || payload?.message || 'Operasi Choukai gagal. Silakan coba lagi.',
-					payload?.field_errors ?? {}
-				);
-			}
-			return payload;
-		} catch (cause) {
-			if (cause instanceof ListeningApiError) throw cause;
-			throw new ListeningApiError(502, 'Gagal terhubung ke server.');
-		}
+	constructor(fetcher: typeof fetch) {
+		this.client = createApiClient(fetcher, {
+			credentials: 'same-origin',
+			cache: 'no-store',
+			defaultErrorMessage: 'Operasi Choukai gagal. Silakan coba lagi.',
+			networkErrorMessage: 'Gagal terhubung ke server.',
+			createError: (status, message, payload) =>
+				new ListeningApiError(status, message, payload.field_errors ?? {}),
+			isHandledError: (cause) => cause instanceof ListeningApiError
+		});
+	}
+
+	private request<T>(path: string, options: RequestInit = {}): Promise<ApiPayload<T>> {
+		return this.client<ApiPayload<T>>(path, options);
 	}
 
 	async listSets(

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GraduationCap, Languages } from 'lucide-svelte';
+	import { GraduationCap, Languages } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';

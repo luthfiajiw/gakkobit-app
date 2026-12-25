@@ -1,4 +1,4 @@
-import type { KotobaVocabulary } from '../data/kotoba-topic-detail';
+import type { KotobaVocabulary } from '$features/kotoba/domain/entities/kotoba.entity';
 import {
 	awaitAudioContextResume,
 	buildJapaneseSpeechCacheKey,

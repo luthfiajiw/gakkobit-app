@@ -1,5 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { kanjiRepository } from '$dependencies/kanji.dependency';
+import {
+	listKanjiSetsUseCase,
+	listKanjiUseCase
+} from '$dependencies/kanji.dependency';
 import type { KanjiSet, KanjiSummary } from '$features/kanji/domain/entities/kanji.entity';
 import { defaultPaginationMeta, type PaginationMeta } from '$lib/models/pagination.model';
 import type { PageServerLoad } from './$types';
@@ -30,8 +33,8 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 
 	if (selectedLevel) {
 		const [listResult, setsResult] = await Promise.allSettled([
-			kanjiRepository.list({ level: selectedLevel, search: search || undefined, page, limit }),
-			kanjiRepository.listSets(selectedLevel)
+			listKanjiUseCase.exec({ level: selectedLevel, search: search || undefined, page, limit }),
+			listKanjiSetsUseCase.exec(selectedLevel)
 		]);
 
 		if (listResult.status === 'fulfilled') {

@@ -8,11 +8,11 @@
 	import {
 		ArrowLeftIcon,
 		ArrowRightIcon,
-		CheckCircle2Icon,
-		CircleHelpIcon,
+		CircleCheck as CheckCircle2Icon,
+		CircleQuestionMark as CircleHelpIcon,
 		Clock3Icon,
 		TargetIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { onDestroy } from 'svelte';
 	import type {
 		QuestionSet,
@@ -188,7 +188,7 @@
 	onDestroy(resetActiveAudio);
 </script>
 
-<div class="h-full min-w-0 flex-1 overflow-hidden">
+<div class="h-full min-w-0 flex-1 overflow-hidden bg-background">
 	<ScrollArea.Root class="h-full" orientation="vertical">
 		<article class="mx-auto max-w-341.5 px-6 pt-6 pb-10">
 			<h1
@@ -301,9 +301,7 @@
 							</p>
 						{/if}
 						{#each moduleExams as exam (exam.id)}
-							<div
-								class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-card p-3"
-							>
+							<div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-card p-3">
 								<div>
 									<p class="font-semibold">{exam.title}</p>
 									<p class="text-sm text-muted-foreground">

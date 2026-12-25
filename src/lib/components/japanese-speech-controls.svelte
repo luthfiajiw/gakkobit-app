@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { GaugeIcon, Volume2Icon } from 'lucide-svelte';
+	import { GaugeIcon, Volume2Icon } from '@lucide/svelte';
 	import {
 		JAPANESE_SPEECH_RATES,
 		JAPANESE_SPEECH_VOICES,

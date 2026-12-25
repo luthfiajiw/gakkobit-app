@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
-	import { AlertCircleIcon } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircleIcon } from '@lucide/svelte';
 	import type { Course } from '../../domain/entities/course.entity';
 	import CourseHeroBanner from '../components/course-hero-banner.svelte';
 	import CourseProgressCard from '../components/course-progress-card.svelte';

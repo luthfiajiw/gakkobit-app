@@ -16,17 +16,17 @@
 	} from '../../domain/entities/listening.entity';
 	import { formatListeningScore } from '../models/listening-player.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
 		ArrowRight,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		Headphones,
 		ListChecks,
 		Search,
 		Trophy
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: StudentListeningSetSummary[];

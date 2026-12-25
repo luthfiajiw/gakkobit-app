@@ -1,5 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { speakingRepository } from '$dependencies/speaking.dependency';
+import {
+	getSpeakingQuotaUseCase,
+	listShadowingItemsUseCase
+} from '$dependencies/speaking.dependency';
 import {
 	isSpeakingSourceType,
 	SpeakingApiError
@@ -41,13 +44,13 @@ export const load: PageServerLoad = async (event) => {
 
 	try {
 		const [deck, quota] = await Promise.all([
-			speakingRepository.listShadowing({
+			listShadowingItemsUseCase.exec({
 				level: selectedLevel === 'all' ? undefined : selectedLevel,
 				source: selectedSource,
 				page: pagination.page,
 				limit
 			}),
-			speakingRepository.getQuota()
+			getSpeakingQuotaUseCase.exec()
 		]);
 		return {
 			items: deck.items,

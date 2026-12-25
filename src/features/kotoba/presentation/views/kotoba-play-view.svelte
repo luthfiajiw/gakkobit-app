@@ -21,7 +21,7 @@
 		SkipBackIcon,
 		SkipForwardIcon,
 		Volume2Icon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import PronunciationPracticeDialog, {
 		type SpeakingPracticeTarget
 	} from '$features/speaking/presentation/components/pronunciation-practice-dialog.svelte';
@@ -38,7 +38,7 @@
 		kotobaTypeLabels,
 		type KotobaTopicDetail,
 		type KotobaVocabulary
-	} from '../../data/kotoba-topic-detail';
+	} from '$features/kotoba/domain/entities/kotoba.entity';
 	import { cn } from '$lib/utils';
 
 	let { topic: initial }: { topic: KotobaTopicDetail } = $props();

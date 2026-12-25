@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Trophy, ChevronUp, ChevronDown } from 'lucide-svelte';
+	import { Trophy, ChevronUp, ChevronDown } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { leagueRepository } from '../../data/repositories/league.repository.impl';
+	import {
+		getCurrentLeagueBoardUseCase,
+		setLeagueParticipationUseCase
+	} from '$dependencies/league.dependency';
 	import type { LeagueBoard, LeagueResult } from '../../domain/entities/league.entity';
 
 	let { initial, tiers, history }: { initial: LeagueBoard | null; tiers: string[]; history: LeagueResult[] } = $props();
@@ -27,7 +30,7 @@
 	async function refresh() {
 		if (busy || document.hidden) return;
 		try {
-			const next = await leagueRepository.current();
+			const next = await getCurrentLeagueBoardUseCase.exec();
 			if (!busy) update(next);
 		} catch {
 			// Keep the last successfully loaded leaderboard.
@@ -50,7 +53,7 @@
 		busy = true;
 		message = '';
 		try {
-			update(await leagueRepository.participate(enabled));
+			update(await setLeagueParticipationUseCase.exec(enabled));
 			message = enabled ? 'Kamu akan masuk grup setelah memperoleh XP liga.' : 'Partisipasi liga dinonaktifkan.';
 		} catch (cause) {
 			message = cause instanceof Error ? cause.message : 'Pengaturan liga gagal disimpan.';

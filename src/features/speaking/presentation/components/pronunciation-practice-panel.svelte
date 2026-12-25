@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { speakingRepository } from '$dependencies/speaking.dependency';
+	import {
+		getSpeakingQuotaUseCase,
+		issueSpeakingAssessmentTokenUseCase,
+		listShadowingItemsUseCase,
+		recordSpeakingResultUseCase
+	} from '$dependencies/speaking.dependency';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -27,14 +32,14 @@
 		wordErrorLabel
 	} from '../models/shadowing-practice.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		Award,
-		Loader2,
+		LoaderCircle as Loader2,
 		Mic,
 		Square,
 		Trophy,
 		Volume2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		sourceType: SpeakingSourceType;
@@ -51,6 +56,13 @@
 		onResultRecorded?: (data: RecordSpeakingResultData) => void;
 	}
 
+	const defaultSpeakingRepository: SpeakingRepository = {
+		getQuota: () => getSpeakingQuotaUseCase.exec(),
+		issueAssessmentToken: () => issueSpeakingAssessmentTokenUseCase.exec(),
+		recordResult: (payload) => recordSpeakingResultUseCase.exec(payload),
+		listShadowing: (query) => listShadowingItemsUseCase.exec(query)
+	};
+
 	let {
 		sourceType,
 		itemKey,
@@ -61,7 +73,7 @@
 		audioUrl = '',
 		initialBestScore = null,
 		initialAttemptsCount = 0,
-		repository = speakingRepository,
+		repository = defaultSpeakingRepository,
 		assessor: providedAssessor,
 		onResultRecorded
 	}: Props = $props();

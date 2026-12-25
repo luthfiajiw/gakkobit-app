@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { listeningRepository } from '$dependencies/listening.dependency';
+import {
+	getListeningSetOverviewUseCase
+} from '$dependencies/listening.dependency';
 import { ListeningApiError } from '$features/listening/domain/entities/listening.entity';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const overview = await listeningRepository.getSetOverview(params.id);
+		const overview = await getListeningSetOverviewUseCase.exec(params.id);
 		return { overview };
 	} catch (cause) {
 		if (cause instanceof ListeningApiError) {

@@ -3,7 +3,7 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import type { AdminGrammarTopic } from '../../domain/entities/grammar.entity';
-	import { Pencil, Trash2 } from 'lucide-svelte';
+	import { Pencil, Trash as Trash2 } from '@lucide/svelte';
 
 	interface Props {
 		cell: 'title' | 'level' | 'points' | 'order' | 'status' | 'actions' | 'actions-header';

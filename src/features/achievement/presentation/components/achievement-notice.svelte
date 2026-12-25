@@ -2,7 +2,10 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
-	import { achievementRepository } from '../../data/repositories/achievement.repository.impl';
+	import {
+		acknowledgeAchievementsUseCase,
+		getUnseenAchievementsUseCase
+	} from '$dependencies/achievement.dependency';
 	import type { Achievement } from '../../domain/entities/achievement.entity';
 
 	let upcoming = $state<Achievement[]>([]);
@@ -11,7 +14,7 @@
 
 	onMount(() => {
 		let active = true;
-		achievementRepository.unseen().then((items) => {
+		getUnseenAchievementsUseCase.exec().then((items) => {
 			if (active) upcoming = items;
 		}).catch(() => {});
 		return () => { active = false; };
@@ -21,7 +24,7 @@
 		saving = true;
 		failed = false;
 		try {
-			await achievementRepository.acknowledge(upcoming.flatMap((item) =>
+			await acknowledgeAchievementsUseCase.exec(upcoming.flatMap((item) =>
 				item.awards.filter((award) => !award.seen).map(({ code, tier }) => ({ code, tier }))));
 			upcoming = [];
 		} catch {

@@ -8,11 +8,11 @@
 		ArrowRightIcon,
 		BookOpenIcon,
 		BookOpenTextIcon,
-		CheckCircle2Icon,
+		CircleCheck as CheckCircle2Icon,
 		ClockIcon,
 		LanguagesIcon,
 		LockIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type { Course } from '../../domain/entities/course.entity';
 
 	type Props = Course & {

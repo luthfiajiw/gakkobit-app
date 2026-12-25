@@ -1,6 +1,8 @@
+import type { ActivityHistoryPage } from '../../domain/entities/activity-history.entity';
 import type {
 	ActivityHeatmap,
 	ActivityTodaySummary,
+	ActivityXpSummary,
 	LearningProgress,
 	PracticeCompletePayload,
 	PracticeCompleteResult
@@ -11,7 +13,7 @@ import { ActivitySource } from '../sources/activity.source';
 export class ActivityRepositoryImpl implements ActivityRepository {
 	constructor(private readonly source: ActivitySource) {}
 
-	getHistory(query: URLSearchParams, detail = false) {
+	getHistory(query: URLSearchParams, detail = false): Promise<ActivityHistoryPage> {
 		return this.source.getHistory(query, detail);
 	}
 
@@ -29,5 +31,9 @@ export class ActivityRepositoryImpl implements ActivityRepository {
 
 	getLearningProgress(): Promise<LearningProgress> {
 		return this.source.getLearningProgress();
+	}
+
+	getXpSummary(): Promise<ActivityXpSummary> {
+		return this.source.getXpSummary();
 	}
 }

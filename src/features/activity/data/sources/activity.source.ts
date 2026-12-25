@@ -3,6 +3,7 @@ import type { ActivityHistoryPage } from '../../domain/entities/activity-history
 import type {
 	ActivityHeatmap,
 	ActivityTodaySummary,
+	ActivityXpSummary,
 	LearningProgress,
 	PracticeCompletePayload,
 	PracticeCompleteResult
@@ -53,6 +54,15 @@ export class ActivitySource {
 			await requestJson<ApiPayload<LearningProgress>>(
 				this.fetcher,
 				'/api/v1/activity/learning-progress'
+			)
+		).data;
+	}
+
+	async getXpSummary(): Promise<ActivityXpSummary> {
+		return (
+			await requestJson<ApiPayload<ActivityXpSummary>>(
+				this.fetcher,
+				'/api/v1/activity/xp-summary'
 			)
 		).data;
 	}

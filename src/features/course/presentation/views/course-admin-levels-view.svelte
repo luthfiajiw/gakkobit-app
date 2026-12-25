@@ -15,7 +15,7 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import type { CourseAdminLevelsData } from '$features/course/presentation/models/course-admin-view.model';
 	import { DataTable } from '$lib/components/data-table';
 	import { createCourseAdminLevelsColumns } from '$features/course/presentation/components/course-admin-levels-columns';

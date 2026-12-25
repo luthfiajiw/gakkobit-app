@@ -6,7 +6,12 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	abandonJlptPlacementAttemptUseCase,
+	getJlptPlacementStatusUseCase,
+	startOrResumeJlptPlacementAttemptUseCase,
+	submitJlptPlacementStageUseCase
+} from '$dependencies/jlpt.dependency';
 	import { getMondaiMeta, type JlptStudentStimulusGroup } from '../../domain/entities/jlpt.entity';
 	import {
 		PLACEMENT_STAGE_LABELS,
@@ -26,14 +31,14 @@
 	import JlptStimulusPanel from '../components/jlpt-stimulus-panel.svelte';
 	import {
 		ArrowRight,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Clock,
 		Compass,
 		LogOut,
 		Play,
 		Sparkles,
 		Volume2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		initialStatus: PlacementStatusData | null;
@@ -68,7 +73,7 @@
 	async function handleStartOrResume() {
 		starting = true;
 		try {
-			const detail = await jlptRepository.startOrResumePlacementAttempt();
+			const detail = await startOrResumeJlptPlacementAttemptUseCase.exec();
 			attemptOverride = detail;
 			lastStageBanner = null;
 			selections = {};
@@ -84,7 +89,7 @@
 		submitting = true;
 		try {
 			const answers = buildAnswerInputs(questions, selections);
-			const res = await jlptRepository.submitPlacementStage(
+			const res = await submitJlptPlacementStageUseCase.exec(
 				attempt.attempt_id,
 				activeStage.stage_code,
 				answers
@@ -109,11 +114,11 @@
 		if (!confirm('Keluar dan batalkan Placement Test ini? (Tidak terkena cooldown 7 hari)')) return;
 		abandoning = true;
 		try {
-			await jlptRepository.abandonPlacementAttempt(attempt.attempt_id);
+			await abandonJlptPlacementAttemptUseCase.exec(attempt.attempt_id);
 			attemptOverride = null;
 			lastStageBanner = null;
 			selections = {};
-			statusOverride = await jlptRepository.getPlacementStatus().catch(() => status);
+			statusOverride = await getJlptPlacementStatusUseCase.exec().catch(() => status);
 			toast.info('Placement Test dibatalkan. Anda dapat mencobanya lagi kapan saja.');
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Gagal membatalkan Placement Test.');

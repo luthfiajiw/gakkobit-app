@@ -2,7 +2,7 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Check } from 'lucide-svelte';
+	import { Check } from '@lucide/svelte';
 
 	export interface AvatarPreset {
 		id: string;

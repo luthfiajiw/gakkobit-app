@@ -3,9 +3,11 @@
 	import { toast } from 'svelte-sonner';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	dismissJlptPlacementOnboardingUseCase
+} from '$dependencies/jlpt.dependency';
 	import type { PlacementStatusData } from '../../domain/entities/jlpt-placement.entity';
-	import { ArrowRight, Compass, Sparkles, X } from 'lucide-svelte';
+	import { ArrowRight, Compass, Sparkles, X } from '@lucide/svelte';
 
 	interface Props {
 		status: PlacementStatusData | null;
@@ -22,7 +24,7 @@
 		if (dismissing) return;
 		dismissing = true;
 		try {
-			await jlptRepository.dismissPlacementOnboarding();
+			await dismissJlptPlacementOnboardingUseCase.exec();
 			dismissed = true;
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Gagal menutup pengingat placement.');

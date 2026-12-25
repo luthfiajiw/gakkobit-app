@@ -6,7 +6,9 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	startOrResumeJlptAttemptUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_FALLBACK_BLUEPRINTS,
 		type JlptStudentPackageDetail
@@ -15,16 +17,16 @@
 	import {
 		ArrowLeft,
 		Award,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Clock,
 		FileText,
 		Lock,
 		Play,
 		Repeat,
-		ShieldAlert,
+		ShieldExclamationPoint as ShieldAlert,
 		Sparkles,
-		XCircle
-	} from 'lucide-svelte';
+		CircleX as XCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		pkg: JlptStudentPackageDetail;
@@ -38,7 +40,7 @@
 	async function handleStartOrResume() {
 		starting = true;
 		try {
-			const attempt = await jlptRepository.startOrResumeAttempt(pkg.id);
+			const attempt = await startOrResumeJlptAttemptUseCase.exec(pkg.id);
 			await goto(resolve(`/jlpt/attempts/${attempt.attempt_id}` as Pathname));
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Gagal memulai simulasi JLPT.');

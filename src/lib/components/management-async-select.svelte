@@ -4,7 +4,7 @@
 
 <script lang="ts" generics="Multiple extends boolean = false">
 	import Select from 'svelte-select';
-	import { X } from 'lucide-svelte';
+	import { X } from '@lucide/svelte';
 	import type { AsyncSelectOption } from '$lib/models/lazy-option-search';
 
 	type Value = Multiple extends true ? AsyncSelectOption[] : AsyncSelectOption | null;

@@ -21,7 +21,7 @@
 		type SpeakingSourceFilter
 	} from '../models/shadowing-practice.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
 		ChevronDown,
 		ChevronLeft,
@@ -30,7 +30,7 @@
 		Gauge,
 		Mic,
 		Trophy
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: ShadowingItem[];

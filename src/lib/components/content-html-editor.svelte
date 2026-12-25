@@ -12,7 +12,7 @@
 	import { tags } from '@lezer/highlight';
 	import DOMPurify from 'isomorphic-dompurify';
 	import * as Tabs from '$lib/components/ui/tabs';
-	import { CodeXml, Eye } from 'lucide-svelte';
+	import { CodeXml, Eye } from '@lucide/svelte';
 
 	interface Props {
 		id: string;

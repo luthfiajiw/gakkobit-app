@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	listJlptMockPackagesUseCase
+} from '$dependencies/jlpt.dependency';
 import { isJlptLevel, JlptApiError } from '$features/jlpt/domain/entities/jlpt.entity';
 import { defaultPaginationMeta, parsePaginationParams } from '$lib/models/pagination.model';
 import type { PageServerLoad } from './$types';
@@ -11,7 +13,7 @@ export const load: PageServerLoad = async (event) => {
 	const limit = event.url.searchParams.has('limit') ? pagination.limit : 12;
 
 	try {
-		const res = await jlptRepository.listMockPackages({
+		const res = await listJlptMockPackagesUseCase.exec({
 			level: selectedLevel === 'all' ? undefined : selectedLevel,
 			page: pagination.page,
 			limit

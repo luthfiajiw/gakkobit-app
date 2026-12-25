@@ -3,7 +3,9 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { readingAdminRepository } from '$dependencies/reading.dependency';
+	import {
+	deleteReadingAdminUseCase
+} from '$dependencies/reading.dependency';
 	import { DataTable } from '$lib/components/data-table';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -16,7 +18,7 @@
 		type AdminReadingSummary
 	} from '../../domain/entities/reading.entity';
 	import { createReadingAdminColumns } from '../components/reading-admin-columns';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 
 	interface Props {
 		items: AdminReadingSummary[];
@@ -60,7 +62,7 @@
 		errorMessage = '';
 		noticeMessage = '';
 		try {
-			await readingAdminRepository.deleteAdmin(deleting.id);
+			await deleteReadingAdminUseCase.exec(deleting.id);
 			noticeMessage = `Bacaan “${deleting.title}” berhasil dihapus.`;
 			deleteOpen = false;
 			deleting = null;

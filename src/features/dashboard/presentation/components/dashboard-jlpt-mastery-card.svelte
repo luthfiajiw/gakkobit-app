@@ -7,7 +7,7 @@
 		SrsStats
 	} from '$features/srs/domain/entities/srs.entity';
 	import { cn } from '$lib/utils.js';
-	import { GraduationCap } from 'lucide-svelte';
+	import { GraduationCap } from '@lucide/svelte';
 
 	interface Props {
 		stats: SrsStats | null;

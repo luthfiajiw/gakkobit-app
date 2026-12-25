@@ -3,7 +3,7 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import type { AdminReadingSummary } from '../../domain/entities/reading.entity';
-	import { Pencil, Trash2 } from 'lucide-svelte';
+	import { Pencil, Trash as Trash2 } from '@lucide/svelte';
 
 	interface Props {
 		cell: 'title' | 'level' | 'stats' | 'order' | 'status' | 'actions' | 'actions-header';

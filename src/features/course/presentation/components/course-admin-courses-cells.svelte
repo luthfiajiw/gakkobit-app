@@ -2,7 +2,7 @@
 	import type { Pathname } from '$app/types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { FileText, Layers, MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+	import { FileText, Layers, EllipsisVertical as MoreVertical, Pencil, Trash as Trash2 } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';

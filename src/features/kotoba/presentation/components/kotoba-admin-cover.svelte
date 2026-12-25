@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ImageIcon } from 'lucide-svelte';
+	import { ImageIcon } from '@lucide/svelte';
 	import { cn } from '$lib/utils';
 	import type { KotobaAdminMedia } from '$features/kotoba/presentation/models/kotoba-admin.model';
 	let {

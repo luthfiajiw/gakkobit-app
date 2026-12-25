@@ -3,11 +3,12 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import {
-		generateKanji,
-		kanjiAdminRepository,
-		type KanjiGenerationRequest,
-		type KanjiGenerationResult
-	} from '$dependencies/kanji.dependency';
+	generateKanji,
+	type KanjiGenerationRequest,
+	type KanjiGenerationResult,
+	listKanjiAdminRadicalsUseCase,
+	updateKanjiAdminUseCase
+} from '$dependencies/kanji.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import { contentKey } from '$lib/http/ai-generation';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
@@ -36,15 +37,15 @@
 		type KanjiAdminEditorDraft
 	} from '../models/kanji-admin-editor.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		LoaderCircle,
 		Plus,
 		RefreshCw,
 		Save,
-		Trash2
-	} from 'lucide-svelte';
+		Trash as Trash2
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: AdminKanjiDetail;
@@ -112,7 +113,7 @@
 		};
 	}
 	const searchRadicals = createLazyOptionSearch(async () =>
-		(await kanjiAdminRepository.listRadicals()).map(radicalOption)
+		(await listKanjiAdminRadicalsUseCase.exec()).map(radicalOption)
 	);
 	const selectedRadical = $derived.by(() => {
 		const id = draft.radicalId;
@@ -148,7 +149,7 @@
 
 		try {
 			const payload = buildUpdateKanjiPayload(draft);
-			const updated = await kanjiAdminRepository.updateAdmin(currentDetail.id, payload);
+			const updated = await updateKanjiAdminUseCase.exec(currentDetail.id, payload);
 			currentDetail = updated;
 			lastDetailKey = `${updated.id}:${updated.version}`;
 			draft = createKanjiAdminEditorDraft(updated);

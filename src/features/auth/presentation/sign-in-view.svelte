@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import type { Pathname } from '$app/types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import {
@@ -9,7 +11,7 @@
 		FieldDescription
 	} from '$lib/components/ui/field/index.js';
 	import { InputGroup, InputGroupAddon, InputGroupInput } from '$lib/components/ui/input-group';
-	import { LockIcon, MailIcon } from 'lucide-svelte';
+	import { LockIcon, MailIcon } from '@lucide/svelte';
 
 	import { createForm } from '@tanstack/svelte-form';
 	import { DomainError } from '../domain/entities/auth.entity';
@@ -18,9 +20,9 @@
 	import { resolve } from '$app/paths';
 	import logo from '$lib/assets/images/gakkobit-full-logo.webp';
 	import GoogleSignInButton from './components/google-sign-in-button.svelte';
+	import { resolveSafeRedirectPath } from './models/auth-redirect';
 
 	let serverError = $state<string | null>(null);
-	let successMessage = $state<string | null>(null);
 
 	const form = createForm(() => ({
 		defaultValues: {
@@ -29,14 +31,15 @@
 		},
 		onSubmit: async ({ value }) => {
 			serverError = null;
-			successMessage = null;
 			try {
 				const result = await signInUseCase.exec({
 					email: value.email,
 					password: value.password
 				});
 
-				await goto(resolve(result.data.role === 'Admin' ? '/admin' : '/dashboard'), {
+				const redirectPath = resolveSafeRedirectPath(page.url.searchParams.get('redirectTo'));
+				const fallbackPath = result.data.role === 'Admin' ? '/admin' : '/dashboard';
+				await goto(resolve((redirectPath ?? fallbackPath) as Pathname), {
 					invalidateAll: true
 				});
 			} catch (err) {
@@ -68,14 +71,6 @@
 				class="mb-4 w-full rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive"
 			>
 				{serverError}
-			</div>
-		{/if}
-
-		{#if successMessage}
-			<div
-				class="mb-4 rounded-md border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm font-medium text-emerald-600 dark:text-emerald-400"
-			>
-				{successMessage}
 			</div>
 		{/if}
 
@@ -156,9 +151,6 @@
 									{field.state.meta.errors.join(', ')}
 								</span>
 							{/if}
-							<a href="##" class="ms-auto inline-block text-right text-sm underline">
-								Forgot your password?
-							</a>
 						</Field>
 					{/snippet}
 				</form.Field>

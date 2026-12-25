@@ -1,3 +1,4 @@
+import { createApiClient } from '$lib/http/api-client';
 import {
 	defaultPaginationMeta,
 	type PaginatedResult,
@@ -30,31 +31,20 @@ interface ApiPayload<T> {
 }
 
 export class GrammarSource {
-	constructor(private readonly fetcher: typeof fetch) {}
+	private readonly client: ReturnType<typeof createApiClient>;
 
-	private async request<T>(path: string, options: RequestInit = {}): Promise<ApiPayload<T>> {
-		try {
-			const response = await this.fetcher(path, {
-				...options,
-				headers: {
-					Accept: 'application/json',
-					'Content-Type': 'application/json',
-					...Object.fromEntries(new Headers(options.headers))
-				}
-			});
-			const payload = (await response.json().catch(() => ({}))) as ApiPayload<T>;
-			if (!response.ok) {
-				throw new GrammarApiError(
-					response.status,
-					payload?.error || payload?.message || 'Operasi tata bahasa gagal. Silakan coba lagi.',
-					payload?.field_errors ?? {}
-				);
-			}
-			return payload;
-		} catch (cause) {
-			if (cause instanceof GrammarApiError) throw cause;
-			throw new GrammarApiError(502, 'Gagal terhubung ke server.');
-		}
+	constructor(fetcher: typeof fetch) {
+		this.client = createApiClient(fetcher, {
+			defaultErrorMessage: 'Operasi tata bahasa gagal. Silakan coba lagi.',
+			networkErrorMessage: 'Gagal terhubung ke server.',
+			createError: (status, message, payload) =>
+				new GrammarApiError(status, message, payload.field_errors ?? {}),
+			isHandledError: (cause) => cause instanceof GrammarApiError
+		});
+	}
+
+	private request<T>(path: string, options: RequestInit = {}): Promise<ApiPayload<T>> {
+		return this.client<ApiPayload<T>>(path, options);
 	}
 
 	async listTopics(query: GrammarTopicListQuery = {}): Promise<GrammarTopicSummary[]> {

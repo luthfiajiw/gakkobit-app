@@ -17,7 +17,7 @@
 		ArrowDown,
 		Flame,
 		Layers
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Progress } from '$lib/components/ui/progress';
@@ -259,7 +259,7 @@
 										style:--tone={colors[node.type]}
 									>
 										<span class="disc" class:locked class:done class:skipped={node.skipped}>
-											<Icon class="size-7 sm:size-8" strokeWidth={2.6} />
+											<Icon class="size-7 py-1 sm:size-8" strokeWidth={2.6} />
 											{#if node.total_items > 0 && !locked && !done}<small>
 													{node.completed_items}/{node.total_items}
 												</small>{/if}

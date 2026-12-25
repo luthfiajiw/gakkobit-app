@@ -6,8 +6,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Select from '$lib/components/ui/select';
 	import type { PaginatedResult } from '$lib/models/pagination.model';
+	import { moderateLeagueMemberUseCase } from '$dependencies/league.dependency';
 	import type { LeagueAdminMember } from '../../domain/entities/league-admin.entity';
-	import { leagueAdminRepository } from '../../data/repositories/league-admin.repository.impl';
 	import LeagueAdminAction from '../components/league-admin-action.svelte';
 
 	let { members, flagged }: { members: PaginatedResult<LeagueAdminMember> | null; flagged: boolean } = $props();
@@ -40,7 +40,7 @@
 		busy = true;
 		message = '';
 		try {
-			await leagueAdminRepository.moderate(selected.user_id, reason, type === 'disqualify' ? null : delta!);
+			await moderateLeagueMemberUseCase.exec(selected.user_id, reason, type === 'disqualify' ? null : delta!);
 			selected = null;
 			message = 'Tindakan moderasi disimpan.';
 			await invalidateAll();

@@ -4,9 +4,7 @@ import { load } from './+page.server';
 const listPaginatedMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/kotoba.dependency', () => ({
-	kotobaRepository: {
-		listPaginated: listPaginatedMock
-	}
+	listKotobaTopicsPaginatedUseCase: { exec: listPaginatedMock }
 }));
 
 vi.mock('$app/paths', () => ({

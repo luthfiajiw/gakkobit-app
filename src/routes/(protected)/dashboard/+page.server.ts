@@ -1,17 +1,23 @@
-import { activityRepository } from '$dependencies/activity.dependency';
+import {
+	getActivityHeatmapUseCase,
+	getActivityLearningProgressUseCase,
+	getActivityTodayUseCase,
+	getActivityXpSummaryUseCase
+} from '$dependencies/activity.dependency';
+import { getLearningPathUseCase } from '$dependencies/belajar.dependency';
+import {
+	getJlptPlacementStatusUseCase
+} from '$dependencies/jlpt.dependency';
+import {
+	getSrsStatsUseCase
+} from '$dependencies/srs.dependency';
 import { env } from '$env/dynamic/private';
-import { learningPathRepository } from '$dependencies/belajar.dependency';
-import { pathActivities } from '$features/belajar/presentation/models/belajar-path.model';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
-import { srsRepository } from '$dependencies/srs.dependency';
 import type {
 	ActivityHeatmap,
 	ActivityTodaySummary,
-	ActivityXpSummary,
 	LearningProgress
 } from '$features/activity/domain/entities/activity.entity';
-import type { PlacementStatusData } from '$features/jlpt/domain/entities/jlpt-placement.entity';
-import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
+import { pathActivities } from '$features/belajar/presentation/models/belajar-path.model';
 import {
 	courseResumeCookieName,
 	readCourseResumeSelection
@@ -20,24 +26,26 @@ import {
 	loadDashboardCourseResume,
 	type DashboardCourseResume
 } from '$features/dashboard/presentation/server/dashboard-course-resume';
+import type { PlacementStatusData } from '$features/jlpt/domain/entities/jlpt-placement.entity';
+import type { SrsStats } from '$features/srs/domain/entities/srs.entity';
 import type { PageServerLoad } from './$types';
-import { v4Request } from '$lib/api/v4-request';
 
-export const load: PageServerLoad = async ({ cookies, locals }) => {
-	let srsSummary: SrsSummary | null = null;
+export const load: PageServerLoad = async ({ cookies, locals, parent }) => {
+	const { srsSummary } = await parent();
 	let activityToday: ActivityTodaySummary | null = null;
 	let srsStats: SrsStats | null = null;
 	let activityHeatmap: ActivityHeatmap | null = null;
 	let learningProgress: LearningProgress | null = null;
 	let placementStatus: PlacementStatusData | null = null;
-	let errorMessage: string | null = null;
+	let errorMessage: string | null = srsSummary
+		? null
+		: 'Sebagian data ringkasan belajar belum dapat dimuat.';
 
 	const recentLesson = locals.user
 		? readCourseResumeSelection(cookies.get(courseResumeCookieName), locals.user.id)
 		: null;
 
 	const [
-		srsResult,
 		activityResult,
 		statsResult,
 		heatmapResult,
@@ -47,22 +55,15 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 		resumeResult,
 		pathResult
 	] = await Promise.allSettled([
-		srsRepository.getSummary(),
-		activityRepository.getToday(),
-		srsRepository.getStats(),
-		activityRepository.getHeatmap(365),
-		activityRepository.getLearningProgress(),
-		jlptRepository.getPlacementStatus(),
-		v4Request<ActivityXpSummary>('/activity/xp-summary'),
+		getActivityTodayUseCase.exec(),
+		getSrsStatsUseCase.exec(),
+		getActivityHeatmapUseCase.exec(365),
+		getActivityLearningProgressUseCase.exec(),
+		getJlptPlacementStatusUseCase.exec(),
+		getActivityXpSummaryUseCase.exec(),
 		loadDashboardCourseResume(recentLesson),
-		env.LEARNING_PATH_ENABLED === 'false' ? null : learningPathRepository.path()
+		env.LEARNING_PATH_ENABLED === 'false' ? null : getLearningPathUseCase.exec()
 	]);
-
-	if (srsResult.status === 'fulfilled') {
-		srsSummary = srsResult.value;
-	} else {
-		errorMessage = 'Sebagian data ringkasan belajar belum dapat dimuat.';
-	}
 
 	if (activityResult.status === 'fulfilled') {
 		activityToday = activityResult.value;

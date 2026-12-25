@@ -1,6 +1,6 @@
 import type { KotobaTopicRecord } from '../../domain/entities/kotoba-api.entity';
-import type { KotobaTopic } from '../../data/kotoba-topics';
-import type { KotobaTopicDetail } from '../../data/kotoba-topic-detail';
+import type { KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
+import type { KotobaTopicDetail } from '$features/kotoba/domain/entities/kotoba.entity';
 
 export function topicSummary(record: KotobaTopicRecord): KotobaTopic {
 	return {

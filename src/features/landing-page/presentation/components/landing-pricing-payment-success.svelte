@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PricingDetail } from '../../domain/entities/landing-pricing.entity';
-	import { CheckCircle2, ArrowRight, Home } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2, ArrowRight, House as Home } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	interface Props {

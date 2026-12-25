@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { JlptNarabekaeSlots } from '../../domain/entities/jlpt.entity';
-	import { Star } from 'lucide-svelte';
+	import { Star } from '@lucide/svelte';
 
 	interface Props {
 		slots: JlptNarabekaeSlots;

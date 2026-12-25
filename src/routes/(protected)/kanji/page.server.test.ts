@@ -5,10 +5,8 @@ const listMock = vi.hoisted(() => vi.fn());
 const listSetsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/kanji.dependency', () => ({
-	kanjiRepository: {
-		list: listMock,
-		listSets: listSetsMock
-	}
+	listKanjiUseCase: { exec: listMock },
+	listKanjiSetsUseCase: { exec: listSetsMock }
 }));
 
 function makeEvent(urlString: string, activeLevels: string[]) {

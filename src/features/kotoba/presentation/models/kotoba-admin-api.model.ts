@@ -65,7 +65,7 @@ export function kotobaAdminTopicPayload(topic: KotobaAdminTopic): KotobaTopicInp
 // Update each successful upload in-place. A retry retains media IDs and Files,
 // including when the topic save fails.
 export async function saveKotobaAdminTopic(
-	repository: KotobaRepository,
+	repository: Pick<KotobaRepository, 'save' | 'upload'>,
 	topic: KotobaAdminTopic,
 	progress: (message: string) => void = () => {}
 ) {

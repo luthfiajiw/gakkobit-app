@@ -6,7 +6,7 @@
 	import * as Field from '$lib/components/ui/field/index.js';
 	import * as InputGroup from '$lib/components/ui/input-group/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Lock, AlertCircleIcon, Unlink } from 'lucide-svelte';
+	import { Lock, CircleExclamationPoint as AlertCircleIcon, LinkOff as Unlink } from '@lucide/svelte';
 
 	interface Props {
 		open: boolean;

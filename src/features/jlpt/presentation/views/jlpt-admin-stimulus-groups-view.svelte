@@ -13,7 +13,15 @@
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+	createJlptAdminStimulusGroupUseCase,
+	deleteJlptAdminStimulusGroupUseCase,
+	getJlptAdminStimulusGroupUseCase,
+	listJlptAdminVoicesUseCase,
+	renderJlptAdminStimulusGroupAudioUseCase,
+	updateJlptAdminStimulusGroupUseCase,
+	uploadJlptAdminMediaUseCase
+} from '$dependencies/jlpt.dependency';
 	import { createListeningVoiceSearch } from '$features/listening/presentation/models/listening-voice-search';
 	import {
 		JLPT_LEVELS,
@@ -27,7 +35,7 @@
 	} from '../../domain/entities/jlpt.entity';
 	import { sanitizeScriptTurns } from '../models/jlpt-admin.model';
 	import JlptTtsScriptEditor from '../components/jlpt-tts-script-editor.svelte';
-	import { ArrowLeft, Edit, Plus, Save, Trash2, Upload, Volume2, X } from 'lucide-svelte';
+	import { ArrowLeft, SquarePen as Edit, Plus, Save, Trash as Trash2, Upload, Volume2, X } from '@lucide/svelte';
 
 	interface Props {
 		items: JlptAdminStimulusGroup[];
@@ -40,7 +48,7 @@
 	}
 
 	let { items, meta, filters }: Props = $props();
-	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
+	const searchVoices = createListeningVoiceSearch(() => listJlptAdminVoicesUseCase.exec());
 	const levelOptions = JLPT_LEVELS.map((value) => ({ value, label: value }));
 	const sectionOptions = JLPT_SECTIONS.map((value) => ({
 		value,
@@ -130,7 +138,7 @@
 		}
 		uploadingImage = true;
 		try {
-			const media = await jlptAdminRepository.uploadMedia(file, 'image');
+			const media = await uploadJlptAdminMediaUseCase.exec(file, 'image');
 			imageMediaId = media.id;
 			imageUrl = media.url;
 			toast.success('Gambar stimulus berhasil diunggah.');
@@ -160,8 +168,8 @@
 				audio_script: sanitizeScriptTurns(audioScript)
 			};
 			const saved = editingId
-				? await jlptAdminRepository.updateStimulusGroup(editingId, payload)
-				: await jlptAdminRepository.createStimulusGroup(payload);
+				? await updateJlptAdminStimulusGroupUseCase.exec(editingId, payload)
+				: await createJlptAdminStimulusGroupUseCase.exec(payload);
 			editingId = saved.id;
 			audioMediaId = saved.audio_media_id ?? null;
 			audioUrl = saved.audio_url ?? '';
@@ -181,8 +189,8 @@
 		}
 		renderingAudio = true;
 		try {
-			const res = await jlptAdminRepository.renderStimulusGroupAudio(editingId);
-			const refreshed = await jlptAdminRepository.getStimulusGroup(editingId);
+			const res = await renderJlptAdminStimulusGroupAudioUseCase.exec(editingId);
+			const refreshed = await getJlptAdminStimulusGroupUseCase.exec(editingId);
 			audioUrl = refreshed.audio_url ?? res.audio_url ?? audioUrl;
 			audioMediaId = refreshed.audio_media_id ?? audioMediaId;
 			toast.success(
@@ -199,7 +207,7 @@
 	async function handleDelete(group: JlptAdminStimulusGroup) {
 		if (!confirm(`Hapus grup stimulus "${group.title}"?`)) return;
 		try {
-			await jlptAdminRepository.deleteStimulusGroup(group.id);
+			await deleteJlptAdminStimulusGroupUseCase.exec(group.id);
 			toast.success('Grup stimulus berhasil dihapus.');
 			if (editingId === group.id) showForm = false;
 			await invalidate('jlpt:admin-stimulus-groups');

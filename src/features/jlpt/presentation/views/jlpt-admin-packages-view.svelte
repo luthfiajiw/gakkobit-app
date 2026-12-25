@@ -11,9 +11,11 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+	deleteJlptAdminPackageUseCase
+} from '$dependencies/jlpt.dependency';
 	import { JLPT_LEVELS, type JlptAdminPackageSummary } from '../../domain/entities/jlpt.entity';
-	import { BookOpenText, Clock, Edit, Plus, Search, Sparkles, Trash2 } from 'lucide-svelte';
+	import { BookOpenText, Clock, SquarePen as Edit, Plus, Search, Sparkles, Trash as Trash2 } from '@lucide/svelte';
 
 	interface Props {
 		items: JlptAdminPackageSummary[];
@@ -57,7 +59,7 @@
 		if (!confirm(`Hapus paket mock "${pkg.title}"?`)) return;
 		deletingId = pkg.id;
 		try {
-			await jlptAdminRepository.deletePackage(pkg.id);
+			await deleteJlptAdminPackageUseCase.exec(pkg.id);
 			toast.success('Paket mock JLPT berhasil dihapus.');
 			await invalidate('jlpt:admin-packages');
 		} catch (cause) {

@@ -6,7 +6,9 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	submitJlptMistakeReviewAnswerUseCase
+} from '$dependencies/jlpt.dependency';
 	import { getMondaiMeta, isJlptMondaiType } from '../../domain/entities/jlpt.entity';
 	import {
 		MISTAKE_SOURCE_LABELS,
@@ -20,13 +22,13 @@
 		ArrowLeft,
 		ArrowRight,
 		Award,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		RotateCcw,
 		Sparkles,
 		Star,
 		Volume2,
-		XCircle
-	} from 'lucide-svelte';
+		CircleX as XCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		session: MistakeReviewSession;
@@ -99,7 +101,7 @@
 				? { placed_tokens: starSlotTokens as string[] }
 				: { selected_index: selectedOptionIndex as number };
 
-			const res = await jlptRepository.submitMistakeReviewAnswer(currentItem.mistake_id, {
+			const res = await submitJlptMistakeReviewAnswerUseCase.exec(currentItem.mistake_id, {
 				...payload,
 				session_id: session.session_id
 			});

@@ -6,7 +6,7 @@
 		LearningProgress
 	} from '$features/activity/domain/entities/activity.entity';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
-	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import taiko from '$lib/assets/images/taiko.webp';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import DashboardAccuracyCard from '../components/dashboard-accuracy-card.svelte';
@@ -18,7 +18,7 @@
 	import DashboardTotalXpCard from '../components/dashboard-total-xp-card.svelte';
 	import DashboardXpGoalCard from '../components/dashboard-xp-goal-card.svelte';
 	import type { DashboardCourseResume } from '../server/dashboard-course-resume';
-	import { AlertCircle, Library } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircle, Library } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';

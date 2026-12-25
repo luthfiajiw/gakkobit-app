@@ -41,3 +41,10 @@ export interface CertificateInput {
 	name_confirmed: boolean;
 	verification_consent: boolean;
 }
+export interface CertificateCorrection {
+	id: string;
+	certificate_id: string;
+	requested_name: string;
+	status: 'pending' | 'approved' | 'rejected';
+	created_at: string;
+}

@@ -11,7 +11,7 @@
 		LayoutGrid,
 		Mic,
 		PenTool
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		progress: LearningProgress | null;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -6,7 +7,7 @@
 	import type { AccountLevel } from '$features/activity/domain/entities/activity.entity';
 	import type { ActivityHistoryPage } from '$features/activity/domain/entities/activity-history.entity';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
-	import { AlertCircle, CheckCircle2 } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircle, CircleCheck as CheckCircle2 } from '@lucide/svelte';
 	import ProfileSidebarNav from '../components/profile-sidebar-nav.svelte';
 	import ProfileAvatarCard from '../components/profile-avatar-card.svelte';
 	import ProfileInfoForm from '../components/profile-info-form.svelte';
@@ -38,7 +39,7 @@
 	}
 
 	const DEFAULT_AVATAR =
-		'https://gcwjewiszjevcgonvhld.supabase.co/storage/v1/object/public/public-avatars/gakkobit-default-ava.jpg';
+		DEFAULT_AVATAR_URL;
 
 	let { data, form }: Props = $props();
 

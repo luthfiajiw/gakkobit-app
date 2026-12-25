@@ -6,7 +6,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Select from '$lib/components/ui/select';
-	import { Check, Clock, Compass, Flame, Globe, LoaderCircle, Mail, Sparkles } from 'lucide-svelte';
+	import { Check, Clock, Compass, Flame, Globe, LoaderCircle, Mail, Sparkles } from '@lucide/svelte';
 	import { cn } from '$lib/utils.js';
 	import type {
 		DailyXpGoalOption,

@@ -1,9 +1,9 @@
 import type { KotobaMediaKind } from '$features/kotoba/domain/entities/kotoba-api.entity';
-import type { KotobaTopic } from '$features/kotoba/data/kotoba-topics';
+import type { KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
 import {
 	defaultKotobaType,
 	type KotobaVocabulary
-} from '$features/kotoba/data/kotoba-topic-detail';
+} from '$features/kotoba/domain/entities/kotoba.entity';
 
 export interface KotobaAdminMedia {
 	mediaId?: string;

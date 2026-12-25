@@ -1,6 +1,8 @@
+import type { ActivityHistoryPage } from '../entities/activity-history.entity';
 import type {
 	ActivityHeatmap,
 	ActivityTodaySummary,
+	ActivityXpSummary,
 	LearningProgress,
 	PracticeCompletePayload,
 	PracticeCompleteResult
@@ -12,5 +14,5 @@ export interface ActivityRepository {
 	getHeatmap(days?: number): Promise<ActivityHeatmap>;
 	completePractice(payload: PracticeCompletePayload): Promise<PracticeCompleteResult>;
 	getLearningProgress(): Promise<LearningProgress>;
+	getXpSummary(): Promise<ActivityXpSummary>;
 }
-import type { ActivityHistoryPage } from '../entities/activity-history.entity';

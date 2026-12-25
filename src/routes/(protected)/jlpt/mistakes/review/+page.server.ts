@@ -1,5 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptMistakeReviewSessionUseCase
+} from '$dependencies/jlpt.dependency';
 import {
 	isJlptLevel,
 	isJlptMondaiType,
@@ -33,7 +35,7 @@ export const load: PageServerLoad = async (event) => {
 	const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(30, rawLimit) : 10;
 
 	try {
-		const session = await jlptRepository.getMistakeReviewSession({
+		const session = await getJlptMistakeReviewSessionUseCase.exec({
 			source_type: sourceType,
 			level,
 			section,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Bot, ChevronRight, CircleCheck, GraduationCap, Layers } from 'lucide-svelte';
+	import { Bot, ChevronRight, CircleCheck, GraduationCap, Layers } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 

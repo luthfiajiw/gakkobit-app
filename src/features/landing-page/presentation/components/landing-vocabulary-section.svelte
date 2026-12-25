@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Brain, CircleCheck, RefreshCw, Volume2 } from 'lucide-svelte';
+	import { Brain, CircleCheck, RefreshCw, Volume2 } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	let {

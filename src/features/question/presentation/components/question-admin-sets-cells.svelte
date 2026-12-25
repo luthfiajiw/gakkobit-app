@@ -2,7 +2,7 @@
 	import type { Pathname } from '$app/types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+	import { EllipsisVertical as MoreVertical, Pencil, Trash as Trash2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import type { QuestionAdminRecord } from '$features/question/domain/entities/question-admin.entity';

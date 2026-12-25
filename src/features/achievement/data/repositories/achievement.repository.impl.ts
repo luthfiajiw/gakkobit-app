@@ -1,10 +1,31 @@
 import { jsonRequest, v4Request } from '$lib/api/v4-request';
 import type { Achievement, AchievementAward } from '../../domain/entities/achievement.entity';
-export const achievementRepository = {
-	list: () => v4Request<Achievement[]>('/achievements'),
-	unseen: () => v4Request<Achievement[]>('/achievements/unseen'),
-	acknowledge: (awards: Pick<AchievementAward, 'code' | 'tier'>[]) =>
-		v4Request<null>('/achievements/acknowledge', jsonRequest('POST', { awards })),
-	showcase: (codes: string[]) =>
-		v4Request<string[]>('/achievements/showcase', jsonRequest('PUT', { codes }))
-};
+import type { AchievementRepository } from '../../domain/repositories/achievement.repository';
+
+export class AchievementRepositoryImpl implements AchievementRepository {
+	constructor(private readonly fetcher: typeof fetch) {}
+
+	list(): Promise<Achievement[]> {
+		return v4Request<Achievement[]>('/achievements', undefined, this.fetcher);
+	}
+
+	unseen(): Promise<Achievement[]> {
+		return v4Request<Achievement[]>('/achievements/unseen', undefined, this.fetcher);
+	}
+
+	acknowledge(awards: Pick<AchievementAward, 'code' | 'tier'>[]): Promise<null> {
+		return v4Request<null>(
+			'/achievements/acknowledge',
+			jsonRequest('POST', { awards }),
+			this.fetcher
+		);
+	}
+
+	showcase(codes: string[]): Promise<string[]> {
+		return v4Request<string[]>(
+			'/achievements/showcase',
+			jsonRequest('PUT', { codes }),
+			this.fetcher
+		);
+	}
+}

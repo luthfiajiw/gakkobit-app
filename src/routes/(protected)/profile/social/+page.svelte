@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { socialRepository } from '$features/user/data/repositories/user-social.repository.impl';
+	import { updateUserSocialSettingsUseCase } from '$dependencies/user.dependency';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -20,7 +20,7 @@
 		busy = true;
 		message = '';
 		try {
-			saved = await socialRepository.save({
+			saved = await updateUserSocialSettingsUseCase.exec({
 				username: username.trim() || null, is_public: open,
 				show_xp: xp, show_streak: streak, show_badges: badges
 			});

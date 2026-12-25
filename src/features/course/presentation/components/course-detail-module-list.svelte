@@ -4,15 +4,15 @@
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils.js';
 	import {
-		CheckCircle2Icon,
+		CircleCheck as CheckCircle2Icon,
 		ChevronDownIcon,
 		ChevronRightIcon,
 		CircleDotIcon,
 		ClockIcon,
 		LoaderCircle,
 		LockIcon,
-		PlayCircleIcon
-	} from 'lucide-svelte';
+		CirclePlay as PlayCircleIcon
+	} from '@lucide/svelte';
 	import type { Module } from '../../domain/entities/course.entity';
 	import { formatDuration, getModuleStatusLabel } from '$lib/course-format';
 

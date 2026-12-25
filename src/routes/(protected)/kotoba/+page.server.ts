@@ -1,11 +1,13 @@
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { kotobaRepository } from '$dependencies/kotoba.dependency';
+import {
+	listKotobaTopicsPaginatedUseCase
+} from '$dependencies/kotoba.dependency';
 import {
 	kotobaCategories,
 	type KotobaCategory,
 	type KotobaTopic
-} from '$features/kotoba/data/kotoba-topics';
+} from '$features/kotoba/domain/entities/kotoba.entity';
 import { KotobaError } from '$features/kotoba/domain/entities/kotoba-api.entity';
 import { topicSummary } from '$features/kotoba/presentation/models/kotoba-api.model';
 import {
@@ -59,7 +61,7 @@ export const load: PageServerLoad = async ({ depends, url, parent }) => {
 
 	if (selectedLevel) {
 		try {
-			const res = await kotobaRepository.listPaginated(false, {
+			const res = await listKotobaTopicsPaginatedUseCase.exec(false, {
 				level: selectedLevel,
 				category: selectedCategory === 'all' ? undefined : selectedCategory,
 				search: search || undefined,

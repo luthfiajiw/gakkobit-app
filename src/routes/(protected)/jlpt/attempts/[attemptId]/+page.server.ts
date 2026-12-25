@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptAttemptDetailUseCase
+} from '$dependencies/jlpt.dependency';
 import { JlptApiError } from '$features/jlpt/domain/entities/jlpt.entity';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const detail = await jlptRepository.getAttemptDetail(params.attemptId);
+		const detail = await getJlptAttemptDetailUseCase.exec(params.attemptId);
 		return { detail };
 	} catch (cause) {
 		if (cause instanceof JlptApiError) {

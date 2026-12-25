@@ -9,7 +9,10 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	archiveJlptMistakeUseCase,
+	unarchiveJlptMistakeUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_LEVELS,
 		JLPT_MONDAI_META,
@@ -32,15 +35,15 @@
 	import { formatMasteryProgress } from '../models/jlpt-mistake.model';
 	import {
 		Archive,
-		ArchiveRestore,
-		BarChart3,
-		BookMarked,
-		CheckCircle2,
+		ArchiveArrowUp as ArchiveRestore,
+		ChartColumn as BarChart3,
+		BookBookmark as BookMarked,
+		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		Play,
 		RotateCcw
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		counts: MistakeCounts;
@@ -122,10 +125,10 @@
 		busyId = item.id;
 		try {
 			if (item.status === 'archived') {
-				await jlptRepository.unarchiveMistake(item.id);
+				await unarchiveJlptMistakeUseCase.exec(item.id);
 				toast.success('Soal dikembalikan ke daftar aktif.');
 			} else {
-				await jlptRepository.archiveMistake(item.id);
+				await archiveJlptMistakeUseCase.exec(item.id);
 				toast.success('Soal diarsipkan.');
 			}
 			await invalidate('jlpt:mistakes');

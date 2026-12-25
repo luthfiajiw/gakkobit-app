@@ -1,10 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Editor from './course-activity-editor.svelte';
-import type { CourseActivity } from '../../data/repositories/course-activity.repository';
+import type { CourseActivity } from '../../domain/entities/course-activity.entity';
 
 const mock = vi.hoisted(() => ({ list: vi.fn(), search: vi.fn(), save: vi.fn() }));
-vi.mock('../../data/repositories/course-activity.repository', () => ({ courseActivities: mock }));
+vi.mock('$dependencies/course.dependency', () => ({
+	listCourseActivitiesUseCase: { exec: mock.list },
+	searchCourseActivityItemsUseCase: { exec: mock.search },
+	saveCourseActivitiesUseCase: { exec: mock.save }
+}));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/paths', () => ({ resolve: (url: string) => url }));
 afterEach(() => {

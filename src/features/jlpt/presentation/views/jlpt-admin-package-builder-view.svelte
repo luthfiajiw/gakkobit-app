@@ -13,10 +13,12 @@
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import {
-		jlptAdminRepository,
-		suggestJlptPackage,
-		type JlptPackageSuggestion
-	} from '$dependencies/jlpt.dependency';
+	suggestJlptPackage,
+	type JlptPackageSuggestion,
+	createJlptAdminPackageUseCase,
+	publishJlptAdminPackageUseCase,
+	updateJlptAdminPackageUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_FALLBACK_BLUEPRINTS,
 		JLPT_LEVELS,
@@ -34,13 +36,13 @@
 		ArrowDown,
 		ArrowLeft,
 		ArrowUp,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Clock,
 		Globe,
 		Plus,
 		Save,
-		Trash2
-	} from 'lucide-svelte';
+		Trash as Trash2
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: JlptAdminPackageDetail | null;
@@ -149,7 +151,7 @@
 		}
 		saving = true;
 		try {
-			const created = await jlptAdminRepository.createPackage({
+			const created = await createJlptAdminPackageUseCase.exec({
 				level,
 				code: code.trim(),
 				title: title.trim(),
@@ -214,7 +216,7 @@
 		if (!currentPkg) return;
 		saving = true;
 		try {
-			const updated = await jlptAdminRepository.updatePackage(currentPkg.id, {
+			const updated = await updateJlptAdminPackageUseCase.exec(currentPkg.id, {
 				title: title.trim(),
 				description: description.trim(),
 				order_index: Number(orderIndex) || 0,
@@ -247,7 +249,7 @@
 		if (!currentPkg || suggestionNeedsSave) return;
 		publishing = true;
 		try {
-			const updated = await jlptAdminRepository.publishPackage(
+			const updated = await publishJlptAdminPackageUseCase.exec(
 				currentPkg.id,
 				!currentPkg.is_published
 			);

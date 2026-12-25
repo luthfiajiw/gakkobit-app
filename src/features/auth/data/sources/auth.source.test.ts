@@ -39,14 +39,7 @@ describe('AuthSource', () => {
 				id: 'user-1',
 				email: 'user@example.com',
 				display_name: 'User',
-				role: 'User',
-				session: {
-					id: 'session-1',
-					access_token: 'access-token',
-					access_token_expires_at: '2099-10-02T11:00:00.000Z',
-					refresh_token: 'refresh-token',
-					refresh_token_expires_at: '2099-10-09T11:00:00.000Z'
-				}
+				role: 'User'
 			}
 		};
 		const mockFetch = vi.fn().mockResolvedValue(

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Award, Share2, Star } from 'lucide-svelte';
+	import { Award, Share2, Star } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Progress } from '$lib/components/ui/progress';
+	import { updateAchievementShowcaseUseCase } from '$dependencies/achievement.dependency';
 	import type { Achievement } from '../../domain/entities/achievement.entity';
-	import { achievementRepository } from '../../data/repositories/achievement.repository.impl';
 
 	let { items }: { items: Achievement[] | null } = $props();
 	let featured = $state(untrack(() => items?.filter((item) => item.is_featured).map((item) => item.code) ?? []));
@@ -20,7 +20,7 @@
 		message = '';
 		try {
 			const next = featured.includes(code) ? featured.filter((item) => item !== code) : [...featured, code];
-			featured = await achievementRepository.showcase(next);
+			featured = await updateAchievementShowcaseUseCase.exec(next);
 		} catch (cause) {
 			message = cause instanceof Error ? cause.message : 'Pilihan badge gagal disimpan.';
 		} finally {

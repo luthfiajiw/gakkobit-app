@@ -6,7 +6,7 @@
 		getListeningItemTypeMeta,
 		type AdminListeningSetSummary
 	} from '../../domain/entities/listening.entity';
-	import { Pencil, Trash2 } from 'lucide-svelte';
+	import { Pencil, Trash as Trash2 } from '@lucide/svelte';
 
 	interface Props {
 		cell: 'title' | 'level' | 'type' | 'items' | 'order' | 'status' | 'actions' | 'actions-header';

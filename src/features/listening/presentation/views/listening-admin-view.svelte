@@ -3,7 +3,9 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { listeningAdminRepository } from '$dependencies/listening.dependency';
+	import {
+	deleteListeningAdminSetUseCase
+} from '$dependencies/listening.dependency';
 	import { DataTable } from '$lib/components/data-table';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -18,7 +20,7 @@
 		type AdminListeningSetSummary
 	} from '../../domain/entities/listening.entity';
 	import { createListeningAdminColumns } from '../components/listening-admin-columns';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 
 	interface Props {
 		items: AdminListeningSetSummary[];
@@ -63,7 +65,7 @@
 		errorMessage = '';
 		noticeMessage = '';
 		try {
-			await listeningAdminRepository.deleteAdminSet(deleting.id);
+			await deleteListeningAdminSetUseCase.exec(deleting.id);
 			noticeMessage = `Set choukai “${deleting.title}” berhasil dihapus.`;
 			deleteOpen = false;
 			deleting = null;

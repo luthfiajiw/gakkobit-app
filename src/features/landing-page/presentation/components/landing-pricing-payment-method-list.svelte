@@ -22,7 +22,7 @@
 		Check,
 		MapPin,
 		ShieldCheck
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';

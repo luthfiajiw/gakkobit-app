@@ -25,7 +25,12 @@ export class UserSource {
 	constructor(private readonly fetcher: typeof fetch) {}
 
 	private adminRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-		return requestJson<T>(this.fetcher, `/api/v1/admin${path}`, options);
+		return requestJson<T>(
+			this.fetcher,
+			`/api/v1/admin${path}`,
+			options,
+			'Operasi admin gagal. Silakan coba lagi.'
+		);
 	}
 
 	private userRequest<T>(path: string, options: RequestInit = {}): Promise<T> {

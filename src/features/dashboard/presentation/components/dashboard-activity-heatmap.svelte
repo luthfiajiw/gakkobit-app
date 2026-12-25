@@ -10,7 +10,7 @@
 		type HeatmapCell,
 		type HeatmapIntensity
 	} from '../models/dashboard-heatmap.model';
-	import { CalendarDays, Snowflake, Zap } from 'lucide-svelte';
+	import { CalendarDays, Snowflake, Zap } from '@lucide/svelte';
 
 	interface Props {
 		heatmap: ActivityHeatmap | null;

@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { grammarRepository } from '$dependencies/grammar.dependency';
+import {
+	getGrammarPointDetailUseCase
+} from '$dependencies/grammar.dependency';
 import { HttpError } from '$lib/http/http-error';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const detail = await grammarRepository.getPointDetail(params.id);
+		const detail = await getGrammarPointDetailUseCase.exec(params.id);
 		return { detail };
 	} catch (cause) {
 		if (cause instanceof HttpError) {

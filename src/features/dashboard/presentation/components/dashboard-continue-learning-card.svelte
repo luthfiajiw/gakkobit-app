@@ -4,7 +4,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { ArrowRight, BookOpen } from 'lucide-svelte';
+	import { ArrowRight, BookOpen } from '@lucide/svelte';
 	import type { DashboardCourseResume } from '../server/dashboard-course-resume';
 
 	let { resume }: { resume: DashboardCourseResume } = $props();

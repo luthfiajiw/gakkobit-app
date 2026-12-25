@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
-	import { SparklesIcon } from 'lucide-svelte';
+	import { SparklesIcon } from '@lucide/svelte';
 
 	interface Props {
 		class?: string;

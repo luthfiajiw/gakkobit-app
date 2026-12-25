@@ -20,13 +20,13 @@
 		ArrowLeft,
 		ArrowUpRight,
 		BookOpen,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Lightbulb,
-		Link2,
+		Link as Link2,
 		Mic,
 		Square,
 		Volume2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: GrammarPointDetail;

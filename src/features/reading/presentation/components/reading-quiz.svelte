@@ -3,11 +3,13 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { cn } from '$lib/utils.js';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	checkJlptReadingAnswersUseCase
+} from '$dependencies/jlpt.dependency';
 	import type { ReadingCheckResultItem } from '$features/jlpt/domain/entities/jlpt-mistake.entity';
 	import type { ReadingQuestion } from '../../domain/entities/reading.entity';
 	import { gradeReadingQuiz } from '../models/reading-reader.model';
-	import { CheckCircle2, ClipboardCheck, RotateCcw, XCircle } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2, ClipboardCheck, RotateCcw, CircleX as XCircle } from '@lucide/svelte';
 
 	interface Props {
 		readingId?: string;
@@ -46,7 +48,7 @@
 					selected_index: selectedByQuestionId[q.id]
 				}));
 				completionId ??= crypto.randomUUID();
-				const res = await jlptRepository.checkReadingAnswers(readingId, answers, completionId);
+				const res = await checkJlptReadingAnswersUseCase.exec(readingId, answers, completionId);
 				const map: Record<string, ReadingCheckResultItem> = {};
 				for (const item of res.results) {
 					map[item.question_id] = item;

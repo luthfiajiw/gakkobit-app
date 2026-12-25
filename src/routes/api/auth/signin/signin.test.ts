@@ -6,11 +6,14 @@ import { AuthRepositoryImpl } from '$features/auth/data/repositories/auth.reposi
 import { SignInUseCase } from '$features/auth/domain/usecases/sign-in.usecase';
 import * as validation from '$lib/server/validation';
 
+const setAuthState = vi.hoisted(() => vi.fn());
+const toAuthState = vi.hoisted(() => vi.fn());
+
 vi.mock('$env/dynamic/private', () => ({ env: { API_BASE_URL: 'https://api.example.test/api/' } }));
 
 vi.mock('$lib/server/auth-cookie', () => ({
-	setAuthState: vi.fn(),
-	toAuthState: vi.fn()
+	setAuthState,
+	toAuthState
 }));
 
 function invoke(body: string, upstream: typeof globalThis.fetch) {
@@ -92,5 +95,74 @@ describe('sign-in request validation', () => {
 			email: 'user@example.com',
 			password: ' password123 '
 		});
+	});
+
+	it('stores auth cookie and strips session tokens from the browser JSON response', async () => {
+		setAuthState.mockReset();
+		toAuthState.mockReturnValueOnce({
+			user: { id: 'u1', email: 'user@example.com', display_name: 'User', role: 'User' },
+			session: {
+				id: 's1',
+				accessToken: 'secret-access',
+				accessTokenExpiresAt: '2099-01-01T00:00:00Z',
+				refreshToken: 'secret-refresh',
+				refreshTokenExpiresAt: '2099-02-01T00:00:00Z'
+			}
+		});
+		const upstream = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+			Response.json({
+				success: true,
+				message: 'Sign in berhasil.',
+				data: {
+					id: 'u1',
+					email: 'user@example.com',
+					display_name: 'User',
+					role: 'User',
+					session: {
+						id: 's1',
+						access_token: 'secret-access',
+						access_token_expires_at: '2099-01-01T00:00:00Z',
+						refresh_token: 'secret-refresh',
+						refresh_token_expires_at: '2099-02-01T00:00:00Z'
+					}
+				}
+			})
+		);
+
+		const response = await invoke(
+			JSON.stringify({ email: 'user@example.com', password: 'password123' }),
+			upstream
+		);
+		expect(response.status).toBe(200);
+		expect(setAuthState).toHaveBeenCalledOnce();
+		const body = await response.json();
+		expect(body).toEqual({
+			success: true,
+			message: 'Sign in berhasil.',
+			data: {
+				id: 'u1',
+				email: 'user@example.com',
+				display_name: 'User',
+				role: 'User'
+			}
+		});
+		expect(body.data.session).toBeUndefined();
+	});
+
+	it('returns 500 JSON error when storing the auth cookie throws', async () => {
+		toAuthState.mockReturnValueOnce({ user: {}, session: {} });
+		setAuthState.mockImplementationOnce(() => {
+			throw new Error('AUTH_SECRET belum dikonfigurasi.');
+		});
+		const upstream = vi
+			.fn<typeof globalThis.fetch>()
+			.mockResolvedValue(Response.json({ success: true, data: { id: 'u1', session: {} } }));
+
+		const response = await invoke(
+			JSON.stringify({ email: 'user@example.com', password: 'password123' }),
+			upstream
+		);
+		expect(response.status).toBe(500);
+		expect(await response.json()).toEqual({ error: 'Gagal menyimpan sesi autentikasi.' });
 	});
 });

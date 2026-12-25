@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptMockPackageUseCase
+} from '$dependencies/jlpt.dependency';
 import { JlptApiError } from '$features/jlpt/domain/entities/jlpt.entity';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const pkg = await jlptRepository.getMockPackage(params.id);
+		const pkg = await getJlptMockPackageUseCase.exec(params.id);
 		return { pkg };
 	} catch (cause) {
 		if (cause instanceof JlptApiError) {

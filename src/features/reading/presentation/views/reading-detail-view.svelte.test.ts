@@ -16,7 +16,7 @@ vi.mock('$dependencies/activity.dependency', () => ({
 	activityRepository: { completePractice: mock.completePractice }
 }));
 vi.mock('$dependencies/jlpt.dependency', () => ({
-	jlptRepository: { checkReadingAnswers: mock.checkReadingAnswers }
+	checkJlptReadingAnswersUseCase: { exec: mock.checkReadingAnswers }
 }));
 vi.mock('svelte-sonner', () => ({
 	toast: { success: mock.toastSuccess }

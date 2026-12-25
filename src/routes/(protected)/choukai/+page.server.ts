@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { listeningRepository } from '$dependencies/listening.dependency';
+import {
+	listListeningSetsUseCase
+} from '$dependencies/listening.dependency';
 import {
 	isListeningItemType,
 	ListeningApiError,
@@ -40,7 +42,7 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	try {
-		const res = await listeningRepository.listSets({
+		const res = await listListeningSetsUseCase.exec({
 			level: selectedLevel === 'all' ? undefined : selectedLevel,
 			type: selectedType === 'all' ? undefined : selectedType,
 			search: pagination.search || undefined,

@@ -11,7 +11,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
-	import { ArrowLeft, Plus, Trash2 } from 'lucide-svelte';
+	import { ArrowLeft, Plus, Trash as Trash2 } from '@lucide/svelte';
 	import type { CourseAdminLevel } from '$features/course/domain/entities/course-admin.entity';
 
 	let {

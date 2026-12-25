@@ -2,15 +2,17 @@
 	import { goto, invalidate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { kotobaRepository } from '$dependencies/kotoba.dependency';
+	import {
+	deleteKotobaTopicUseCase
+} from '$dependencies/kotoba.dependency';
 	import { KotobaError } from '$features/kotoba/domain/entities/kotoba-api.entity';
 	import { mediaNeedsRefresh } from '$features/kotoba/presentation/models/kotoba-api.model';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
-	import { kotobaLevels } from '$features/kotoba/data/kotoba-topics';
+	import { kotobaLevels } from '$features/kotoba/domain/entities/kotoba.entity';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import { getKotobaAdminState } from '$features/kotoba/presentation/contexts/kotoba-admin-context.svelte';
@@ -60,7 +62,7 @@
 		busy = true;
 		message = '';
 		try {
-			await kotobaRepository.remove(deleting.id);
+			await deleteKotobaTopicUseCase.exec(deleting.id);
 			kotoba.notice = `Topik “${deleting.title}” berhasil dihapus.`;
 			deleteOpen = false;
 			deleting = null;

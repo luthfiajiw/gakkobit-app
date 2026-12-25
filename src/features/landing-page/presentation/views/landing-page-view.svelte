@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import { onMount } from 'svelte';
 	import LandingHeader from '../components/landing-header.svelte';
 	import LandingHeroSection from '../components/landing-hero-section.svelte';
@@ -38,7 +39,7 @@
 	const displayName = $derived(user?.display_name ?? 'Pengguna');
 	const avatarUrl = $derived(
 		user?.avatar_url ??
-			'https://gcwjewiszjevcgonvhld.supabase.co/storage/v1/object/public/public-avatars/gakkobit-default-ava.jpg'
+			DEFAULT_AVATAR_URL
 	);
 
 	let activeSection = $state('beranda');

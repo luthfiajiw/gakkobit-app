@@ -40,8 +40,12 @@ export class QuestionRepositoryImpl implements QuestionRepository, QuestionAdmin
 		return this.questionSource.submitAttempt(questionSetId, attemptId, request);
 	}
 
-	abandonAttempt(questionSetId: string, attemptId: string): Promise<void> {
-		return this.questionSource.abandonAttempt(questionSetId, attemptId);
+	abandonAttempt(
+		questionSetId: string,
+		attemptId: string,
+		options?: { keepalive?: boolean }
+	): Promise<void> {
+		return this.questionSource.abandonAttempt(questionSetId, attemptId, options);
 	}
 	getAdminContentList(
 		options?: PaginationQueryOptions & { skill?: string; kind?: string; status?: string }

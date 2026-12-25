@@ -149,6 +149,10 @@ function requestSchema(method: string, pathname: string): z.ZodType | undefined 
 	return undefined;
 }
 
+export function hasApiRequestSchema(method: string, pathname: string): boolean {
+	return requestSchema(method, pathname) !== undefined;
+}
+
 export function validateApiRequestBody(
 	method: string,
 	pathname: string,

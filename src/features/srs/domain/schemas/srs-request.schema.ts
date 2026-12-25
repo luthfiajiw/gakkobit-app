@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
 
 const srsItemTypeValues = ['vocabulary', 'kanji', 'grammar'] as const;
 const srsSourceTypeValues = ['kotoba_topic', 'kanji_set', 'grammar_topic'] as const;

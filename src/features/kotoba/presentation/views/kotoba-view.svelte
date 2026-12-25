@@ -11,10 +11,10 @@
 		kotobaCategories,
 		type KotobaCategory,
 		type KotobaTopic
-	} from '../../data/kotoba-topics';
+	} from '$features/kotoba/domain/entities/kotoba.entity';
 	import KotobaTopicCard from '../components/kotoba-topic-card.svelte';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowDownWideNarrow,
 		ArrowLeft,
 		ArrowRight,
@@ -24,7 +24,7 @@
 		Languages,
 		Layers,
 		Search
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	type KotobaSort = 'newest' | 'title' | 'vocabulary';
 

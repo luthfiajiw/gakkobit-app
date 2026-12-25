@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DOMPurify from 'isomorphic-dompurify';
 	import type { JlptStudentStimulusGroup } from '../../domain/entities/jlpt.entity';
-	import { BookOpenText } from 'lucide-svelte';
+	import { BookOpenText } from '@lucide/svelte';
 
 	interface Props {
 		stimulus: JlptStudentStimulusGroup;

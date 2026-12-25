@@ -1,11 +1,15 @@
+import {
+	getCurrentLeagueBoardUseCase,
+	getLeagueHistoryUseCase,
+	getLeagueTiersUseCase
+} from '$dependencies/league.dependency';
 import type { PageServerLoad } from './$types';
-import { leagueRepository } from '$features/league/data/repositories/league.repository.impl';
 
 export const load: PageServerLoad = async () => {
 	const [board, tiers, history] = await Promise.all([
-		leagueRepository.current().catch(() => null),
-		leagueRepository.tiers().catch(() => []),
-		leagueRepository.history().catch(() => [])
+		getCurrentLeagueBoardUseCase.exec().catch(() => null),
+		getLeagueTiersUseCase.exec().catch(() => []),
+		getLeagueHistoryUseCase.exec().catch(() => [])
 	]);
 	return { board, tiers, history };
 };

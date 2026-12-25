@@ -3,7 +3,7 @@ import { page } from 'vitest/browser';
 import { flushSync, mount, unmount } from 'svelte';
 import type { PathSummary } from '$features/belajar/domain/entities/belajar-path.entity';
 import type { Course, CourseDetail, Module, Status } from '../../domain/entities/course.entity';
-import type { CourseLearningContext } from '../contexts/course-learning-context';
+import type { CourseLearningContext } from '../contexts/course-learning-context.svelte';
 import Fixture from './course-detail-view.test-fixture.svelte';
 import '../../../../routes/layout.css';
 

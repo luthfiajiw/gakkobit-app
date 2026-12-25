@@ -14,11 +14,11 @@
 		ArrowLeft,
 		ArrowUpRight,
 		BookOpen,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		PenTool,
-		PlayCircle,
+		CirclePlay as PlayCircle,
 		Sparkles
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: KanjiDetail;

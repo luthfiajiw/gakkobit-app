@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { ShieldCheck, CircleAlert } from 'lucide-svelte';
+	import { ShieldCheck, CircleExclamationPoint as CircleAlert } from '@lucide/svelte';
 	import logo from '$lib/assets/images/gakkobit-full-logo.webp';
 	import * as Select from '$lib/components/ui/select';
 	import type { PageProps } from './$types';

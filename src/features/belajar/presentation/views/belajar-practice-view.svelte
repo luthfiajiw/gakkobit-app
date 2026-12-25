@@ -3,7 +3,7 @@
 	import type { Pathname } from '$app/types';
 	import { invalidateAll } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
-	import { CheckCircle2 } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Progress } from '$lib/components/ui/progress';
 	import { learningPathRepository } from '$dependencies/belajar.dependency';

@@ -30,8 +30,8 @@
 	} from '../models/reading-reader.model';
 	import {
 		ArrowLeft,
-		BookMarked,
-		CheckCircle2,
+		BookBookmark as BookMarked,
+		CircleCheck as CheckCircle2,
 		ChevronDown,
 		ChevronUp,
 		Eye,
@@ -41,7 +41,7 @@
 		Square,
 		Volume2,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: ReadingDetail;

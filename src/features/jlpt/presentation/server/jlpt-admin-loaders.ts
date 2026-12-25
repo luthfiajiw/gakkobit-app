@@ -1,5 +1,12 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
-import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptAdminPackageUseCase,
+	getJlptAdminQuestionUseCase,
+	getJlptAdminStimulusGroupUseCase,
+	listJlptAdminPackagesUseCase,
+	listJlptAdminQuestionsUseCase,
+	listJlptAdminStimulusGroupsUseCase
+} from '$dependencies/jlpt.dependency';
 import {
 	type JlptAdminPackageDetail,
 	type JlptAdminQuestionDetail
@@ -30,7 +37,7 @@ export function loadJlptAdminQuestions(event: ServerLoadEvent) {
 	const usage = event.url.searchParams.get('usage') || undefined;
 
 	return jlptAdminLoad(async () => {
-		const res = await jlptAdminRepository.listQuestions({
+		const res = await listJlptAdminQuestionsUseCase.exec({
 			...params,
 			level,
 			section,
@@ -54,11 +61,11 @@ export function loadJlptAdminQuestions(event: ServerLoadEvent) {
 export function loadJlptAdminQuestionEditor(id: string) {
 	return jlptAdminLoad(async () => {
 		const detail: JlptAdminQuestionDetail | null =
-			id === 'new' ? null : await jlptAdminRepository.getQuestion(id);
+			id === 'new' ? null : await getJlptAdminQuestionUseCase.exec(id);
 		let stimulusTitle = detail?.stimulus_group_title ?? null;
 		if (!stimulusTitle && detail?.stimulus_group_id) {
 			try {
-				stimulusTitle = (await jlptAdminRepository.getStimulusGroup(detail.stimulus_group_id))
+				stimulusTitle = (await getJlptAdminStimulusGroupUseCase.exec(detail.stimulus_group_id))
 					.title;
 			} catch (cause) {
 				if (!(cause instanceof HttpError && cause.status === 404)) throw cause;
@@ -75,7 +82,7 @@ export function loadJlptAdminStimulusGroups(event: ServerLoadEvent) {
 	const section = event.url.searchParams.get('section') || undefined;
 
 	return jlptAdminLoad(async () => {
-		const res = await jlptAdminRepository.listStimulusGroups({ ...params, level, section });
+		const res = await listJlptAdminStimulusGroupsUseCase.exec({ ...params, level, section });
 		return {
 			items: res.items,
 			meta: res.meta,
@@ -94,7 +101,7 @@ export function loadJlptAdminPackages(event: ServerLoadEvent) {
 	const level = event.url.searchParams.get('level') || undefined;
 
 	return jlptAdminLoad(async () => {
-		const res = await jlptAdminRepository.listPackages({
+		const res = await listJlptAdminPackagesUseCase.exec({
 			...params,
 			level
 		});
@@ -117,9 +124,9 @@ export function loadJlptAdminPackageBuilder(id: string) {
 				availableQuestions: []
 			};
 		}
-		const detail = await jlptAdminRepository.getPackage(id);
-		const availableRes = await jlptAdminRepository
-			.listQuestions({
+		const detail = await getJlptAdminPackageUseCase.exec(id);
+		const availableRes = await listJlptAdminQuestionsUseCase
+			.exec({
 				level: detail.level,
 				usage: 'mock',
 				unassigned_mock: true,

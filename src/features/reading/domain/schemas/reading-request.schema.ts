@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
 import { READING_LEVELS } from '../entities/reading.entity';
 
 const tokenOverrideSchema = z

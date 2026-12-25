@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createKotobaTopicSchema } from './kotoba-request.schema';
-import { kotobaTypes } from '../../data/kotoba-topic-detail';
+import { kotobaTypes } from '$features/kotoba/domain/entities/kotoba.entity';
 
 const word = {
 	kanji: '学校',

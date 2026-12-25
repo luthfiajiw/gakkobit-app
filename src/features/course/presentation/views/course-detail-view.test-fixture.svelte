@@ -4,7 +4,7 @@
 	import {
 		setCourseLearningContext,
 		type CourseLearningContext
-	} from '../contexts/course-learning-context';
+	} from '../contexts/course-learning-context.svelte';
 	import CourseDetailView from './course-detail-view.svelte';
 
 	interface Props {

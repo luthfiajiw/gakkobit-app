@@ -6,7 +6,7 @@
 	} from '$features/question/domain/entities/question.entity';
 	import { evaluateStroke } from '$features/question/domain/stroke-evaluator';
 	import { Button } from '$lib/components/ui/button';
-	import { RotateCcwIcon } from 'lucide-svelte';
+	import { RotateCcwIcon } from '@lucide/svelte';
 
 	interface Props {
 		guide: WritingGuide;

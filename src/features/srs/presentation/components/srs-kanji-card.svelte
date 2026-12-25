@@ -4,7 +4,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import KanjiWritingPractice from '$features/kanji/presentation/components/kanji-writing-practice.svelte';
 	import type { SrsSessionCard } from '../../domain/entities/srs.entity';
-	import { Eye, PenTool, Sparkles } from 'lucide-svelte';
+	import { Eye, PenTool, Sparkles } from '@lucide/svelte';
 
 	interface Props {
 		card: SrsSessionCard;

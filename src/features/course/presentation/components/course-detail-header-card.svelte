@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
-	import { BookOpenIcon, ClockIcon, UserIcon } from 'lucide-svelte';
+	import { BookOpenIcon, ClockIcon, UserIcon } from '@lucide/svelte';
 	import type { CourseDetail } from '../../domain/entities/course.entity';
 	import { formatDuration } from '$lib/course-format';
 

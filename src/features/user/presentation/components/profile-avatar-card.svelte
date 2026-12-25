@@ -3,7 +3,7 @@
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Camera, Sparkles, TrendingUpIcon } from 'lucide-svelte';
+	import { Camera, Sparkles, TrendingUpIcon } from '@lucide/svelte';
 	import LevelProgress from '$features/activity/presentation/components/activity-level-progress.svelte';
 	import type { AccountLevel } from '$features/activity/domain/entities/activity.entity';
 	import type { UserProfileData } from '../../domain/entities/user-profile.entity';

@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
-	import { FileCheck2, Download, ExternalLink, Share2 } from 'lucide-svelte';
+	import { FileCheck as FileCheck2, Download, ExternalLink, Share2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { certificateRepository } from '../../data/repositories/certificate.repository.impl';
+	import {
+		getCertificatesUseCase,
+		issueCertificateUseCase,
+		previewCertificateUseCase,
+		requestCertificateCorrectionUseCase,
+		retryCertificateUseCase
+	} from '$dependencies/certificate.dependency';
 	import type { AvailableCertificateCourse, Certificate, CertificateEligibility } from '../../domain/entities/certificate.entity';
 
 	let { course, eligibility, initial, available, defaultName }: {
@@ -31,7 +37,7 @@
 	onMount(() => {
 		const interval = setInterval(async () => {
 			if (busy || document.hidden || !documents?.some((item) => item.status === 'generating')) return;
-			const next = await certificateRepository.list().catch(() => null);
+			const next = await getCertificatesUseCase.exec().catch(() => null);
 			if (next && !busy) documents = next;
 		}, 3000);
 		return () => {
@@ -54,7 +60,7 @@
 
 	async function preview() {
 		await action(async () => {
-			const blob = await certificateRepository.preview(input);
+			const blob = await previewCertificateUseCase.exec(input);
 			if (previewURL) URL.revokeObjectURL(previewURL);
 			previewURL = URL.createObjectURL(blob);
 		});
@@ -85,7 +91,7 @@
 		{#if eligibility?.eligible && eligibility.status === 'available'}
 			<form class="space-y-4 rounded-xl border bg-card p-5" onsubmit={(event) => {
 				event.preventDefault();
-				action(async () => { upsert(await certificateRepository.issue(input)); message = 'Penerbitan sertifikat dimulai.'; });
+				action(async () => { upsert(await issueCertificateUseCase.exec(input)); message = 'Penerbitan sertifikat dimulai.'; });
 			}}>
 				<h2 class="text-lg font-semibold">{eligibility.course_title}</h2>
 				<div class="space-y-1">
@@ -135,7 +141,7 @@
 					<form class="space-y-2" onsubmit={(event) => {
 						event.preventDefault();
 						action(async () => {
-							await certificateRepository.correct(item.id, correctedName);
+							await requestCertificateCorrectionUseCase.exec(item.id, correctedName);
 							correctionID = '';
 							message = 'Koreksi nama telah diajukan.';
 						});
@@ -146,7 +152,7 @@
 					</form>
 				{/if}
 			{:else if item.status === 'failed'}
-				<Button variant="outline" disabled={busy} onclick={() => action(async () => upsert(await certificateRepository.retry(item.id)))}>Coba lagi</Button>
+				<Button variant="outline" disabled={busy} onclick={() => action(async () => upsert(await retryCertificateUseCase.exec(item.id)))}>Coba lagi</Button>
 			{/if}
 		</article>
 	{/each}

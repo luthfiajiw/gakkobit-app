@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import type { KotobaTopic } from '../../data/kotoba-topics';
+import type { KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
 import type { PaginationMeta } from '$lib/models/pagination.model';
 import KotobaView from './kotoba-view.svelte';
 import '../../../../routes/layout.css';

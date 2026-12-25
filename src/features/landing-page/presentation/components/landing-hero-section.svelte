@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowRight, BadgeCheck, BookOpen, TrendingUp, Volume2 } from 'lucide-svelte';
+	import { ArrowRight, BadgeCheck, BookOpen, TrendingUp, Volume2 } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 

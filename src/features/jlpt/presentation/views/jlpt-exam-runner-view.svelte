@@ -6,7 +6,12 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
-	import { jlptRepository } from '$dependencies/jlpt.dependency';
+	import {
+	getJlptAttemptDetailUseCase,
+	saveJlptSessionAnswersUseCase,
+	startJlptSessionUseCase,
+	submitJlptSessionUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		getMondaiMeta,
 		type JlptActiveQuestion,
@@ -32,15 +37,15 @@
 	import {
 		ArrowLeft,
 		ArrowRight,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Clock,
 		Coffee,
 		Headphones,
 		Lock,
 		Play,
 		Send,
-		ShieldAlert
-	} from 'lucide-svelte';
+		ShieldExclamationPoint as ShieldAlert
+	} from '@lucide/svelte';
 
 	interface Props {
 		initialAttempt: JlptAttemptState;
@@ -154,7 +159,7 @@
 	async function handleStartSession(sessionAttemptId: string) {
 		startingSession = true;
 		try {
-			const session = await jlptRepository.startSession(attempt.attempt_id, sessionAttemptId);
+			const session = await startJlptSessionUseCase.exec(attempt.attempt_id, sessionAttemptId);
 			hydrateSessionState(session);
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Gagal memulai sesi.');
@@ -168,7 +173,7 @@
 		selections = { ...selections, [questionId]: optionIndex };
 		savingIndicator = 'saving';
 		try {
-			const res = await jlptRepository.saveSessionAnswers(
+			const res = await saveJlptSessionAnswersUseCase.exec(
 				attempt.attempt_id,
 				activeSession.session_attempt_id,
 				[{ question_id: questionId, selected_index: optionIndex }]
@@ -186,7 +191,7 @@
 		confirmSubmitOpen = false;
 		try {
 			const answers = buildAnswerInputs(questions, selections);
-			const res = await jlptRepository.submitSession(
+			const res = await submitJlptSessionUseCase.exec(
 				attempt.attempt_id,
 				activeSession.session_attempt_id,
 				answers
@@ -208,7 +213,7 @@
 			}
 
 			if (res.attempt_completed) {
-				const fullDetail = await jlptRepository.getAttemptDetail(attempt.attempt_id);
+				const fullDetail = await getJlptAttemptDetailUseCase.exec(attempt.attempt_id);
 				onAttemptFinalized(fullDetail);
 				return;
 			}

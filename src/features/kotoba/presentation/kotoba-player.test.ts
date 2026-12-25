@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { JapaneseSpeechCache, type JapaneseSpeechPreferences } from '$lib/japanese-speech';
 import { KotobaPlayer } from './kotoba-player';
-import type { KotobaVocabulary } from '../data/kotoba-topic-detail';
+import type { KotobaVocabulary } from '$features/kotoba/domain/entities/kotoba.entity';
 
 function createFakeAudioContext(options?: {
 	state?: AudioContextState;

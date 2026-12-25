@@ -8,7 +8,7 @@
 	import { formatAttemptDate } from '../models/jlpt-exam.model';
 	import { formatAccuracyPct, getAccuracyTone } from '../models/jlpt-mistake.model';
 	import { normalizePlacementCtaRoute } from '../models/jlpt-placement.model';
-	import { ArrowRight, Award, BookMarked, BookOpen, Compass, Info, Target } from 'lucide-svelte';
+	import { ArrowRight, Award, BookBookmark as BookMarked, BookOpen, Compass, Info, Target } from '@lucide/svelte';
 
 	interface Props {
 		result: PlacementResultSummary;

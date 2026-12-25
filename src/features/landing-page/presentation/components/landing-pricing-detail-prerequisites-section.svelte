@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Info, UserCheck, CheckCircle2, Check } from 'lucide-svelte';
+	import { Info, UserCheck, CircleCheck as CheckCircle2, Check } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	interface Props {

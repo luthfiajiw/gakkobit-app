@@ -4,7 +4,7 @@ import type { ActivityAwardSummary } from '$features/activity/domain/entities/ac
 import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 import type { Course, Module, Status } from '../../domain/entities/course.entity';
 import type { Lesson, ModuleLesson } from '../../domain/entities/lesson.entity';
-import type { CourseLearningContext } from '../contexts/course-learning-context';
+import type { CourseLearningContext } from '../contexts/course-learning-context.svelte';
 import Fixture from './lesson-view.test-fixture.svelte';
 import '../../../../routes/layout.css';
 

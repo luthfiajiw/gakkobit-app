@@ -11,7 +11,9 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Select from '$lib/components/ui/select';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+	deleteJlptAdminQuestionUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_MONDAI_META,
 		JLPT_MONDAI_TYPES,
@@ -25,13 +27,13 @@
 		BookOpenText,
 		ChevronLeft,
 		ChevronRight,
-		Edit,
+		SquarePen as Edit,
 		Package,
 		Plus,
 		Search,
-		Trash2,
+		Trash as Trash2,
 		Volume2
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: JlptAdminQuestionSummary[];
@@ -105,7 +107,7 @@
 		if (!confirm(`Hapus soal "${item.prompt_text.slice(0, 60)}"?`)) return;
 		deletingId = item.id;
 		try {
-			await jlptAdminRepository.deleteQuestion(item.id);
+			await deleteJlptAdminQuestionUseCase.exec(item.id);
 			toast.success('Soal JLPT berhasil dihapus.');
 			await invalidate('jlpt:admin-questions');
 		} catch (cause) {

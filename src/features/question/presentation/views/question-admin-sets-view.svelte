@@ -7,7 +7,7 @@
 	import { manageQuestionAdminContentUseCase } from '$dependencies/question.dependency';
 	import type { QuestionAdminRecord } from '$features/question/domain/entities/question-admin.entity';
 	import { HttpError } from '$lib/http/http-error';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import ManagementSelect from '$lib/components/management-select.svelte';

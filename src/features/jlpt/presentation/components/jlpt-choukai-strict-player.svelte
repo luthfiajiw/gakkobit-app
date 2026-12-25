@@ -2,7 +2,7 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { formatAudioTime } from '$features/listening/presentation/models/listening-player.model';
-	import { Clock, Lock, Play, Volume2 } from 'lucide-svelte';
+	import { Clock, Lock, Play, Volume2 } from '@lucide/svelte';
 
 	interface Props {
 		questionKey: string;

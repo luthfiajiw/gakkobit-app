@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
 import { integer, title, mediaUrl } from '$lib/content-validation';
 import { QUESTION_MAX_KANA_SVG_BYTES } from '../entities/question-kana-template.entity';
 // Drafts may contain unfinished prompts, options and writing templates. Publication

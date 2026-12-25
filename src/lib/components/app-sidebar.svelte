@@ -7,7 +7,7 @@
 	import type { Pathname } from '$app/types';
 	import { navigating, page } from '$app/state';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
-	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import { cn } from '$lib/utils.js';
 	import logo from '$lib/assets/images/gakkobit-logo.webp';
 	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
@@ -33,12 +33,12 @@
 		Tag,
 		Award,
 		Package,
-		BookMarked,
-		BarChart3,
+		BookBookmark as BookMarked,
+		ChartColumn as BarChart3,
 		Compass,
 		BadgeCheck,
 		FilePen
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import CertificateIcon from '@lucide/svelte/icons/certificate';
 
 	let {

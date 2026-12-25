@@ -12,4 +12,4 @@ export { default as LandingCtaSection } from './presentation/components/landing-
 export { default as LandingFooterSection } from './presentation/components/landing-footer-section.svelte';
 export * from './domain/entities/landing-pricing.entity';
 export * from './domain/entities/landing-pricing-payment.entity';
-export * from './presentation/contexts/landing-pricing-payment-context';
+export * from './presentation/contexts/landing-pricing-payment-context.svelte';

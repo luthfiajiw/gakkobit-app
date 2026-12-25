@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import LandingHeader from '../components/landing-header.svelte';
@@ -17,9 +18,9 @@
 	} from '../../domain/entities/landing-pricing-payment.entity';
 	import { getPricingPaymentSummaryUseCase } from '$dependencies/landing-page.dependency';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
-	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context';
+	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context.svelte';
 
 	interface Props {
 		data: {
@@ -40,7 +41,7 @@
 	const displayName = $derived(user?.display_name ?? 'Pengguna');
 	const avatarUrl = $derived(
 		user?.avatar_url ??
-			'https://gcwjewiszjevcgonvhld.supabase.co/storage/v1/object/public/public-avatars/gakkobit-default-ava.jpg'
+			DEFAULT_AVATAR_URL
 	);
 
 	const summary = $derived(detail ? getPricingPaymentSummaryUseCase.exec(detail.price) : null);

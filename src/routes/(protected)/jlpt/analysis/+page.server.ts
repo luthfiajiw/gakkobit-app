@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	getJlptWeaknessAnalysisUseCase
+} from '$dependencies/jlpt.dependency';
 import { isJlptLevel, JlptApiError } from '$features/jlpt/domain/entities/jlpt.entity';
 import type { PageServerLoad } from './$types';
 
@@ -8,7 +10,7 @@ export const load: PageServerLoad = async (event) => {
 	const selectedLevel = isJlptLevel(rawLevel) ? rawLevel : 'all';
 
 	try {
-		const analysis = await jlptRepository.getWeaknessAnalysis(
+		const analysis = await getJlptWeaknessAnalysisUseCase.exec(
 			selectedLevel === 'all' ? undefined : selectedLevel
 		);
 		return {

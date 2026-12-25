@@ -4,8 +4,14 @@
 	import { DataTable, type DataTableColumnDef } from '$lib/components/data-table';
 	import type { PaginatedResult } from '$lib/models/pagination.model';
 	import { Button } from '$lib/components/ui/button';
-	import type { Certificate } from '../../domain/entities/certificate.entity';
-	import { certificateAdminRepository, type CertificateCorrection } from '../../data/repositories/certificate-admin.repository.impl';
+	import {
+		reissueCertificateAdminUseCase,
+		revokeCertificateAdminUseCase
+	} from '$dependencies/certificate.dependency';
+	import type {
+		Certificate,
+		CertificateCorrection
+	} from '../../domain/entities/certificate.entity';
 	import CertificateAdminAction from '../components/certificate-admin-action.svelte';
 
 	let { documents, corrections }: { documents: PaginatedResult<Certificate> | null; corrections: CertificateCorrection[] | null } = $props();
@@ -41,10 +47,10 @@
 		message = '';
 		try {
 			if (selection.action === 'revoke') {
-				await certificateAdminRepository.revoke(selection.id, reason);
+				await revokeCertificateAdminUseCase.exec(selection.id, reason);
 				message = 'Sertifikat dicabut.';
 			} else {
-				await certificateAdminRepository.reissue(selection.id, reason);
+				await reissueCertificateAdminUseCase.exec(selection.id, reason);
 				message = 'Sertifikat pengganti sedang diterbitkan.';
 			}
 			selection = null;

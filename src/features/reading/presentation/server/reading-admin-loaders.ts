@@ -1,5 +1,8 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
-import { readingAdminRepository } from '$dependencies/reading.dependency';
+import {
+	getReadingAdminDetailUseCase,
+	listReadingAdminUseCase
+} from '$dependencies/reading.dependency';
 import { HttpError } from '$lib/http/http-error';
 import { parsePaginationParams } from '$lib/models/pagination.model';
 
@@ -23,7 +26,7 @@ export function loadReadingAdminList(event: ServerLoadEvent) {
 	const level = event.url.searchParams.get('level') || undefined;
 	const status = event.url.searchParams.get('status') || 'all';
 	return readingAdminLoad(async () => {
-		const res = await readingAdminRepository.listAdmin({
+		const res = await listReadingAdminUseCase.exec({
 			...params,
 			level,
 			status
@@ -38,11 +41,11 @@ export function loadReadingAdminList(event: ServerLoadEvent) {
 export function loadReadingAdminEditor(id: string) {
 	return readingAdminLoad(async () => {
 		if (id === 'new') {
-			const res = await readingAdminRepository.listAdmin({ page: 1, limit: 100, status: 'all' });
+			const res = await listReadingAdminUseCase.exec({ page: 1, limit: 100, status: 'all' });
 			const nextOrder = Math.max(0, ...res.items.map((item) => item.order_index)) + 1;
 			return { detail: null, nextOrder };
 		}
-		const detail = await readingAdminRepository.getAdminDetail(id);
+		const detail = await getReadingAdminDetailUseCase.exec(id);
 		return { detail, nextOrder: detail.order_index };
 	});
 }

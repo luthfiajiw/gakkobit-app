@@ -8,7 +8,7 @@
 		ArrowUp,
 		BookOpen,
 		Check,
-		CircleHelp,
+		CircleQuestionMark as CircleHelp,
 		ClipboardList,
 		Eye,
 		GripVertical,
@@ -19,23 +19,27 @@
 		Pencil,
 		Plus,
 		Search,
-		Trash2,
+		Trash as Trash2,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
-	import { V4RequestError } from '$lib/api/v4-request';
 	import {
-		courseActivities,
-		type ActivityParent,
-		type ActivityItem,
-		type CourseActivity,
-		type SearchResult
-	} from '../../data/repositories/course-activity.repository';
+		listCourseActivitiesUseCase,
+		saveCourseActivitiesUseCase,
+		searchCourseActivityItemsUseCase
+	} from '$dependencies/course.dependency';
+	import { V4RequestError } from '$lib/api/v4-request';
+	import type {
+		ActivityParent,
+		ActivityItem,
+		CourseActivity,
+		SearchResult
+	} from '../../domain/entities/course-activity.entity';
 
 	let { id, parent }: { id: string; parent: ActivityParent } = $props();
 	const activityTypeId = $props.id();
@@ -93,7 +97,7 @@
 	async function load() {
 		loadState = 'loading';
 		try {
-			rows = await courseActivities.list(id, parent);
+			rows = await listCourseActivitiesUseCase.exec(id, parent);
 			loadState = 'ready';
 		} catch (e) {
 			loadState = e instanceof V4RequestError && e.status === 404 ? 'disabled' : 'error';
@@ -114,7 +118,7 @@
 		if (!kind) return;
 		let active = true;
 		const timer = setTimeout(() => {
-			void courseActivities.search(id, parent, kind, text.trim(), index, '', unmapped).then(
+			void searchCourseActivityItemsUseCase.exec(id, parent, kind, text.trim(), index, '', unmapped).then(
 				(data) => {
 					if (active) result = data;
 				},
@@ -181,7 +185,7 @@
 		error = '';
 		loadingPackage = true;
 		try {
-			const data = await courseActivities.search(id, parent, row.activity_type, '', 1, pack);
+			const data = await searchCourseActivityItemsUseCase.exec(id, parent, row.activity_type, '', 1, pack);
 			if (data.items.length === 0) {
 				error = 'Paket ini tidak lagi tersedia. Pilih paket lain.';
 				return;
@@ -202,7 +206,7 @@
 		notice = '';
 		saving = true;
 		try {
-			rows = await courseActivities.save(id, parent, next);
+			rows = await saveCourseActivitiesUseCase.exec(id, parent, next);
 			notice = success;
 			return true;
 		} catch (e) {

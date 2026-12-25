@@ -10,7 +10,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils.js';
-	import { CircleAlertIcon, TrophyIcon } from 'lucide-svelte';
+	import { CircleExclamationPoint as CircleAlertIcon, TrophyIcon } from '@lucide/svelte';
 
 	interface Props {
 		result: AttemptResult;

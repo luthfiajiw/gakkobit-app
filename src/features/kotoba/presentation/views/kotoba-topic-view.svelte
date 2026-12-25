@@ -3,10 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
-	import { kotobaRepository } from '$dependencies/kotoba.dependency';
-	import { srsRepository } from '$dependencies/srs.dependency';
+	import { getKotobaTopicDetailUseCase } from '$dependencies/kotoba.dependency';
+	import {
+	enrollSrsTopicUseCase,
+	resetSrsTopicUseCase
+} from '$dependencies/srs.dependency';
 	import type { SrsTopicEnrollmentStatus } from '$features/srs/domain/entities/srs.entity';
-	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
 	import { HttpError } from '$lib/http/http-error';
 	import { mediaNeedsRefresh, topicDetail } from '../models/kotoba-api.model';
@@ -18,14 +21,14 @@
 		type KotobaSortOption
 	} from '../models/kotoba-vocabulary.model';
 	import {
-		AlertCircleIcon,
+		CircleExclamationPoint as AlertCircleIcon,
 		ArrowDownWideNarrowIcon,
 		ArrowLeftIcon,
-		CheckCircle2Icon,
+		CircleCheck as CheckCircle2Icon,
 		ChevronDownIcon,
 		LoaderCircleIcon,
 		SearchIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
@@ -36,7 +39,7 @@
 		type KotobaTopicDetail,
 		type KotobaType,
 		type KotobaVocabulary
-	} from '../../data/kotoba-topic-detail';
+	} from '$features/kotoba/domain/entities/kotoba.entity';
 	import KotobaTopicHeroBanner from '../components/kotoba-topic-hero-banner.svelte';
 	import KotobaVocabularyCard from '../components/kotoba-vocabulary-card.svelte';
 	import PronunciationPracticeDialog, {
@@ -149,7 +152,7 @@
 		isEnrolling = true;
 		srsNotice = null;
 		try {
-			srsStatus = await srsRepository.enrollTopic(topic.id);
+			srsStatus = await enrollSrsTopicUseCase.exec(topic.id);
 			srsNotice = {
 				type: 'success',
 				message: 'Topik berhasil ditambahkan ke jadwal review SRS Anda.',
@@ -174,7 +177,7 @@
 		isResetting = true;
 		srsNotice = null;
 		try {
-			await srsRepository.resetTopic(topic.id);
+			await resetSrsTopicUseCase.exec(topic.id);
 			srsStatus = {
 				topic_id: topic.id,
 				enrolled: false,
@@ -208,8 +211,8 @@
 	async function refreshCoverMedia(): Promise<void> {
 		if (!topic.id || !topic.coverUrl || !mediaNeedsRefresh(topic.mediaExpiresAt)) return;
 		if (!refreshing) {
-			refreshing = kotobaRepository
-				.detail(topic.id, false)
+			refreshing = getKotobaTopicDetailUseCase
+				.exec(topic.id, false)
 				.then((record) => {
 					if (!disposed) topic = topicDetail(record);
 				})

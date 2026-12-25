@@ -6,7 +6,7 @@
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { aiLevels, contentKey } from '$lib/http/ai-generation';
-	import { kotobaTypes, kotobaTypeLabels, type KotobaType } from '../../data/kotoba-topic-detail';
+	import { kotobaTypes, kotobaTypeLabels, type KotobaType } from '$features/kotoba/domain/entities/kotoba.entity';
 	import type {
 		GeneratedVocabulary,
 		KotobaGenerationRequest,

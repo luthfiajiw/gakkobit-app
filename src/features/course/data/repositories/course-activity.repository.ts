@@ -1,39 +1,33 @@
 import { jsonRequest, v4Request } from '$lib/api/v4-request';
+import type {
+	ActivityParent,
+	CourseActivity,
+	SearchResult
+} from '../../domain/entities/course-activity.entity';
+import type { CourseActivityRepository } from '../../domain/repositories/course-activity.repository';
 
-export interface ActivityItem {
-	source_type: string;
-	source_id: string;
-	item_key: string;
-	label: string | null;
-	detail?: string;
-	package_title: string;
-	package_id: string;
-	mapped?: boolean;
-}
-export interface CourseActivity {
-	id?: string;
-	title: string;
-	description: string;
-	activity_type: string;
-	selection_mode: 'custom' | 'package';
-	package_id?: string;
-	estimated_minutes: number;
-	is_published: boolean;
-	items: ActivityItem[];
-}
-export interface SearchResult {
-	items: ActivityItem[];
-	total: number;
-	unmapped: number;
-}
-export type ActivityParent = 'lesson' | 'module';
+export type {
+	ActivityItem,
+	ActivityParent,
+	CourseActivity,
+	SearchResult
+} from '../../domain/entities/course-activity.entity';
+
 const path = (id: string, parent: ActivityParent) =>
 	`/admin/${parent === 'module' ? 'modules' : 'lessons'}/${encodeURIComponent(id)}/activities`;
-export const courseActivities = {
-	list: (id: string, parent: ActivityParent) => v4Request<CourseActivity[]>(path(id, parent)),
-	save: (id: string, parent: ActivityParent, rows: CourseActivity[]) =>
-		v4Request<CourseActivity[]>(path(id, parent), jsonRequest('PUT', rows)),
-	search: (
+
+export class CourseActivityRepositoryImpl implements CourseActivityRepository {
+	constructor(private readonly fetcher: typeof fetch) {}
+
+	list(id: string, parent: ActivityParent): Promise<CourseActivity[]> {
+		return v4Request<CourseActivity[]>(path(id, parent), undefined, this.fetcher);
+	}
+
+	save(id: string, parent: ActivityParent, rows: CourseActivity[]): Promise<CourseActivity[]> {
+		return v4Request<CourseActivity[]>(path(id, parent), jsonRequest('PUT', rows), this.fetcher);
+	}
+
+	search(
 		id: string,
 		parent: ActivityParent,
 		kind: string,
@@ -41,8 +35,17 @@ export const courseActivities = {
 		page = 1,
 		pack = '',
 		onlyUnmapped = false
-	) =>
-		v4Request<SearchResult>(
-			`${path(id, parent)}/search?${new URLSearchParams({ kind, q, page: String(page), package: pack, unmapped: String(onlyUnmapped) })}`
-		)
-};
+	): Promise<SearchResult> {
+		return v4Request<SearchResult>(
+			`${path(id, parent)}/search?${new URLSearchParams({
+				kind,
+				q,
+				page: String(page),
+				package: pack,
+				unmapped: String(onlyUnmapped)
+			})}`,
+			undefined,
+			this.fetcher
+		);
+	}
+}

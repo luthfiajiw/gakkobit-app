@@ -12,11 +12,18 @@ import { VerifyLinkGoogleCodeUseCase } from '$features/user/domain/usecases/veri
 import { LinkUserGoogleUseCase } from '$features/user/domain/usecases/link-user-google.usecase';
 import { UnlinkUserGoogleUseCase } from '$features/user/domain/usecases/unlink-user-google.usecase';
 import { RevokeOtherSessionsUseCase } from '$features/user/domain/usecases/revoke-other-sessions.usecase';
+import {
+	GetPublicUserProfileUseCase,
+	GetUserSocialSettingsUseCase,
+	UpdateUserSocialSettingsUseCase
+} from '$features/user/domain/usecases/user-social.usecase';
 import { requestFetch } from '#request-fetch';
 import { UserSource } from '$features/user/data/sources/user.source';
 import { UserRepositoryImpl } from '$features/user/data/repositories/user.repository.impl';
+import { UserSocialRepositoryImpl } from '$features/user/data/repositories/user-social.repository.impl';
 
 const userRepository = new UserRepositoryImpl(new UserSource(requestFetch));
+const userSocialRepository = new UserSocialRepositoryImpl(requestFetch);
 
 export const getUserAdminListUseCase = new GetUserAdminListUseCase(userRepository);
 export const changeUserAdminRoleUseCase = new ChangeUserAdminRoleUseCase(userRepository);
@@ -31,3 +38,9 @@ export const verifyLinkGoogleCodeUseCase = new VerifyLinkGoogleCodeUseCase(userR
 export const linkUserGoogleUseCase = new LinkUserGoogleUseCase(userRepository);
 export const unlinkUserGoogleUseCase = new UnlinkUserGoogleUseCase(userRepository);
 export const revokeOtherSessionsUseCase = new RevokeOtherSessionsUseCase(userRepository);
+
+export const getUserSocialSettingsUseCase = new GetUserSocialSettingsUseCase(userSocialRepository);
+export const updateUserSocialSettingsUseCase = new UpdateUserSocialSettingsUseCase(
+	userSocialRepository
+);
+export const getPublicUserProfileUseCase = new GetPublicUserProfileUseCase(userSocialRepository);

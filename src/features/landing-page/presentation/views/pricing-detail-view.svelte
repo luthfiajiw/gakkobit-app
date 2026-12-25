@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import LandingHeader from '../components/landing-header.svelte';
@@ -13,7 +14,7 @@
 		PricingPlan
 	} from '$features/landing-page/domain/entities/landing-pricing.entity';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
-	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context';
+	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context.svelte';
 
 	interface Props {
 		data: {
@@ -30,7 +31,7 @@
 	const displayName = $derived(user?.display_name ?? 'Pengguna');
 	const avatarUrl = $derived(
 		user?.avatar_url ??
-			'https://gcwjewiszjevcgonvhld.supabase.co/storage/v1/object/public/public-avatars/gakkobit-default-ava.jpg'
+			DEFAULT_AVATAR_URL
 	);
 
 	const paymentContext = getLandingPricingPaymentContext();

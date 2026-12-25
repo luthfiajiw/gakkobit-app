@@ -8,7 +8,7 @@
 	import type { QuestionAdminFormQuestion } from '$features/question/presentation/models/question-admin-content-form.model';
 	import type { QuestionKanaTemplateMetadata } from '$features/question/domain/entities/question-kana-template.entity';
 	import { Button } from '$lib/components/ui/button';
-	import { Trash2 } from 'lucide-svelte';
+	import { Trash as Trash2 } from '@lucide/svelte';
 	let {
 		questions = $bindable([]),
 		skill,

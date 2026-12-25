@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CheckCircle2Icon, CircleIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2Icon, CircleIcon, ChevronDownIcon, ChevronRightIcon } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import type { Status } from '../../domain/entities/course.entity';
 

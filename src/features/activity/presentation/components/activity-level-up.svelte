@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { v4Request } from '$lib/api/v4-request';
-	import type { ActivityXpSummary } from '../../domain/entities/activity.entity';
+	import { getActivityXpSummaryUseCase } from '$dependencies/activity.dependency';
 	let { user, paused }: { user: string; paused: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	let change = $state<{ from: number; to: number }>();
@@ -9,7 +8,7 @@
 		let active = true;
 		async function refresh() {
 			try {
-				const { account_level } = await v4Request<ActivityXpSummary>('/activity/xp-summary');
+				const { account_level } = await getActivityXpSummaryUseCase.exec();
 				if (!active || !account_level) return;
 				const previous = Number(localStorage.getItem(key));
 				if (previous >= account_level.level) return;

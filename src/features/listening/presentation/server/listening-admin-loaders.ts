@@ -1,5 +1,8 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
-import { listeningAdminRepository } from '$dependencies/listening.dependency';
+import {
+	getListeningAdminSetUseCase,
+	listListeningAdminSetsUseCase
+} from '$dependencies/listening.dependency';
 import { HttpError } from '$lib/http/http-error';
 import { parsePaginationParams } from '$lib/models/pagination.model';
 
@@ -24,7 +27,7 @@ export function loadListeningAdminList(event: ServerLoadEvent) {
 	const type = event.url.searchParams.get('type') || undefined;
 	const status = event.url.searchParams.get('status') || 'all';
 	return listeningAdminLoad(async () => {
-		const res = await listeningAdminRepository.listAdminSets({
+		const res = await listListeningAdminSetsUseCase.exec({
 			...params,
 			level,
 			type,
@@ -40,7 +43,7 @@ export function loadListeningAdminList(event: ServerLoadEvent) {
 export function loadListeningAdminEditor(id: string) {
 	return listeningAdminLoad(async () => {
 		if (id === 'new') {
-			const res = await listeningAdminRepository.listAdminSets({
+			const res = await listListeningAdminSetsUseCase.exec({
 				page: 1,
 				limit: 100,
 				status: 'all'
@@ -48,7 +51,7 @@ export function loadListeningAdminEditor(id: string) {
 			const nextOrder = Math.max(0, ...res.items.map((item) => item.order_index)) + 1;
 			return { detail: null, nextOrder };
 		}
-		const detail = await listeningAdminRepository.getAdminSet(id);
+		const detail = await getListeningAdminSetUseCase.exec(id);
 		return { detail, nextOrder: detail.order_index };
 	});
 }

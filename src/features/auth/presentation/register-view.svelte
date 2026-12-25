@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -9,7 +10,7 @@
 		FieldDescription
 	} from '$lib/components/ui/field/index.js';
 	import { InputGroup, InputGroupAddon, InputGroupInput } from '$lib/components/ui/input-group';
-	import { LockIcon, MailIcon, UserIcon } from 'lucide-svelte';
+	import { LockIcon, MailIcon, UserIcon } from '@lucide/svelte';
 
 	import { createForm } from '@tanstack/svelte-form';
 	import { DomainError } from '../domain/entities/auth.entity';
@@ -20,6 +21,13 @@
 
 	let serverError = $state<string | null>(null);
 	let successMessage = $state<string | null>(null);
+	let redirectTimer: ReturnType<typeof setTimeout> | undefined;
+
+	onDestroy(() => {
+		if (redirectTimer !== undefined) {
+			clearTimeout(redirectTimer);
+		}
+	});
 
 	const form = createForm(() => ({
 		defaultValues: {
@@ -40,8 +48,8 @@
 				});
 
 				successMessage = result.message || 'Pendaftaran berhasil! Mengalihkan ke halaman masuk...';
-				setTimeout(async () => {
-					await goto(resolve('/signin'));
+				redirectTimer = setTimeout(() => {
+					void goto(resolve('/signin'));
 				}, 1500);
 			} catch (err) {
 				serverError =

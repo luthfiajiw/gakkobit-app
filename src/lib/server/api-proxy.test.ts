@@ -229,6 +229,36 @@ describe('API proxy', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it('rejects oversized bodies exceeding the proxy payload limit with 413', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const oversizedJson = await invoke(
+			'PUT',
+			fetch,
+			{
+				body: 'a'.repeat(2 * 1024 * 1024 + 16),
+				headers: { 'Content-Type': 'application/json' }
+			},
+			'/api/v1/lessons/lesson/progress'
+		);
+		expect(oversizedJson.status).toBe(413);
+		expect(fetch).not.toHaveBeenCalled();
+
+		const oversizedDeclared = await invoke(
+			'POST',
+			fetch,
+			{
+				body: new Uint8Array([1, 2, 3]),
+				headers: {
+					'Content-Type': 'application/octet-stream',
+					'Content-Length': String(30 * 1024 * 1024)
+				}
+			},
+			'/api/v1/admin/kotoba/media'
+		);
+		expect(oversizedDeclared.status).toBe(413);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
 	it('preserves API errors, status and relevant response headers', async () => {
 		const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
 			Response.json(

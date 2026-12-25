@@ -18,7 +18,7 @@
 		type QuestionAdminContentFormItem
 	} from '$features/question/presentation/models/question-admin-content-form.model';
 	import { questionAdminContentPayload } from '$features/question/domain/question-admin-content-policy';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';

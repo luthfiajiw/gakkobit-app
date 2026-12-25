@@ -4,11 +4,11 @@
 	import * as Card from '$lib/components/ui/card';
 	import {
 		ArrowRightIcon,
-		CheckCircle2Icon,
+		CircleCheck as CheckCircle2Icon,
 		ClockIcon,
 		SparklesIcon,
 		TrophyIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import type { Module } from '../../domain/entities/course.entity';
 	import { formatDuration } from '$lib/course-format';
 

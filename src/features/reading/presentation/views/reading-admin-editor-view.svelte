@@ -2,7 +2,11 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import { readingAdminRepository } from '$dependencies/reading.dependency';
+	import {
+	createReadingAdminUseCase,
+	previewReadingAdminUseCase,
+	updateReadingAdminUseCase
+} from '$dependencies/reading.dependency';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
@@ -31,16 +35,16 @@
 		type ReadingAdminEditorDraft
 	} from '../models/reading-admin-editor.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		LoaderCircle,
 		Plus,
 		RefreshCw,
 		Save,
 		Sparkles,
-		Trash2
-	} from 'lucide-svelte';
+		Trash as Trash2
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: AdminReadingDetail | null;
@@ -115,7 +119,7 @@
 		formError = null;
 		fieldErrors = {};
 		try {
-			const result = await readingAdminRepository.previewAdmin({
+			const result = await previewReadingAdminUseCase.exec({
 				body_raw: body,
 				token_overrides: customOverrides ?? draft.tokenOverrides
 			});
@@ -244,14 +248,14 @@
 			const isUpdate = Boolean(currentDetail);
 			const payload = buildReadingPayload(draft, isUpdate);
 			if (currentDetail) {
-				const updated = await readingAdminRepository.updateAdmin(currentDetail.id, payload);
+				const updated = await updateReadingAdminUseCase.exec(currentDetail.id, payload);
 				currentDetail = updated;
 				lastKey = `${updated.id}:${updated.version}`;
 				draft = createReadingAdminDraft(updated, updated.order_index);
 				previewAnnotation = updated.annotation;
 				savedNotice = `Bacaan “${updated.title}” berhasil disimpan (versi ${updated.version}).`;
 			} else {
-				const created = await readingAdminRepository.createAdmin(payload);
+				const created = await createReadingAdminUseCase.exec(payload);
 				await goto(resolve('/(protected)/admin/dokkai/[id]', { id: created.id }));
 			}
 		} catch (cause) {

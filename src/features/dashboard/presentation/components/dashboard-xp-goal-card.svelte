@@ -4,7 +4,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import type { ActivityTodaySummary } from '$features/activity/domain/entities/activity.entity';
-	import { CheckCircle2, Settings2, Zap } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2, Settings2, Zap } from '@lucide/svelte';
 
 	interface Props {
 		activity: ActivityTodaySummary | null;

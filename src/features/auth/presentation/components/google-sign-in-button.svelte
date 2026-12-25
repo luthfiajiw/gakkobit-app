@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import type { Pathname } from '$app/types';
 	import { env } from '$env/dynamic/public';
 	import { googleSignInUseCase } from '$dependencies/auth.dependency';
 	import { capitalizeFirst } from '$lib/utils';
 	import { onMount } from 'svelte';
 	import { DomainError } from '../../domain/entities/auth.entity';
+	import { resolveSafeRedirectPath } from '../models/auth-redirect';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import googleLogo from '$lib/assets/images/google-logo.png';
 
@@ -66,7 +69,9 @@
 		isLoading = true;
 		try {
 			const result = await googleSignInUseCase.exec({ idToken: response.credential });
-			await goto(resolve(result.data.role === 'Admin' ? '/admin' : '/dashboard'), { invalidateAll: true });
+			const redirectPath = resolveSafeRedirectPath(page.url.searchParams.get('redirectTo'));
+			const fallbackPath = result.data.role === 'Admin' ? '/admin' : '/dashboard';
+			await goto(resolve((redirectPath ?? fallbackPath) as Pathname), { invalidateAll: true });
 		} catch (err) {
 			isLoading = false;
 			onError?.(

@@ -2,8 +2,8 @@ import { expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Achievement from './achievement-view.svelte';
 
-vi.mock('../../data/repositories/achievement.repository.impl', () => ({
-	achievementRepository: { showcase: vi.fn() }
+vi.mock('$dependencies/achievement.dependency', () => ({
+	updateAchievementShowcaseUseCase: { exec: vi.fn() }
 }));
 
 it('fills the progress bar at the target without hiding the earned amount', async () => {

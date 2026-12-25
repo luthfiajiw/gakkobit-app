@@ -7,14 +7,14 @@
 	import { untrack } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { QuestionSet } from '$features/question/domain/entities/question.entity';
-	import { getAssessmentContext } from '$features/question/presentation/contexts/assessment-context';
+	import { getAssessmentContext } from '$features/question/presentation/contexts/assessment-context.svelte';
 	import { startQuestionSetAttemptUseCase } from '$dependencies/question.dependency';
 	import type { Status } from '../../domain/entities/course.entity';
 	import type { Lesson, ModuleLesson } from '../../domain/entities/lesson.entity';
 	import LessonContent from '../components/lesson-content.svelte';
 	import LessonContentSkeleton from '../components/lesson-content-skeleton.svelte';
 	import LessonSidebar from '../components/lesson-sidebar.svelte';
-	import { getCourseLearningContext } from '../contexts/course-learning-context';
+	import { getCourseLearningContext } from '../contexts/course-learning-context.svelte';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import {
 		getLessonDetailUseCase,

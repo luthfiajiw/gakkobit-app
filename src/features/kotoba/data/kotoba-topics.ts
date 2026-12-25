@@ -1,20 +1,12 @@
-export const kotobaLevels = ['N5', 'N4', 'N3', 'N2', 'N1'] as const;
-export type KotobaLevel = (typeof kotobaLevels)[number];
-export const kotobaCategories = ['Dasar', 'Populer', 'Pemula'] as const;
-export type KotobaCategory = (typeof kotobaCategories)[number];
+import type { KotobaTopic } from '../domain/entities/kotoba.entity';
 
-export interface KotobaTopic {
-	id: string;
-	level: KotobaLevel;
-	title: string;
-	description: string;
-	category: KotobaCategory;
-	vocabularyCount: number;
-	exerciseCount: number;
-	createdAt: number;
-	coverUrl?: string;
-	mediaExpiresAt?: string;
-}
+export {
+	kotobaCategories,
+	kotobaLevels,
+	type KotobaCategory,
+	type KotobaLevel,
+	type KotobaTopic
+} from '../domain/entities/kotoba.entity';
 
 // Example topics until a dedicated Kotoba API is available.
 export const exampleKotobaTopics: KotobaTopic[] = [

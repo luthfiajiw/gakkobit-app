@@ -1,6 +1,6 @@
 <script lang="ts" generics="Request, Result, Item">
 	import { onDestroy, onMount, type Snippet } from 'svelte';
-	import { Sparkles } from 'lucide-svelte';
+	import { Sparkles } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import type { Generation } from '$lib/http/ai-generation';

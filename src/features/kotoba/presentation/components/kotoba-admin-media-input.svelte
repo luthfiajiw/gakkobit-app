@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-svelte';
+	import { ImagePlus, LoaderCircle, Trash as Trash2, Upload } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import Cover from '$features/kotoba/presentation/components/kotoba-admin-cover.svelte';
 	import type { KotobaMediaKind } from '$features/kotoba/domain/entities/kotoba-api.entity';

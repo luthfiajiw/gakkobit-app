@@ -7,7 +7,9 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { srsRepository } from '$dependencies/srs.dependency';
+	import {
+	enrollSrsUseCase
+} from '$dependencies/srs.dependency';
 	import { JLPT_LEVELS, JLPT_SECTION_META } from '../../domain/entities/jlpt.entity';
 	import type {
 		WeaknessAnalysisData,
@@ -20,14 +22,14 @@
 		getAccuracyTone
 	} from '../models/jlpt-mistake.model';
 	import {
-		AlertTriangle,
+		TriangleExclamationPoint as AlertTriangle,
 		ArrowUpRight,
-		BarChart3,
-		BookMarked,
-		CheckCircle2,
+		ChartColumn as BarChart3,
+		BookBookmark as BookMarked,
+		CircleCheck as CheckCircle2,
 		Layers,
-		PlusCircle
-	} from 'lucide-svelte';
+		CirclePlus as PlusCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		analysis: WeaknessAnalysisData | null;
@@ -71,7 +73,7 @@
 		if (!rec.srs_source_id || isEnrolled(rec) || enrollingKey === key) return;
 		enrollingKey = key;
 		try {
-			await srsRepository.enroll({
+			await enrollSrsUseCase.exec({
 				source_type: rec.srs_source_type,
 				source_id: rec.srs_source_id
 			});

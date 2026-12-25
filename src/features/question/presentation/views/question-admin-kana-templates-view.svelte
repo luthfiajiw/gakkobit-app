@@ -8,7 +8,7 @@
 	import { HttpError } from '$lib/http/http-error';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import type { QuestionKanaTemplatesData } from '$features/question/presentation/models/question-admin-view.model';

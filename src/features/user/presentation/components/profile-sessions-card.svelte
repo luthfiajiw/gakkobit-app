@@ -3,7 +3,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
-	import { Laptop, Smartphone, LoaderCircle, LogOut, Clock } from 'lucide-svelte';
+	import { Laptop, Smartphone, LoaderCircle, LogOut, Clock } from '@lucide/svelte';
 	import type { ProfileSessionSummary } from '../../domain/entities/user-profile.entity';
 
 	interface Props {

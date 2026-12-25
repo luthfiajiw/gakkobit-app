@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CircleCheck } from 'lucide-svelte';
+	import { CircleCheck } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 </script>

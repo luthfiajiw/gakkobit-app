@@ -1,11 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
-import { kanjiRepository } from '$dependencies/kanji.dependency';
+import {
+	getKanjiDetailUseCase
+} from '$dependencies/kanji.dependency';
 import { HttpError } from '$lib/http/http-error';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
-		const detail = await kanjiRepository.getDetail(params.id);
+		const detail = await getKanjiDetailUseCase.exec(params.id);
 		return { detail };
 	} catch (cause) {
 		if (cause instanceof HttpError) {

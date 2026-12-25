@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
 import { KANJI_LEVELS } from '../entities/kanji.entity';
 
 const cleanList = z.array(z.string()).transform((items) => {

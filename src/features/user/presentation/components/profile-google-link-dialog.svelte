@@ -6,7 +6,7 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as InputOTP from '$lib/components/ui/input-otp/index.js';
-	import { AlertCircleIcon, LoaderCircle, CheckCircle2 } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircleIcon, LoaderCircle, CircleCheck as CheckCircle2 } from '@lucide/svelte';
 	import googleLogo from '$lib/assets/images/google-logo.png';
 	import { onDestroy } from 'svelte';
 

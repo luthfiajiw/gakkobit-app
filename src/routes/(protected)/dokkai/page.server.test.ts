@@ -4,9 +4,7 @@ import { load } from './+page.server';
 const listMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/reading.dependency', () => ({
-	readingRepository: {
-		list: listMock
-	}
+	listReadingsUseCase: { exec: listMock }
 }));
 
 function makeEvent(urlString: string, activeLevels: string[]) {

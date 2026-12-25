@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { readingRepository } from '$dependencies/reading.dependency';
+import {
+	listReadingsUseCase
+} from '$dependencies/reading.dependency';
 import type { ReadingSummary } from '$features/reading/domain/entities/reading.entity';
 import { defaultPaginationMeta, type PaginationMeta } from '$lib/models/pagination.model';
 import type { PageServerLoad } from './$types';
@@ -29,7 +31,7 @@ export const load: PageServerLoad = async ({ url, parent }) => {
 
 	if (selectedLevel) {
 		try {
-			const res = await readingRepository.list({
+			const res = await listReadingsUseCase.exec({
 				level: selectedLevel,
 				search: search || undefined,
 				page,

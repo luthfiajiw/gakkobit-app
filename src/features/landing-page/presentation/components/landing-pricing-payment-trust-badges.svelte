@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import { TRUST_BADGES } from './landing-pricing-payment.config';
-	import { ShieldCheck, Infinity as InfinityIcon, Bot } from 'lucide-svelte';
+	import { ShieldCheck, Infinity as InfinityIcon, Bot } from '@lucide/svelte';
 </script>
 
 <div class="grid grid-cols-1 gap-3 md:grid-cols-3">

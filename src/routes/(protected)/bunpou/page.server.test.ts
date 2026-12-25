@@ -4,9 +4,7 @@ import { load } from './+page.server';
 const listTopicsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/grammar.dependency', () => ({
-	grammarRepository: {
-		listTopics: listTopicsMock
-	}
+	listGrammarTopicsUseCase: { exec: listTopicsMock }
 }));
 
 function makeEvent(urlString: string, activeLevels: string[]) {

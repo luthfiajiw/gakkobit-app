@@ -66,7 +66,6 @@ export interface SignInResponse {
 		display_name: string;
 		avatar_url?: string;
 		role: 'User' | 'Admin';
-		session: AuthSession;
 	};
 }
 

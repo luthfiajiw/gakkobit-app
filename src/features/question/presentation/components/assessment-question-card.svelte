@@ -9,7 +9,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { cn } from '$lib/utils.js';
-	import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LightbulbIcon, XIcon } from 'lucide-svelte';
+	import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LightbulbIcon, XIcon } from '@lucide/svelte';
 	import WritingCanvas from './writing-canvas.svelte';
 	import {
 		isMultipleChoiceAnswerLocked,

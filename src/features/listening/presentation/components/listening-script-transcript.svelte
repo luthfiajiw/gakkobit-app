@@ -8,7 +8,7 @@
 		type SpeakingPracticeTarget
 	} from '$features/speaking/presentation/components/pronunciation-practice-dialog.svelte';
 	import { listeningTurnItemKey } from '$features/speaking/domain/entities/speaking.entity';
-	import { Eye, EyeOff, MessageSquareText, Mic } from 'lucide-svelte';
+	import { Eye, EyeOff, MessageSquareText, Mic } from '@lucide/svelte';
 
 	interface Props {
 		script: ListeningScriptTurn[];

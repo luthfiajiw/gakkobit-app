@@ -2,7 +2,7 @@ import {
 	kotobaTypes,
 	type KotobaType,
 	type KotobaVocabulary
-} from '../../data/kotoba-topic-detail';
+} from '$features/kotoba/domain/entities/kotoba.entity';
 
 export const kotobaSortValues = ['default', 'romaji', 'translation'] as const;
 export type KotobaSortOption = (typeof kotobaSortValues)[number];

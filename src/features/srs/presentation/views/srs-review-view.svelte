@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { srsRepository } from '$dependencies/srs.dependency';
+	import {
+	getSrsSessionUseCase,
+	submitSrsReviewUseCase
+} from '$dependencies/srs.dependency';
 	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -8,7 +11,7 @@
 	import { HttpError } from '$lib/http/http-error';
 	import { JapaneseSpeechPlayer } from '$lib/japanese-speech';
 	import type { SrsRating, SrsSession, SrsSummary } from '../../domain/entities/srs.entity';
-	import { tryGetSrsSummaryContext } from '../contexts/srs-summary-context';
+	import { tryGetSrsSummaryContext } from '../contexts/srs-summary-context.svelte';
 	import { resolveSrsCardSpeechText } from '../models/srs-card-dispatcher.model';
 	import {
 		applyReviewResult,
@@ -22,7 +25,7 @@
 	import SrsFlashcard from '../components/srs-flashcard.svelte';
 	import SrsRatingBar from '../components/srs-rating-bar.svelte';
 	import SrsSessionSummary from '../components/srs-session-summary.svelte';
-	import { AlertCircle, ArrowLeft, BookOpen, CheckCircle2, House, RefreshCw } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircle, ArrowLeft, BookOpen, CircleCheck as CheckCircle2, House, RefreshCw } from '@lucide/svelte';
 
 	interface Props {
 		initialSession: SrsSession;
@@ -115,7 +118,7 @@
 		const durationMs = clampDurationMs(Date.now() - cardShownAt);
 
 		try {
-			const result = await srsRepository.submitReview(
+			const result = await submitSrsReviewUseCase.exec(
 				buildSubmitSrsReviewPayload(card, rating, durationMs, pendingIdempotencyKey)
 			);
 
@@ -148,7 +151,7 @@
 		loadingNextBatch = true;
 		submitError = null;
 		try {
-			const nextSession = await srsRepository.getSession();
+			const nextSession = await getSrsSessionUseCase.exec();
 			sessionState = createReviewSessionState(nextSession);
 			resetForNextCard();
 			void srsSummaryContext?.refresh();

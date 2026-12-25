@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { ArrowLeft, LoaderCircle, Save } from 'lucide-svelte';
+	import { ArrowLeft, LoaderCircle, Save } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';

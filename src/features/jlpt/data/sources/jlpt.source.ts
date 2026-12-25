@@ -1,3 +1,4 @@
+import { createApiClient } from '$lib/http/api-client';
 import {
 	defaultPaginationMeta,
 	type PaginatedResult,
@@ -75,38 +76,23 @@ function inferMediaMime(file: File, kind?: 'image' | 'audio'): string {
 }
 
 export class JlptSource {
-	constructor(private readonly fetcher: typeof fetch) {}
+	private readonly client: ReturnType<typeof createApiClient>;
+
+	constructor(fetcher: typeof fetch) {
+		this.client = createApiClient(fetcher, {
+			credentials: 'same-origin',
+			cache: 'no-store',
+			defaultErrorMessage: 'Operasi JLPT gagal. Silakan coba lagi.',
+			networkErrorMessage: 'Gagal terhubung ke server.',
+			createError: (status, message, payload) =>
+				new JlptApiError(status, message, payload.code ?? '', payload.field_errors ?? {}),
+			isHandledError: (cause) => cause instanceof JlptApiError
+		});
+	}
 
 	private async request<T>(path: string, options: RequestInit = {}): Promise<ApiPayload<T>> {
-		try {
-			const headers = new Headers(options.headers);
-			headers.set('Accept', 'application/json');
-			if (typeof options.body === 'string' && !headers.has('Content-Type')) {
-				headers.set('Content-Type', 'application/json');
-			}
-			const response = await this.fetcher(path, {
-				...options,
-				headers,
-				credentials: 'same-origin',
-				cache: 'no-store'
-			});
-			if (response.status === 204) {
-				return { success: true, data: undefined as T };
-			}
-			const payload = (await response.json().catch(() => ({}))) as ApiPayload<T>;
-			if (!response.ok) {
-				throw new JlptApiError(
-					response.status,
-					payload?.error || payload?.message || 'Operasi JLPT gagal. Silakan coba lagi.',
-					payload?.code ?? '',
-					payload?.field_errors ?? {}
-				);
-			}
-			return payload;
-		} catch (cause) {
-			if (cause instanceof JlptApiError) throw cause;
-			throw new JlptApiError(502, 'Gagal terhubung ke server.');
-		}
+		const payload = await this.client<ApiPayload<T> | undefined>(path, options);
+		return payload ?? { success: true, data: undefined as T };
 	}
 
 	// --- Student ---

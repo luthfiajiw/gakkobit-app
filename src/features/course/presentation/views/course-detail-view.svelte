@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { ArrowLeftIcon, ArrowRightIcon, ListChecksIcon } from 'lucide-svelte';
+	import { ArrowLeftIcon, ArrowRightIcon, ListChecksIcon } from '@lucide/svelte';
 	import type { PathSummary } from '$features/belajar/domain/entities/belajar-path.entity';
 	import type { CourseDetail, Module } from '../../domain/entities/course.entity';
 	import CourseDetailActiveModuleCard from '../components/course-detail-active-module-card.svelte';
@@ -11,7 +11,7 @@
 	import CourseDetailModuleList from '../components/course-detail-module-list.svelte';
 	import CourseDetailMotivationBanner from '../components/course-detail-motivation-banner.svelte';
 	import CourseDetailProgressCard from '../components/course-detail-progress-card.svelte';
-	import { getCourseLearningContext } from '../contexts/course-learning-context';
+	import { getCourseLearningContext } from '../contexts/course-learning-context.svelte';
 	import { updateModuleProgressUseCase } from '$dependencies/course.dependency';
 
 	interface Props {

@@ -1,6 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { kotobaRepository } from '$dependencies/kotoba.dependency';
+import {
+	getKotobaTopicDetailUseCase
+} from '$dependencies/kotoba.dependency';
 import { KotobaError } from '../../domain/entities/kotoba-api.entity';
 import { topicDetail } from '../models/kotoba-api.model';
 
@@ -15,5 +17,5 @@ export async function kotobaLoad<T>(operation: () => Promise<T>): Promise<T> {
 	}
 }
 export async function loadKotobaDetail(id: string) {
-	return kotobaLoad(async () => ({ topic: topicDetail(await kotobaRepository.detail(id, false)) }));
+	return kotobaLoad(async () => ({ topic: topicDetail(await getKotobaTopicDetailUseCase.exec(id, false)) }));
 }

@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { listeningRepository } from '$dependencies/listening.dependency';
+	import {
+		answerListeningPracticeItemUseCase,
+		getListeningAttemptDetailUseCase,
+		getListeningSetOverviewUseCase,
+		listListeningSetsUseCase,
+		startListeningAttemptUseCase,
+		submitListeningAttemptUseCase
+	} from '$dependencies/listening.dependency';
 	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -26,29 +33,39 @@
 		shouldShowPromptBefore
 	} from '../models/listening-player.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		GraduationCap,
 		Headphones,
 		ListChecks,
-		Loader2,
+		LoaderCircle as Loader2,
 		Lock,
 		RotateCcw,
 		Send,
 		Sparkles,
 		Trophy,
-		XCircle
-	} from 'lucide-svelte';
+		CircleX as XCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		overview: StudentListeningSetOverview;
 		repository?: ListeningRepository;
 	}
 
-	let { overview, repository = listeningRepository }: Props = $props();
+	const defaultListeningRepository: ListeningRepository = {
+		listSets: (query) => listListeningSetsUseCase.exec(query),
+		getSetOverview: (id) => getListeningSetOverviewUseCase.exec(id),
+		startAttempt: (setId, payload) => startListeningAttemptUseCase.exec(setId, payload),
+		answerPracticeItem: (attemptId, payload) =>
+			answerListeningPracticeItemUseCase.exec(attemptId, payload),
+		submitAttempt: (attemptId, payload) => submitListeningAttemptUseCase.exec(attemptId, payload),
+		getAttemptDetail: (attemptId) => getListeningAttemptDetailUseCase.exec(attemptId)
+	};
+
+	let { overview, repository = defaultListeningRepository }: Props = $props();
 
 	let stage = $state<'overview' | 'active' | 'review'>('overview');
 	let startingMode = $state<ListeningAttemptMode | null>(null);

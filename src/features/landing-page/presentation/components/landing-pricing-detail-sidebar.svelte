@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
-	import { LockOpen, ShoppingCart, PlayCircle, ShieldCheck, CheckCircle2, Loader2 } from 'lucide-svelte';
+	import { LockOpen, ShoppingCart, CirclePlay as PlayCircle, ShieldCheck, CircleCheck as CheckCircle2, LoaderCircle as Loader2 } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import { formatRupiah } from '../utils/landing-pricing-format';
 

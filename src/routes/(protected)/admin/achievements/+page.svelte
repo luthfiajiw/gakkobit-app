@@ -3,9 +3,9 @@
 	import { invalidateAll } from '$app/navigation';
 	import { DataTable, type DataTableColumnDef } from '$lib/components/data-table';
 	import { Button } from '$lib/components/ui/button';
+	import { updateAchievementAdminTargetsUseCase } from '$dependencies/achievement.dependency';
 	import type { Achievement } from '$features/achievement/domain/entities/achievement.entity';
 	import AchievementAdminEdit from '$features/achievement/presentation/components/achievement-admin-edit.svelte';
-	import { achievementAdminRepository } from '$features/achievement/data/repositories/achievement-admin.repository.impl';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,7 +32,7 @@
 		saving = true;
 		message = '';
 		try {
-			await achievementAdminRepository.targets(selected.code, targets.map(Number), reason);
+			await updateAchievementAdminTargetsUseCase.exec(selected.code, targets.map(Number), reason);
 			selected = null;
 			message = 'Target baru disimpan.';
 			await invalidateAll();

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema } from '$lib/server/validation';
+import { resourceIdSchema } from '$lib/validation/schema-primitives';
 import { GRAMMAR_LEVELS } from '../entities/grammar.entity';
 
 function cleanTrimmedList(items: string[], dedup: boolean): string[] {

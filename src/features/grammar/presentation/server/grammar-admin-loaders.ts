@@ -1,5 +1,10 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
-import { grammarAdminRepository } from '$dependencies/grammar.dependency';
+import {
+	getGrammarAdminPointUseCase,
+	getGrammarAdminTopicUseCase,
+	listGrammarAdminPointsUseCase,
+	listGrammarAdminTopicsUseCase
+} from '$dependencies/grammar.dependency';
 import { HttpError } from '$lib/http/http-error';
 import { parsePaginationParams } from '$lib/models/pagination.model';
 
@@ -29,14 +34,14 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 	return grammarAdminLoad(async () => {
 		if (tab === 'points') {
 			const [pointsResult, selectedTopic] = await Promise.all([
-				grammarAdminRepository.listAdminPoints({
+				listGrammarAdminPointsUseCase.exec({
 					...params,
 					level,
 					topic_id: topicId,
 					status
 				}),
 				topicId
-					? grammarAdminRepository.getAdminTopic(topicId).catch((cause) => {
+					? getGrammarAdminTopicUseCase.exec(topicId).catch((cause) => {
 							if (cause instanceof HttpError && (cause.status === 400 || cause.status === 404))
 								return null;
 							throw cause;
@@ -53,7 +58,7 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 			};
 		}
 
-		const topicsResult = await grammarAdminRepository.listAdminTopics({
+		const topicsResult = await listGrammarAdminTopicsUseCase.exec({
 			...params,
 			level,
 			status
@@ -72,7 +77,7 @@ export function loadGrammarAdminIndex(event: ServerLoadEvent) {
 export function loadGrammarAdminTopicEditor(id: string) {
 	return grammarAdminLoad(async () => {
 		if (id === 'new') {
-			const list = await grammarAdminRepository.listAdminTopics({
+			const list = await listGrammarAdminTopicsUseCase.exec({
 				limit: 100,
 				page: 1,
 				status: 'all'
@@ -80,13 +85,13 @@ export function loadGrammarAdminTopicEditor(id: string) {
 			const nextOrder = Math.max(0, ...list.items.map((item) => item.order_index)) + 1;
 			return { topic: null, nextOrder };
 		}
-		const topic = await grammarAdminRepository.getAdminTopic(id);
+		const topic = await getGrammarAdminTopicUseCase.exec(id);
 		return { topic, nextOrder: topic.order_index };
 	});
 }
 
 export function loadGrammarAdminPointEditor(id: string) {
 	return grammarAdminLoad(async () => {
-		return { point: id === 'new' ? null : await grammarAdminRepository.getAdminPoint(id) };
+		return { point: id === 'new' ? null : await getGrammarAdminPointUseCase.exec(id) };
 	});
 }

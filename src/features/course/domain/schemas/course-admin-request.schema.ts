@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema, uniqueIds } from '$lib/server/validation';
+import { resourceIdSchema, uniqueIds } from '$lib/validation/schema-primitives';
 import { integer, title, slug, mediaUrl } from '$lib/content-validation';
 import type { CourseAdminContentKind } from '../entities/course-admin.entity';
 const prerequisiteIds = z

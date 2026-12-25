@@ -19,7 +19,7 @@
 	import LessonEditor from '$features/course/presentation/components/course-lesson-editor.svelte';
 	import ActivityEditor from './course-activity-editor.svelte';
 	import { courseAdminContentPayload } from '$features/course/domain/course-admin-content-policy';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';
 	import ManagementAsyncSelect from '$lib/components/management-async-select.svelte';
 	import {

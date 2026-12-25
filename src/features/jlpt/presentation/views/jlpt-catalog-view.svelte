@@ -12,16 +12,16 @@
 	import {
 		ArrowRight,
 		Award,
-		BarChart3,
-		BookMarked,
-		CheckCircle2,
+		ChartColumn as BarChart3,
+		BookBookmark as BookMarked,
+		CircleCheck as CheckCircle2,
 		Clock,
 		Compass,
 		Lock,
 		Play,
 		Sparkles,
 		Timer
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: JlptStudentPackageSummary[];

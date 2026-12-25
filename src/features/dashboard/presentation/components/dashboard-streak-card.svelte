@@ -5,7 +5,7 @@
 	import { cn } from '$lib/utils.js';
 	import streakOffImg from '$lib/assets/images/streak-off.png';
 	import streakOnImg from '$lib/assets/images/streak-on.png';
-	import { AlertTriangle, CheckCircle2, Snowflake, Trophy } from 'lucide-svelte';
+	import { TriangleExclamationPoint as AlertTriangle, CircleCheck as CheckCircle2, Snowflake, Trophy } from '@lucide/svelte';
 
 	interface Props {
 		activity: ActivityTodaySummary | null;

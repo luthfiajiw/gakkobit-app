@@ -4,13 +4,13 @@
 	import type { SrsReviewSessionState } from '../models/srs-review-session.model';
 	import {
 		ArrowRight,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Flame,
 		House,
 		LoaderCircle,
 		RotateCw,
 		Zap
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		sessionState: SrsReviewSessionState;

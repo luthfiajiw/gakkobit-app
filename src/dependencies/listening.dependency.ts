@@ -7,15 +7,44 @@ import type {
 } from '$features/listening/domain/entities/listening.entity';
 import { ListeningSource } from '$features/listening/data/sources/listening.source';
 import { ListeningRepositoryImpl } from '$features/listening/data/repositories/listening.repository.impl';
-import type {
-	ListeningAdminRepository,
-	ListeningRepository
-} from '$features/listening/domain/repositories/listening.repository';
+import {
+	AnswerListeningPracticeItemUseCase,
+	CreateListeningAdminSetUseCase,
+	DeleteListeningAdminSetUseCase,
+	GetListeningAdminSetUseCase,
+	GetListeningAttemptDetailUseCase,
+	GetListeningSetOverviewUseCase,
+	ListListeningAdminSetsUseCase,
+	ListListeningAdminVoicesUseCase,
+	ListListeningSetsUseCase,
+	RenderListeningAdminSetAudioUseCase,
+	StartListeningAttemptUseCase,
+	SubmitListeningAttemptUseCase,
+	UpdateListeningAdminSetUseCase,
+	UploadListeningAdminMediaUseCase
+} from '$features/listening/domain/usecases/listening.usecase';
 
 const repository = new ListeningRepositoryImpl(new ListeningSource(requestFetch));
 
-export const listeningRepository: ListeningRepository = repository;
-export const listeningAdminRepository: ListeningAdminRepository = repository;
+export const listListeningSetsUseCase = new ListListeningSetsUseCase(repository);
+export const getListeningSetOverviewUseCase = new GetListeningSetOverviewUseCase(repository);
+export const startListeningAttemptUseCase = new StartListeningAttemptUseCase(repository);
+export const answerListeningPracticeItemUseCase = new AnswerListeningPracticeItemUseCase(
+	repository
+);
+export const submitListeningAttemptUseCase = new SubmitListeningAttemptUseCase(repository);
+export const getListeningAttemptDetailUseCase = new GetListeningAttemptDetailUseCase(repository);
+
+export const listListeningAdminVoicesUseCase = new ListListeningAdminVoicesUseCase(repository);
+export const uploadListeningAdminMediaUseCase = new UploadListeningAdminMediaUseCase(repository);
+export const listListeningAdminSetsUseCase = new ListListeningAdminSetsUseCase(repository);
+export const getListeningAdminSetUseCase = new GetListeningAdminSetUseCase(repository);
+export const createListeningAdminSetUseCase = new CreateListeningAdminSetUseCase(repository);
+export const updateListeningAdminSetUseCase = new UpdateListeningAdminSetUseCase(repository);
+export const deleteListeningAdminSetUseCase = new DeleteListeningAdminSetUseCase(repository);
+export const renderListeningAdminSetAudioUseCase = new RenderListeningAdminSetAudioUseCase(
+	repository
+);
 
 export interface ListeningGenerationRequest {
 	level: ListeningLevel;

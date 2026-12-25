@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { signOutClient } from '$features/auth/presentation/models/auth-client-signout';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
@@ -7,23 +7,23 @@
 		User as UserIcon,
 		Shield,
 		SlidersHorizontal,
-		History,
+		RotateCcwClock as History,
 		LoaderCircle,
 		LogOut
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	let isSigningOut = $state(false);
+	let signOutError = $state(false);
 
 	async function handleSignOut() {
 		if (isSigningOut) return;
 		isSigningOut = true;
+		signOutError = false;
 		try {
-			const res = await fetch('/api/auth/signout', { method: 'POST' });
-			if (res.ok) {
-				window.location.replace(resolve('/signin'));
+			const ok = await signOutClient();
+			if (!ok) {
+				signOutError = true;
 			}
-		} catch {
-			window.location.replace(resolve('/signin'));
 		} finally {
 			isSigningOut = false;
 		}
@@ -122,7 +122,7 @@
 					<LogOut class="size-4" />
 				{/if}
 			</span>
-			<span>{isSigningOut ? 'Keluar...' : 'Keluar'}</span>
+			<span>{isSigningOut ? 'Keluar...' : signOutError ? 'Gagal keluar. Coba lagi.' : 'Keluar'}</span>
 		</button>
 	</Card.Root>
 </aside>

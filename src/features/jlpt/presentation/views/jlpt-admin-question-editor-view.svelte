@@ -8,6 +8,7 @@
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { aiDifficulty } from '$lib/http/ai-generation';
+	import { sanitizeHtml } from '$lib/utils/sanitize-html';
 	import ManagementAsyncSelect, {
 		type AsyncSelectOption
 	} from '$lib/components/management-async-select.svelte';
@@ -21,11 +22,17 @@
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import {
-		generateJlpt,
-		jlptAdminRepository,
-		type JlptGenerationDraft,
-		type JlptGenerationRequest
-	} from '$dependencies/jlpt.dependency';
+	generateJlpt,
+	type JlptGenerationDraft,
+	type JlptGenerationRequest,
+	createJlptAdminQuestionUseCase,
+	getJlptAdminQuestionUseCase,
+	listJlptAdminStimulusGroupsUseCase,
+	listJlptAdminVoicesUseCase,
+	renderJlptAdminQuestionAudioUseCase,
+	updateJlptAdminQuestionUseCase,
+	uploadJlptAdminMediaUseCase
+} from '$dependencies/jlpt.dependency';
 	import {
 		JLPT_DEFAULT_AUDIO_PAUSE_SEC,
 		JLPT_LEVELS,
@@ -55,7 +62,7 @@
 	} from '../models/jlpt-admin.model';
 	import JlptNarabekaeDisplay from '../components/jlpt-narabekae-display.svelte';
 	import JlptTtsScriptEditor from '../components/jlpt-tts-script-editor.svelte';
-	import { ArrowLeft, Save, Upload, X } from 'lucide-svelte';
+	import { ArrowLeft, Save, Upload, X } from '@lucide/svelte';
 
 	interface Props {
 		detail: JlptAdminQuestionDetail | null;
@@ -63,7 +70,7 @@
 	}
 
 	let { detail, stimulusTitle }: Props = $props();
-	const searchVoices = createListeningVoiceSearch(() => jlptAdminRepository.listVoices());
+	const searchVoices = createListeningVoiceSearch(() => listJlptAdminVoicesUseCase.exec());
 	const aiDifficultyOptions = [...aiDifficulty];
 	const sectionOptions = JLPT_SECTIONS.map((value) => ({
 		value,
@@ -266,7 +273,7 @@
 
 	async function searchStimulusGroups(search: string) {
 		if (level === 'KANA') return [];
-		const { items } = await jlptAdminRepository.listStimulusGroups({
+		const { items } = await listJlptAdminStimulusGroupsUseCase.exec({
 			search,
 			level,
 			section,
@@ -294,7 +301,7 @@
 		}
 		uploadingImage = true;
 		try {
-			const media = await jlptAdminRepository.uploadMedia(file, 'image');
+			const media = await uploadJlptAdminMediaUseCase.exec(file, 'image');
 			imageMediaId = media.id;
 			imageUrl = media.url;
 			toast.success('Gambar soal berhasil diunggah.');
@@ -316,7 +323,7 @@
 			return;
 		}
 		try {
-			const media = await jlptAdminRepository.uploadMedia(file, 'image');
+			const media = await uploadJlptAdminMediaUseCase.exec(file, 'image');
 			options = options.map((opt, idx) =>
 				idx === optIndex ? { ...opt, image_media_id: media.id, image_url: media.url } : opt
 			);
@@ -363,8 +370,8 @@
 			};
 
 			const saved = currentId
-				? await jlptAdminRepository.updateQuestion(currentId, payload)
-				: await jlptAdminRepository.createQuestion(payload);
+				? await updateJlptAdminQuestionUseCase.exec(currentId, payload)
+				: await createJlptAdminQuestionUseCase.exec(payload);
 
 			currentId = saved.id;
 			aiDraftNeedsSave = false;
@@ -397,8 +404,8 @@
 		}
 		renderingAudio = true;
 		try {
-			const res = await jlptAdminRepository.renderQuestionAudio(currentId);
-			const refreshed = await jlptAdminRepository.getQuestion(currentId);
+			const res = await renderJlptAdminQuestionAudioUseCase.exec(currentId);
+			const refreshed = await getJlptAdminQuestionUseCase.exec(currentId);
 			version = refreshed.version;
 			audioMediaId = refreshed.audio_media_id ?? null;
 			audioUrl = refreshed.audio_url ?? res.audio_url ?? '';
@@ -472,7 +479,8 @@
 				{#snippet itemPreview(candidate: JlptGenerationDraft)}
 					{@const q = candidate.question}
 					<p class="font-medium" lang="ja">{q.prompt_text}</p>
-					<div>{@html q.prompt_html}</div>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<div>{@html sanitizeHtml(q.prompt_html)}</div>
 					{#if q.narabekae_slots}
 						<JlptNarabekaeDisplay slots={q.narabekae_slots} />
 					{/if}
@@ -488,7 +496,8 @@
 							</li>
 						{/each}
 					</ol>
-					<div>{@html q.explanation_html}</div>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<div>{@html sanitizeHtml(q.explanation_html)}</div>
 					<p>
 						Tinjau kesulitan ({aiDifficulty.find((option) => option.value === candidate.difficulty)
 							?.label}): {candidate.difficulty_rationale}

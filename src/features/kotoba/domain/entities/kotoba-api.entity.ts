@@ -1,5 +1,4 @@
-import type { KotobaCategory, KotobaLevel } from '../../data/kotoba-topics';
-import type { KotobaVocabulary } from '../../data/kotoba-topic-detail';
+import type { KotobaCategory, KotobaLevel, KotobaVocabulary } from './kotoba.entity';
 
 export type KotobaMediaKind = 'cover';
 

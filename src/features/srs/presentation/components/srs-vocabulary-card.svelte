@@ -2,11 +2,11 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { kotobaTypeLabels, type KotobaType } from '$features/kotoba/data/kotoba-topic-detail';
+	import { kotobaTypeLabels, type KotobaType } from '$features/kotoba/domain/entities/kotoba.entity';
 	import { kotobaTypeBadgeClasses } from '$features/kotoba/presentation/models/kotoba-vocabulary.model';
 	import type { SrsSessionCard } from '../../domain/entities/srs.entity';
 	import { cn } from '$lib/utils.js';
-	import { Eye, Sparkles, Square, Volume2 } from 'lucide-svelte';
+	import { Eye, Sparkles, Square, Volume2 } from '@lucide/svelte';
 
 	interface Props {
 		card: SrsSessionCard;

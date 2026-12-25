@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { ChevronDown, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-svelte';
+	import { ChevronDown, ChevronUp, Copy, GripVertical, Plus, Trash as Trash2 } from '@lucide/svelte';
 	import { dragHandle } from 'svelte-dnd-action';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
-	import { kotobaTypeLabels, kotobaTypes } from '$features/kotoba/data/kotoba-topic-detail';
+	import { kotobaTypeLabels, kotobaTypes } from '$features/kotoba/domain/entities/kotoba.entity';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import {
 		kotobaAdminWholeWordFurigana,

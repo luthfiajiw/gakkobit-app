@@ -10,7 +10,7 @@
 		type AudioPlaybackStatus,
 		type ListeningPlaybackRate
 	} from '../models/listening-player.model';
-	import { Lock, Pause, Play, RotateCcw, Volume2 } from 'lucide-svelte';
+	import { Lock, Pause, Play, RotateCcw, Volume2 } from '@lucide/svelte';
 
 	interface Props {
 		src?: string;

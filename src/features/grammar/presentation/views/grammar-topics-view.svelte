@@ -3,8 +3,10 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { srsRepository } from '$dependencies/srs.dependency';
-	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import {
+	enrollSrsUseCase
+} from '$dependencies/srs.dependency';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -12,15 +14,15 @@
 	import { HttpError } from '$lib/http/http-error';
 	import type { GrammarTopicSummary } from '../../domain/entities/grammar.entity';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
 		ArrowRight,
 		BookText,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Layers,
 		LoaderCircle,
 		Search
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		topics: GrammarTopicSummary[];
@@ -74,7 +76,7 @@
 		enrollNotice = null;
 
 		try {
-			const status = await srsRepository.enroll({
+			const status = await enrollSrsUseCase.exec({
 				source_type: 'grammar_topic',
 				source_id: topic.id
 			});

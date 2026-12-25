@@ -3,14 +3,14 @@
 	import type { PricingPaymentSummary } from '../../domain/entities/landing-pricing-payment.entity';
 	import { formatRupiah } from '../utils/landing-pricing-format';
 	import {
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		Lock,
 		ShieldCheck,
 		Headset,
 		Tag,
 		X,
 		LoaderCircleIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';

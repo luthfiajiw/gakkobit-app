@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { kotobaRepository } from '$dependencies/kotoba.dependency';
+	import {
+		getKotobaTopicDetailUseCase,
+		saveKotobaTopicUseCase,
+		uploadKotobaMediaUseCase
+	} from '$dependencies/kotoba.dependency';
 	import { KotobaError } from '$features/kotoba/domain/entities/kotoba-api.entity';
 	import { mediaNeedsRefresh } from '$features/kotoba/presentation/models/kotoba-api.model';
 	import {
@@ -20,14 +24,14 @@
 		TRIGGERS,
 		type DndEvent
 	} from 'svelte-dnd-action';
-	import { ArrowLeft } from 'lucide-svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Checkbox } from '$lib/components/ui/checkbox';
 	import * as Card from '$lib/components/ui/card';
-	import { kotobaLevels } from '$features/kotoba/data/kotoba-topics';
+	import { kotobaLevels } from '$features/kotoba/domain/entities/kotoba.entity';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import Cover from '$features/kotoba/presentation/components/kotoba-admin-cover.svelte';
@@ -35,7 +39,7 @@
 	import VocabularyEditor from '$features/kotoba/presentation/components/kotoba-admin-vocabulary-editor.svelte';
 	import KotobaAIGenerator from '../components/kotoba-ai-generator.svelte';
 	import type { KotobaGenerationRequest, KotobaGenerationResult } from '../../domain/entities/kotoba-ai.entity';
-	import type { KotobaLevel } from '../../data/kotoba-topics';
+	import type { KotobaLevel } from '$features/kotoba/domain/entities/kotoba.entity';
 	import { getKotobaAdminState } from '$features/kotoba/presentation/contexts/kotoba-admin-context.svelte';
 	import {
 		cloneKotobaAdminTopic,
@@ -126,7 +130,7 @@
 			if (id === 'new' || saving || refreshing || !mediaNeedsRefresh(item.mediaExpiresAt)) return;
 			refreshing = true;
 			try {
-				const fresh = kotobaAdminTopic(await kotobaRepository.detail(id, true));
+				const fresh = kotobaAdminTopic(await getKotobaTopicDetailUseCase.exec(id, true));
 				if (!disposed) refreshKotobaAdminMedia(item, fresh);
 			} catch {
 				if (!disposed) message = 'Media belum dapat diperbarui. Coba lagi sebentar.';
@@ -174,7 +178,10 @@
 		saving = true;
 		try {
 			const saved = await saveKotobaAdminTopic(
-				kotobaRepository,
+				{
+					save: (id, input) => saveKotobaTopicUseCase.exec(id, input),
+					upload: (kind, file) => uploadKotobaMediaUseCase.exec(kind, file)
+				},
 				item,
 				(value) => (progress = value)
 			);

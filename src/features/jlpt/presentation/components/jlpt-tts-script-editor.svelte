@@ -3,7 +3,9 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { jlptAdminRepository } from '$dependencies/jlpt.dependency';
+	import {
+	uploadJlptAdminMediaUseCase
+} from '$dependencies/jlpt.dependency';
 	import ListeningAdminVoiceSelect from '$features/listening/presentation/components/listening-admin-voice-select.svelte';
 	import type { AsyncSelectOption } from '$lib/components/management-async-select.svelte';
 	import {
@@ -12,7 +14,7 @@
 		type JlptScriptTurn
 	} from '../../domain/entities/jlpt.entity';
 	import { createDefaultScriptTurn } from '../models/jlpt-admin.model';
-	import { Plus, Sparkles, Trash2, Upload, Volume2 } from 'lucide-svelte';
+	import { Plus, Sparkles, Trash as Trash2, Upload, Volume2 } from '@lucide/svelte';
 
 	interface Props {
 		turns: JlptScriptTurn[];
@@ -64,7 +66,7 @@
 		}
 		uploading = true;
 		try {
-			const media = await jlptAdminRepository.uploadMedia(file, 'audio');
+			const media = await uploadJlptAdminMediaUseCase.exec(file, 'audio');
 			onAudioUploaded?.(media.id, media.url);
 		} catch (cause) {
 			uploadError = cause instanceof Error ? cause.message : 'Gagal mengunggah berkas MP3.';

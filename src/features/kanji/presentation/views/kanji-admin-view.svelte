@@ -10,7 +10,7 @@
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import { KANJI_LEVELS, type AdminKanjiSummary } from '../../domain/entities/kanji.entity';
 	import { createKanjiAdminColumns } from '../components/kanji-admin-columns';
-	import { BookMarked } from 'lucide-svelte';
+	import { BookBookmark as BookMarked } from '@lucide/svelte';
 
 	interface Props {
 		items: AdminKanjiSummary[];

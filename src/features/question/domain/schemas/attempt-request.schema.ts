@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resourceIdSchema, uniqueIds } from '$lib/server/validation';
+import { resourceIdSchema, uniqueIds } from '$lib/validation/schema-primitives';
 
 export const strokeInputSchema = z
 	.array(z.array(z.object({ x: z.number(), y: z.number() })))

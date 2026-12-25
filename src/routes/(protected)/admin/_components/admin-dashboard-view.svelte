@@ -3,7 +3,7 @@
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { BookOpen, Layers, FileText, ClipboardCheck, ArrowUpRight, Plus } from 'lucide-svelte';
+	import { BookOpen, Layers, FileText, ClipboardCheck, ArrowUpRight, Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import type { CourseAdminDashboardData } from '$features/course/presentation/models/course-admin-view.model';

@@ -13,9 +13,10 @@ Rules:
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
 
-## Frontend module conventions
+## Frontend module conventions & architecture rules
 
-Follow [the frontend module conventions](docs/frontend-module-conventions.md) for domain ownership, administrative capabilities, dependency composition and naming. Preserve existing feature layers; do not recreate a central admin feature or cross-domain write dispatcher.
+- Follow [the frontend module conventions](docs/frontend-module-conventions.md) for domain ownership, administrative capabilities, dependency composition and naming. Preserve existing feature layers; do not recreate a central admin feature or cross-domain write dispatcher.
+- Follow [the frontend architecture & code quality rules](docs/frontend-architecture-rules.md) strictly for Clean Architecture (mandatory UseCase class per repository operation, `#request-fetch` DI without exporting raw repositories), unified HTTP client (`$lib/http/api-client.ts`), BFF auth & `{@html}` sanitization, scoped `.svelte.ts` contexts, and `@lucide/svelte` icon usage.
 
 ## Multi-repo & swarm boundaries
 

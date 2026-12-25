@@ -8,7 +8,7 @@
 	import { manageCourseAdminContentUseCase } from '$dependencies/course.dependency';
 	import type { CourseAdminRecord } from '$features/course/domain/entities/course-admin.entity';
 	import { HttpError } from '$lib/http/http-error';
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { DataTable } from '$lib/components/data-table';

@@ -1,3 +1,5 @@
+import { HttpError } from '$lib/http/http-error';
+
 export interface GenerationMeta {
 	requested_count: number;
 	generated_count: number;
@@ -28,15 +30,24 @@ export async function requestGeneration<T>(
 	input: object,
 	signal: AbortSignal
 ): Promise<Generation<T>> {
-	const response = await fetcher(path, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(input),
-		signal
-	});
+	let response: Response;
+	try {
+		response = await fetcher(path, {
+			method: 'POST',
+			headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+			body: JSON.stringify(input),
+			signal
+		});
+	} catch (cause) {
+		if (cause instanceof Error && cause.name === 'AbortError') throw cause;
+		throw new HttpError(502, 'Gagal terhubung ke server.');
+	}
 	const payload = await response.json().catch(() => null);
 	if (!response.ok || !payload?.success || !payload.data || !payload.meta) {
-		throw new Error(payload?.error || 'Generasi AI gagal. Silakan coba lagi.');
+		throw new HttpError(
+			response.ok ? 502 : response.status,
+			payload?.error || 'Generasi AI gagal. Silakan coba lagi.'
+		);
 	}
 	return payload;
 }

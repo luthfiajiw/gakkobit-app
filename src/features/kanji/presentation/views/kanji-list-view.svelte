@@ -3,8 +3,10 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { srsRepository } from '$dependencies/srs.dependency';
-	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context';
+	import {
+	enrollSrsUseCase
+} from '$dependencies/srs.dependency';
+	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
@@ -14,11 +16,11 @@
 	import type { KanjiSet, KanjiSummary } from '../../domain/entities/kanji.entity';
 	import KanjiLicenseAttribution from '../components/kanji-license-attribution.svelte';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowLeft,
 		ArrowRight,
 		BookOpen,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
 		Layers,
@@ -26,7 +28,7 @@
 		PenTool,
 		Search,
 		Sparkles
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		items: KanjiSummary[];
@@ -101,7 +103,7 @@
 		enrollNotice = null;
 
 		try {
-			const status = await srsRepository.enroll({
+			const status = await enrollSrsUseCase.exec({
 				source_type: 'kanji_set',
 				source_id: targetSet.set_id
 			});

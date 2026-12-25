@@ -4,7 +4,7 @@
 	import type { Pathname } from '$app/types';
 	import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import { ArrowLeftIcon, CircleQuestionMarkIcon, TargetIcon } from 'lucide-svelte';
+	import { ArrowLeftIcon, CircleQuestionMarkIcon, TargetIcon } from '@lucide/svelte';
 
 	interface Props {
 		title: QuestionSet['title'];

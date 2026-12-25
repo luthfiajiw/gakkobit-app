@@ -3,7 +3,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { JlptAttemptResultSummary, JlptLevel } from '../../domain/entities/jlpt.entity';
 	import { formatAttemptDate } from '../models/jlpt-exam.model';
-	import { Award, CheckCircle2, Info, Repeat, Sparkles, XCircle } from 'lucide-svelte';
+	import { Award, CircleCheck as CheckCircle2, Info, Repeat, Sparkles, CircleX as XCircle } from '@lucide/svelte';
 
 	interface Props {
 		level: JlptLevel;

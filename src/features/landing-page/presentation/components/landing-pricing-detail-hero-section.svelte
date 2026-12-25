@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
-	import { ArrowLeft, Zap, Infinity as InfinityIcon, CheckCircle } from 'lucide-svelte';
+	import { ArrowLeft, Zap, Infinity as InfinityIcon, CircleCheckBig as CheckCircle } from '@lucide/svelte';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 
 	interface Props {

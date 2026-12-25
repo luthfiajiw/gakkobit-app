@@ -6,6 +6,7 @@ import {
 	type KotobaTopicRecord
 } from '../../domain/entities/kotoba-api.entity';
 import type { KotobaRepository } from '../../domain/repositories/kotoba.repository';
+import { createApiClient } from '$lib/http/api-client';
 import {
 	defaultPaginationMeta,
 	type PaginatedResult,
@@ -14,7 +15,23 @@ import {
 } from '$lib/models/pagination.model';
 
 export class KotobaRepositoryImpl implements KotobaRepository {
-	constructor(private readonly fetcher: typeof fetch) {}
+	private readonly client: ReturnType<typeof createApiClient>;
+
+	constructor(fetcher: typeof fetch) {
+		this.client = createApiClient(fetcher, {
+			basePath: '/api/v1/',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			defaultErrorMessage: 'Operasi Kotoba gagal. Silakan coba lagi.',
+			networkErrorMessage: 'Gagal terhubung ke server. Silakan coba lagi.',
+			requireSuccessFlag: true,
+			invalidResponseMessage: 'Respons server Kotoba tidak valid.',
+			createError: (status, message, payload) =>
+				new KotobaError(status, message, payload.field_errors ?? {}),
+			isHandledError: (cause) => cause instanceof KotobaError
+		});
+	}
+
 	private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
 		const res = await this.requestWithMeta<T>(path, options);
 		return res.data;
@@ -24,29 +41,11 @@ export class KotobaRepositoryImpl implements KotobaRepository {
 		path: string,
 		options: RequestInit = {}
 	): Promise<{ data: T; meta?: PaginationMeta }> {
-		try {
-			const headers = new Headers(options.headers);
-			headers.set('Accept', 'application/json');
-			if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
-			const response = await this.fetcher(`/api/v1/${path}`, {
-				...options,
-				headers,
-				credentials: 'same-origin',
-				cache: 'no-store'
-			});
-			const result = await response.json().catch(() => ({}));
-			if (!response.ok)
-				throw new KotobaError(
-					response.status,
-					result.error || 'Operasi Kotoba gagal. Silakan coba lagi.',
-					result.field_errors || {}
-				);
-			if (!result.success) throw new KotobaError(502, 'Respons server Kotoba tidak valid.');
-			return { data: result.data as T, meta: result.meta };
-		} catch (cause) {
-			if (cause instanceof KotobaError) throw cause;
-			throw new KotobaError(502, 'Gagal terhubung ke server. Silakan coba lagi.');
-		}
+		const result = await this.client<{ success: boolean; data: T; meta?: PaginationMeta }>(
+			path,
+			options
+		);
+		return { data: result.data, meta: result.meta };
 	}
 
 	async listPaginated(

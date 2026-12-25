@@ -4,9 +4,7 @@ import { load } from './+page.server';
 const listSetsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/listening.dependency', () => ({
-	listeningRepository: {
-		listSets: listSetsMock
-	}
+	listListeningSetsUseCase: { exec: listSetsMock }
 }));
 
 function makeEvent(urlString: string, activeLevels: string[]) {

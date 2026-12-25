@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { QuestionSet } from '$features/question/domain/entities/question.entity';
-	import { setAssessmentContext } from '$features/question/presentation/contexts/assessment-context';
+	import { setAssessmentContext } from '$features/question/presentation/contexts/assessment-context.svelte';
 	import type { ModuleLesson } from '../../domain/entities/lesson.entity';
 	import {
 		setCourseLearningContext,
 		type CourseLearningContext
-	} from '../contexts/course-learning-context';
+	} from '../contexts/course-learning-context.svelte';
 	import LessonView from './lesson-view.svelte';
 
 	interface Props {

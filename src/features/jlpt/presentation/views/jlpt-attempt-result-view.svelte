@@ -15,13 +15,13 @@
 	import JlptStimulusPanel from '../components/jlpt-stimulus-panel.svelte';
 	import {
 		ArrowLeft,
-		BarChart3,
-		BookMarked,
-		CheckCircle2,
+		ChartColumn as BarChart3,
+		BookBookmark as BookMarked,
+		CircleCheck as CheckCircle2,
 		RotateCcw,
 		Volume2,
-		XCircle
-	} from 'lucide-svelte';
+		CircleX as XCircle
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: JlptAttemptDetailData;

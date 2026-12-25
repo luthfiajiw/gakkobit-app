@@ -445,10 +445,16 @@ try {
 	assert.equal(await state(), null, 'Invalid refresh clears the browser session');
 	await page.goto(`${origin}/courses`, { waitUntil: 'networkidle' });
 	assert.equal(new URL(page.url()).pathname, '/signin');
-	// Public one-click unsubscribe works without authentication and never forwards credentials.
+	// Public unsubscribe requires explicit POST confirmation (GET must not mutate) and never forwards credentials.
 	await page.goto(`${origin}/notifications/unsubscribe?token=valid-unsubscribe-token`, {
 		waitUntil: 'networkidle'
 	});
+	assert.equal(
+		requests.filter((request) => request.path === '/api/v1/notifications/unsubscribe').length,
+		0,
+		'GET unsubscribe page must not mutate before user confirmation'
+	);
+	await page.getByRole('button', { name: 'Nonaktifkan Pengingat Email', exact: true }).click();
 	await page.getByRole('heading', { name: 'Pengingat Email Dinonaktifkan', exact: true }).waitFor();
 	assert(browserApiRequests.includes(`/api/v1/lessons/${lesson.id}`), 'Lesson reads use the proxy');
 	assert(

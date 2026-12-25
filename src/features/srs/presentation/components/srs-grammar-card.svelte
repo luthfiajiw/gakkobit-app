@@ -3,7 +3,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { SrsSessionCard } from '../../domain/entities/srs.entity';
-	import { Eye, Sparkles, Square, Volume2 } from 'lucide-svelte';
+	import { Eye, Sparkles, Square, Volume2 } from '@lucide/svelte';
 
 	interface Props {
 		card: SrsSessionCard;

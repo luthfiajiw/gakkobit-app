@@ -5,10 +5,8 @@ const listShadowingMock = vi.hoisted(() => vi.fn());
 const getQuotaMock = vi.hoisted(() => vi.fn());
 
 vi.mock('$dependencies/speaking.dependency', () => ({
-	speakingRepository: {
-		listShadowing: listShadowingMock,
-		getQuota: getQuotaMock
-	}
+	listShadowingItemsUseCase: { exec: listShadowingMock },
+	getSpeakingQuotaUseCase: { exec: getQuotaMock }
 }));
 
 function makeEvent(urlString: string, activeLevels: string[]) {

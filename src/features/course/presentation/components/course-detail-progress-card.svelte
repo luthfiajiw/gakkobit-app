@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
-	import { TrendingUpIcon } from 'lucide-svelte';
+	import { TrendingUpIcon } from '@lucide/svelte';
 	import type { CourseDetail } from '../../domain/entities/course.entity';
 
 	interface Props {

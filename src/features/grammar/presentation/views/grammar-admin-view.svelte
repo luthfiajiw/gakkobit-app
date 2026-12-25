@@ -3,7 +3,11 @@
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { page } from '$app/state';
-	import { grammarAdminRepository, searchGrammarAdminTopics } from '$dependencies/grammar.dependency';
+	import {
+	searchGrammarAdminTopics,
+	deleteGrammarAdminPointUseCase,
+	deleteGrammarAdminTopicUseCase
+} from '$dependencies/grammar.dependency';
 	import { DataTable } from '$lib/components/data-table';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -19,7 +23,7 @@
 	} from '../../domain/entities/grammar.entity';
 	import { createGrammarAdminPointsColumns } from '../components/grammar-admin-points-columns';
 	import { createGrammarAdminTopicsColumns } from '../components/grammar-admin-topics-columns';
-	import { BookText, ListTree, Plus } from 'lucide-svelte';
+	import { BookText, ListTree, Plus } from '@lucide/svelte';
 
 	interface Props {
 		tab: 'topics' | 'points';
@@ -100,10 +104,10 @@
 		noticeMessage = '';
 		try {
 			if (deletingTopic) {
-				await grammarAdminRepository.deleteAdminTopic(deletingTopic.id);
+				await deleteGrammarAdminTopicUseCase.exec(deletingTopic.id);
 				noticeMessage = `Bab “${deletingTopic.title}” berhasil dihapus.`;
 			} else if (deletingPoint) {
-				await grammarAdminRepository.deleteAdminPoint(deletingPoint.id);
+				await deleteGrammarAdminPointUseCase.exec(deletingPoint.id);
 				noticeMessage = `Pola “${deletingPoint.pattern}” berhasil dihapus.`;
 			}
 			deleteOpen = false;

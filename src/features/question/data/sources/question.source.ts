@@ -96,14 +96,19 @@ export class QuestionSource {
 		return data;
 	}
 
-	async abandonAttempt(questionSetId: string, attemptId: string): Promise<void> {
+	async abandonAttempt(
+		questionSetId: string,
+		attemptId: string,
+		options?: { keepalive?: boolean }
+	): Promise<void> {
 		const response = await this.fetcher(
 			`/api/v1/question-sets/${encodeURIComponent(questionSetId)}/attempts/${encodeURIComponent(attemptId)}/abandon`,
 			{
 				method: 'POST',
 				headers: {
 					Accept: 'application/json'
-				}
+				},
+				...(options?.keepalive ? { keepalive: true } : {})
 			}
 		);
 		if (!response.ok) {

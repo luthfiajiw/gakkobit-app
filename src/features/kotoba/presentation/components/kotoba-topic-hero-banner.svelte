@@ -1,17 +1,17 @@
 <script lang="ts">
 	import {
 		BookPlusIcon,
-		CheckCircle2Icon,
+		CircleCheck as CheckCircle2Icon,
 		LayersIcon,
 		LoaderCircleIcon,
 		PlayIcon,
 		RotateCcwIcon
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import type { SrsTopicEnrollmentStatus } from '$features/srs/domain/entities/srs.entity';
-	import type { KotobaTopicDetail } from '../../data/kotoba-topic-detail';
+	import type { KotobaTopicDetail } from '$features/kotoba/domain/entities/kotoba.entity';
 	import kanjiIcon from '$lib/assets/icons/kanji.svg';
 
 	let {

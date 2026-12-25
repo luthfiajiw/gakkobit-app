@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BadgeCheck, CircleCheck, Tag } from 'lucide-svelte';
+	import { BadgeCheck, CircleCheck, Tag } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';

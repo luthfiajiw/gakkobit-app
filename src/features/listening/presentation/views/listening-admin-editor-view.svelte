@@ -3,14 +3,20 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import {
-		generateListening,
-		listeningAdminRepository,
-		type ListeningGenerationRequest,
-		type ListeningGenerationResult
-	} from '$dependencies/listening.dependency';
+	generateListening,
+	type ListeningGenerationRequest,
+	type ListeningGenerationResult,
+	createListeningAdminSetUseCase,
+	getListeningAdminSetUseCase,
+	listListeningAdminVoicesUseCase,
+	renderListeningAdminSetAudioUseCase,
+	updateListeningAdminSetUseCase,
+	uploadListeningAdminMediaUseCase
+} from '$dependencies/listening.dependency';
 	import AIGenerationDialog from '$lib/components/ai-generation-dialog.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
 	import { contentKey } from '$lib/http/ai-generation';
+	import { sanitizeHtml } from '$lib/utils/sanitize-html';
 	import ContentHtmlEditor from '$lib/components/content-html-editor.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
@@ -47,21 +53,21 @@
 		type ListeningSetEditorDraft
 	} from '../models/listening-admin-editor.model';
 	import {
-		AlertCircle,
+		CircleExclamationPoint as AlertCircle,
 		ArrowDown,
 		ArrowLeft,
 		ArrowUp,
-		CheckCircle2,
+		CircleCheck as CheckCircle2,
 		ImagePlus,
-		Loader2,
+		LoaderCircle as Loader2,
 		Plus,
 		RefreshCw,
 		Save,
-		Trash2,
+		Trash as Trash2,
 		Volume2,
-		Wand2,
+		WandSparkles as Wand2,
 		X
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 
 	interface Props {
 		detail: AdminListeningSetDetail | null;
@@ -70,7 +76,7 @@
 
 	let { detail: initialDetail, nextOrder }: Props = $props();
 
-	const searchVoices = createListeningVoiceSearch(() => listeningAdminRepository.listVoices());
+	const searchVoices = createListeningVoiceSearch(() => listListeningAdminVoicesUseCase.exec());
 	const defaultVoice = LISTENING_DEFAULT_VOICE;
 
 	let currentDetail = $state<AdminListeningSetDetail | null>(untrack(() => initialDetail));
@@ -250,7 +256,7 @@
 		formError = null;
 		serviceUnavailableError = null;
 		try {
-			const media = await listeningAdminRepository.uploadMedia(file);
+			const media = await uploadListeningAdminMediaUseCase.exec(file);
 			const item = draft.items[itemIdx];
 			if (item) {
 				item.situationImageMediaId = media.id;
@@ -285,7 +291,7 @@
 		formError = null;
 		serviceUnavailableError = null;
 		try {
-			const media = await listeningAdminRepository.uploadMedia(file);
+			const media = await uploadListeningAdminMediaUseCase.exec(file);
 			const opt = draft.items[itemIdx]?.options[optIdx];
 			if (opt) {
 				opt.imageMediaId = media.id;
@@ -325,13 +331,13 @@
 		saving = true;
 		try {
 			if (currentDetail) {
-				const updated = await listeningAdminRepository.updateAdminSet(currentDetail.id, payload);
+				const updated = await updateListeningAdminSetUseCase.exec(currentDetail.id, payload);
 				currentDetail = updated;
 				lastSyncKey = `${updated.id}:${updated.version}`;
 				draft = listeningDetailToDraft(updated, updated.order_index, defaultVoice);
 				noticeMessage = `Set choukai berhasil disimpan (versi ${updated.version}).`;
 			} else {
-				const created = await listeningAdminRepository.createAdminSet(payload);
+				const created = await createListeningAdminSetUseCase.exec(payload);
 				currentDetail = created;
 				lastSyncKey = `${created.id}:${created.version}`;
 				draft = listeningDetailToDraft(created, created.order_index, defaultVoice);
@@ -374,7 +380,7 @@
 		serviceUnavailableError = null;
 		noticeMessage = null;
 		try {
-			const result = await listeningAdminRepository.renderAdminSetAudio(currentDetail.id);
+			const result = await renderListeningAdminSetAudioUseCase.exec(currentDetail.id);
 			currentDetail = result.set;
 			lastSyncKey = `${result.set.id}:${result.set.version}`;
 			draft = listeningDetailToDraft(result.set, result.set.order_index, defaultVoice);
@@ -406,7 +412,7 @@
 		formError = null;
 		await invalidateAll();
 		try {
-			const fresh = await listeningAdminRepository.getAdminSet(currentDetail.id);
+			const fresh = await getListeningAdminSetUseCase.exec(currentDetail.id);
 			currentDetail = fresh;
 			lastSyncKey = `${fresh.id}:${fresh.version}`;
 			draft = listeningDetailToDraft(fresh, fresh.order_index, defaultVoice);
@@ -547,7 +553,8 @@
 							</li>
 						{/each}
 					</ul>
-					<div>{@html item.explanation_html}</div>
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<div>{@html sanitizeHtml(item.explanation_html)}</div>
 				{/snippet}
 			</AIGenerationDialog>
 		{/snippet}

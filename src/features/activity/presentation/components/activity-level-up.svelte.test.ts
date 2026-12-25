@@ -3,7 +3,9 @@ import { mount, unmount } from 'svelte';
 import LevelUp from './activity-level-up.svelte';
 
 const request = vi.hoisted(() => vi.fn());
-vi.mock('$lib/api/v4-request', () => ({ v4Request: request }));
+vi.mock('$dependencies/activity.dependency', () => ({
+	getActivityXpSummaryUseCase: { exec: request }
+}));
 
 it('uses the first total as baseline and celebrates a multi-level jump only once', async () => {
 	const key = 'account-level:test-user';

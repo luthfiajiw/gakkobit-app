@@ -2,7 +2,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { CheckCircle2, Link2, Unlink } from 'lucide-svelte';
+	import { CircleCheck as CheckCircle2, Link as Link2, LinkOff as Unlink } from '@lucide/svelte';
 	import googleLogo from '$lib/assets/images/google-logo.png';
 	import ProfileGoogleLinkDialog from './profile-google-link-dialog.svelte';
 	import ProfileGoogleUnlinkDialog from './profile-google-unlink-dialog.svelte';

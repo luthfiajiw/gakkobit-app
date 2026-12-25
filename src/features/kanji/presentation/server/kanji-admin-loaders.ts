@@ -1,5 +1,9 @@
 import { error, redirect, type ServerLoadEvent } from '@sveltejs/kit';
-import { kanjiAdminRepository } from '$dependencies/kanji.dependency';
+import {
+	getKanjiAdminDetailUseCase,
+	listKanjiAdminRadicalsUseCase,
+	listKanjiAdminUseCase
+} from '$dependencies/kanji.dependency';
 import { HttpError } from '$lib/http/http-error';
 import { parsePaginationParams } from '$lib/models/pagination.model';
 
@@ -23,7 +27,7 @@ export function loadKanjiAdminList(event: ServerLoadEvent) {
 	const level = event.url.searchParams.get('level') || undefined;
 	const status = event.url.searchParams.get('status') || 'all';
 	return kanjiAdminLoad(async () => {
-		const result = await kanjiAdminRepository.listAdmin({
+		const result = await listKanjiAdminUseCase.exec({
 			...params,
 			level,
 			status
@@ -37,13 +41,13 @@ export function loadKanjiAdminList(event: ServerLoadEvent) {
 
 export function loadKanjiAdminEditor(id: string) {
 	return kanjiAdminLoad(async () => {
-		return { detail: await kanjiAdminRepository.getAdminDetail(id) };
+		return { detail: await getKanjiAdminDetailUseCase.exec(id) };
 	});
 }
 
 export function loadKanjiAdminRadicals() {
 	return kanjiAdminLoad(async () => {
-		const radicals = await kanjiAdminRepository.listRadicals();
+		const radicals = await listKanjiAdminRadicalsUseCase.exec();
 		return { radicals };
 	});
 }

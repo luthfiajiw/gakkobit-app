@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MoreVertical, Shield, Trash2 } from 'lucide-svelte';
+	import { EllipsisVertical as MoreVertical, Shield, Trash as Trash2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Input } from '$lib/components/ui/input';

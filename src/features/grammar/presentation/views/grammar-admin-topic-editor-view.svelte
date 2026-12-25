@@ -2,7 +2,10 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import { grammarAdminRepository } from '$dependencies/grammar.dependency';
+	import {
+	createGrammarAdminTopicUseCase,
+	updateGrammarAdminTopicUseCase
+} from '$dependencies/grammar.dependency';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import ManagementSelect from '$lib/components/management-select.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -20,7 +23,7 @@
 		createGrammarTopicDraft,
 		type GrammarAdminTopicDraft
 	} from '../models/grammar-admin-editor.model';
-	import { AlertCircle, ArrowLeft, CheckCircle2, LoaderCircle, RefreshCw, Save } from 'lucide-svelte';
+	import { CircleExclamationPoint as AlertCircle, ArrowLeft, CircleCheck as CheckCircle2, LoaderCircle, RefreshCw, Save } from '@lucide/svelte';
 
 	interface Props {
 		topic: AdminGrammarTopic | null;
@@ -65,13 +68,13 @@
 			const isUpdate = Boolean(currentTopic);
 			const payload = buildGrammarTopicPayload(draft, isUpdate);
 			if (currentTopic) {
-				const updated = await grammarAdminRepository.updateAdminTopic(currentTopic.id, payload);
+				const updated = await updateGrammarAdminTopicUseCase.exec(currentTopic.id, payload);
 				currentTopic = updated;
 				lastKey = `${updated.id}:${updated.version}`;
 				draft = createGrammarTopicDraft(updated, updated.order_index);
 				savedNotice = `Bab “${updated.title}” berhasil disimpan (versi ${updated.version}).`;
 			} else {
-				const created = await grammarAdminRepository.createAdminTopic(payload);
+				const created = await createGrammarAdminTopicUseCase.exec(payload);
 				await goto(resolve('/(protected)/admin/bunpou/topics/[id]', { id: created.id }));
 			}
 		} catch (cause) {

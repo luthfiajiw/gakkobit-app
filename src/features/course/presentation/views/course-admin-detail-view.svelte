@@ -24,7 +24,7 @@
 		Layers,
 		Pencil,
 		Plus
-	} from 'lucide-svelte';
+	} from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import StatusBadge from '$lib/components/content-status-badge.svelte';

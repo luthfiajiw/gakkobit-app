@@ -3,7 +3,7 @@
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import type { AdminKanjiSummary } from '../../domain/entities/kanji.entity';
-	import { Pencil } from 'lucide-svelte';
+	import { Pencil } from '@lucide/svelte';
 
 	interface Props {
 		cell: 'character' | 'level' | 'meanings' | 'readings' | 'status' | 'order' | 'actions' | 'actions-header';

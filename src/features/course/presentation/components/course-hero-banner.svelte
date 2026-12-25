@@ -3,7 +3,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils';
-	import { BookOpenIcon } from 'lucide-svelte';
+	import { BookOpenIcon } from '@lucide/svelte';
 
 	interface Props {
 		class?: string;

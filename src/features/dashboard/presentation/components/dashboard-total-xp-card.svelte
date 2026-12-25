@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { ActivityXpSummary } from '$features/activity/domain/entities/activity.entity';
 	import * as Card from '$lib/components/ui/card/index.js';
-	import { ArrowRight, Medal, Trophy } from 'lucide-svelte';
+	import { ArrowRight, Medal, Trophy } from '@lucide/svelte';
 
 	let { summary }: { summary: ActivityXpSummary } = $props();
 </script>

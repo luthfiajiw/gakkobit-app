@@ -1,4 +1,4 @@
-import type { KotobaType, KotobaVocabulary } from '../../data/kotoba-topic-detail';
+import type { KotobaType, KotobaVocabulary } from '$features/kotoba/domain/entities/kotoba.entity';
 
 export interface KotobaGenerationRequest {
 	source?: string;

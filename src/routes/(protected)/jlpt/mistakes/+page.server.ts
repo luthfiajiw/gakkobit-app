@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { jlptRepository } from '$dependencies/jlpt.dependency';
+import {
+	listJlptMistakesUseCase
+} from '$dependencies/jlpt.dependency';
 import {
 	isJlptLevel,
 	isJlptMondaiType,
@@ -42,7 +44,7 @@ export const load: PageServerLoad = async (event) => {
 	const limit = event.url.searchParams.has('limit') ? pagination.limit : 20;
 
 	try {
-		const res = await jlptRepository.listMistakes({
+		const res = await listJlptMistakesUseCase.exec({
 			status,
 			source_type: sourceType || undefined,
 			level: level || undefined,

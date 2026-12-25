@@ -1,4 +1,7 @@
-import { srsRepository } from '$dependencies/srs.dependency';
+import {
+	getSrsSessionUseCase,
+	getSrsSummaryUseCase
+} from '$dependencies/srs.dependency';
 import type { SrsSession, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 import type { PageServerLoad } from './$types';
 
@@ -15,8 +18,8 @@ export const load: PageServerLoad = async () => {
 	let loadError: string | null = null;
 
 	const [sessionResult, summaryResult] = await Promise.allSettled([
-		srsRepository.getSession(),
-		srsRepository.getSummary()
+		getSrsSessionUseCase.exec(),
+		getSrsSummaryUseCase.exec()
 	]);
 
 	if (sessionResult.status === 'fulfilled') {

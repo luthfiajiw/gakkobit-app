@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { BookOpen, EyeOff, MoreVertical, Pencil, Trash2 } from 'lucide-svelte';
+	import { BookOpen, EyeOff, EllipsisVertical as MoreVertical, Pencil, Trash as Trash2 } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
