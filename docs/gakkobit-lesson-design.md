@@ -14,7 +14,7 @@ Dokumen ini berisi standar visual, token warna, tipografi, aturan semantik eleme
   - **Label, Romaji, Badge, Rumus Inti & Operator (`<span>` / `<strong>` / `<div>`):** **Dilarang menggunakan elemen `<p>`** untuk label kartu, arti/angka singkat kartu kosakata, teks romaji, _badge_/_pill_ cara baca, rumus inti pada kotak rumus (`<strong>`), simbol operator (`+`, `=`), maupun label atas dan bacaan/arti bawah pada sub-kartu pecahan rumus. Gunakan kombinasi `<span>`, `<div>`, dan `<strong>` sesuai contoh struktur komponen.
 - **No Tables for Theory/Examples:** **Dilarang menggunakan elemen `<table>`** untuk menampilkan kosakata, daftar aturan, atau contoh penerapan teori. Semua contoh penerapan dan rincian struktur harus disajikan menggunakan komponen berbasis kartu (_Card Grid_ atau _Theory Application Card_) agar tetap rapi dan responsif di layar ponsel.
 - **Max 2-Column Card Layout:** Tata letak grid untuk kartu kosakata maupun contoh penerapan dibatasi **maksimal 2 kolom** pada layar desktop/tablet (`flex: 1 1 45%; min-width: 200px`), yang otomatis turun menjadi **1 kolom** pada layar mobile.
-- **High-Contrast Framing & Layered Warm Surfaces:** Setiap bagian utama (`<section>`) dibatasi garis tepi gelap (`#2A0E16`) di atas latar terang (`#F7F6F8`), dengan hierarki konten yang dibentuk melalui gradasi permukaan hangat (`#F7F6F8` → `#F6EEEA` → `#EDDCD4` → `#2A0E16`) tanpa menggunakan _box-shadow_[cite: 1].
+- **High-Contrast Framing & Layered Warm Surfaces:** Setiap bagian utama (`<section>`) dibatasi garis tepi gelap (`#2A0E16`) dengan latar belakang putih (`#FFFFFF`), dengan hierarki konten yang dibentuk melalui gradasi permukaan hangat (`#FFFFFF` → `#F6EEEA` → `#EDDCD4` → `#2A0E16`) tanpa menggunakan _box-shadow_[cite: 1].
 
 ---
 
@@ -24,7 +24,7 @@ Dokumen ini berisi standar visual, token warna, tipografi, aturan semantik eleme
 
 | Peran                       | Hex Code (Token Sumber)  | Penggunaan                                                                        |
 | :-------------------------- | :-------- | :-------------------------------------------------------------------------------- |
-| **Primary Surface**         | `#F7F6F8` (`--dusk-50`) | Kontainer bagian utama (`<section>`)[cite: 1].                                    |
+| **Primary Surface**         | `#FFFFFF` (Putih) | Kontainer bagian utama (`<section>`). **Wajib** menggunakan warna putih (`#FFFFFF`)[cite: 1]. |
 | **Soft Canvas Surface**     | `#F6EEEA` (`--dusk-100`) | Kontainer contoh penyusunan/penerapan dan sub-kartu pecahan rumus.                |
 | **Secondary Surface**       | `#F6EEEA` (`--dusk-100`) | Kartu kosakata, kotak rumus utama, dan sub-kartu materi[cite: 1].                 |
 | **Highlight Surface**       | `#EDDCD4` (`--dusk-200`) | Kotak sorotan (_callout_), pembungkus rumus pecahan, dan _badge_/_pill_[cite: 1]. |
@@ -93,7 +93,7 @@ Karena _inline CSS_ tidak mendukung `@media`, gunakan dua pola Flexbox berikut a
 
 ### A. Kontainer Bagian (`<section>`)
 
-Wadah utama untuk setiap sub-bab materi[cite: 1]. Gunakan `<p>` untuk seluruh kalimat pengantar atau penjelasan teori[cite: 1].
+Wadah utama untuk setiap sub-bab materi[cite: 1]. Latar belakang `<section>` **wajib** menggunakan warna putih (`background-color: #FFFFFF`). Gunakan `<p>` untuk seluruh kalimat pengantar atau penjelasan teori[cite: 1].
 
 ```html
 <section
@@ -281,7 +281,7 @@ Komponen ini ditempatkan di dalam `<section>` untuk menyoroti pola kalimat, atur
 
 Komponen ini digunakan sebagai bagian penutup sub-bab atau modul untuk merangkum inti materi secara ringkas dalam bentuk paragraf langsung (tanpa daftar berpoin, tabel, maupun sub-kartu tambahan).
 
-- **Kontainer luar (`<section>`):** Mengikuti standar kontainer bagian (`background-color: #F7F6F8; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px`).
+- **Kontainer luar (`<section>`):** Mengikuti standar kontainer bagian (`background-color: #FFFFFF; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px`).
 - **Judul section (`<h2>`):** Menggunakan teks judul `Ringkasan` dengan `color: #2A0E16; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0`.
 - **Paragraf ringkasan (`<p>`):** Setiap poin ringkasan ditulis sebagai paragraf `<p>` terpisah dengan `color: #41262D; font-size: 16px; line-height: 1.6; margin-top: 1rem`.
 - **Penekanan & istilah inline:**
@@ -292,7 +292,7 @@ Komponen ini digunakan sebagai bagian penutup sub-bab atau modul untuk merangkum
 
 ```html
 <section
-	style="background-color: #F7F6F8; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px"
+	style="background-color: #FFFFFF; border: 1px solid #2A0E16; border-radius: 12px; padding: 1.75rem; margin-bottom: 24px"
 >
 	<h2 style="color: #2A0E16; font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0">
 		Ringkasan
