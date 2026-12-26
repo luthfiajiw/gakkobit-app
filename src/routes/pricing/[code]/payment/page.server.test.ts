@@ -29,6 +29,21 @@ describe('pricing/[code]/payment/+page.server', () => {
 		});
 	});
 
+	it.each([
+		{ user: null, location: '/register' },
+		{ user: { id: 'student' }, location: '/courses' }
+	])('skips checkout for a free package and redirects to $location', async ({ user, location }) => {
+		mock.getPricingDetail.mockResolvedValue({ price: 0 });
+		mock.getPricingPlans.mockResolvedValue([]);
+
+		await expect(load({ params: { code: 'n5' }, locals: { user } } as never)).rejects.toMatchObject(
+			{
+				status: 303,
+				location
+			}
+		);
+	});
+
 	it('returns detail and active pricingPlans when level is active', async () => {
 		const detail = {
 			id: '1',
@@ -41,7 +56,9 @@ describe('pricing/[code]/payment/+page.server', () => {
 			total_lessons: 0,
 			modules: []
 		};
-		const plans = [{ id: '1', code: 'N5', name: 'JLPT N5', price: 49000, points: [], order_index: 0 }];
+		const plans = [
+			{ id: '1', code: 'N5', name: 'JLPT N5', price: 49000, points: [], order_index: 0 }
+		];
 		mock.getPricingDetail.mockResolvedValue(detail);
 		mock.getPricingPlans.mockResolvedValue(plans);
 

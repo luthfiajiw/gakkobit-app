@@ -1,167 +1,177 @@
 <script lang="ts">
-	import { ArrowRight, BadgeCheck, BookOpen, TrendingUp, Volume2 } from '@lucide/svelte';
-	import { resolve } from '$app/paths';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import type { Snippet } from 'svelte';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import scenery from '$lib/assets/images/landing-fuji.svg';
+	import blossom from '$lib/assets/images/landing-sakura.svg';
 
-	let {
-		scrollTo,
-		isAudioPlaying,
-		playDemoAudio
-	}: {
-		scrollTo: (id: string, e?: MouseEvent) => void;
-		isAudioPlaying: boolean;
-		playDemoAudio: () => void;
-	} = $props();
+	let { startLearning }: { startLearning: Snippet } = $props();
 </script>
 
-<!-- HERO SECTION -->
-<section class="relative w-full scroll-mt-24 overflow-hidden py-space-xl lg:py-24" id="beranda">
-	<div class="relative z-10 mx-auto max-w-7xl px-gutter">
-		<!-- Top Trust Badges -->
-		<div class="mb-space-lg flex flex-wrap items-center gap-space-sm" use:viewportReveal={{ direction: 'up', delay: 100 }}>
-			<span class="inline-flex items-center gap-1.5 rounded-full bg-primary-fixed px-3.5 py-1 font-label-sm text-label-sm text-on-primary-fixed">
-				<BadgeCheck class="size-4" />
-				Persiapan JLPT N5 - N1 Lengkap
+<section
+	id="beranda"
+	class="relative isolate flex flex-col items-center overflow-hidden pt-17 text-center sm:pt-20"
+>
+	<div class="sky pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+		<svg
+			viewBox="0 0 1600 500"
+			preserveAspectRatio="none"
+			class="absolute top-20 h-[62%] w-full"
+			fill="#fffef5"
+		>
+			<defs>
+				<path
+					id="cloud"
+					d="M0 82q18-21 56-18 10-25 46-24C123 2 174-8 209 19q12 9 19 25 42-3 56 15 56 2 75 16L196 78l47 6H13zM254 91h52l-33 4zM138 95h87l-55 4z"
+				/>
+			</defs>
+			<g class="clouds">
+				<use href="#cloud" transform="translate(-76 63) scale(1.22)" />
+				<use href="#cloud" transform="translate(278 23) scale(.37)" />
+				<use href="#cloud" transform="translate(1210 182) scale(1.5)" />
+				<use href="#cloud" transform="translate(1110 251) scale(.46)" />
+				<use href="#cloud" transform="translate(28 233) scale(.54)" />
+			</g>
+			<g
+				fill="none"
+				stroke="#456578"
+				stroke-width="3.5"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			>
+				<path
+					d="M280 207q14-2 22 7 4-13 20-17m9 40q10-1 17 6 3-10 15-13m789-172q10-1 16 5 3-8 13-10"
+				/>
+			</g>
+		</svg>
+		<img src={blossom} alt="" class="absolute top-15 -right-2 w-[24%] sm:top-18" />
+		{#each [7, 17, 25, 76, 83, 92] as x, i (x)}
+			<span
+				class="petal"
+				style:left="{x}%"
+				style:top="{[34, 19, 40, 15, 40, 30][i]}%"
+				style:--tilt="{i * 65}deg"
+				style:animation-delay="{i * 120}ms"
+			></span>
+		{/each}
+	</div>
+
+	<div class="relative z-10 mx-auto flex w-full flex-col items-center px-4 pt-12 sm:pt-10 lg:pt-12">
+		<h1 class="font-extrabold tracking-[-0.045em]">
+			Belajar <span class="block min-[35rem]:inline">bahasa Jepang,</span>
+			<br class="hidden min-[35rem]:inline" />
+			<span class="relative inline-block text-primary">
+				sesuai ritmemu.
+				<svg
+					aria-hidden="true"
+					class="absolute right-0 -bottom-[0.15em] h-[0.22em] w-[58%]"
+					viewBox="0 0 290 18"
+					preserveAspectRatio="none"
+				>
+					<path
+						fill="var(--landing-gold)"
+						d="M1 14C45-2 205-5 272 7l-12 1 30 7C183 7 105 10 5 18Z"
+					/>
+				</svg>
 			</span>
-			<span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3.5 py-1 font-label-sm text-label-sm text-on-surface-variant">
-				<Volume2 class="size-4" />
-				Native Accent Audio
-			</span>
-		</div>
-
-		<!-- Main Grid Hero -->
-		<div class="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
-			<!-- Left Column: Copy & CTAs -->
-			<div class="flex flex-col justify-center lg:col-span-6" use:viewportReveal={{ direction: 'left', delay: 150 }}>
-				<h1 class="mb-space-md font-display text-display leading-[1.12] tracking-tight text-on-surface">
-					Kuasai Bahasa Jepang <br />
-					<span class="relative text-primary-ink">
-						Lebih Cepat
-						<svg class="absolute -bottom-2 left-0 h-3 w-full text-secondary-fixed opacity-70" preserveAspectRatio="none" viewBox="0 0 100 20">
-							<path d="M0,15 Q50,0 100,15" fill="transparent" stroke="currentColor" stroke-linecap="round" stroke-width="6"></path>
-						</svg>
-					</span> &amp; Terstruktur.
-				</h1>
-				<p class="mb-space-xl max-w-xl font-body-lg text-body-lg leading-relaxed text-on-surface-variant">
-					Platform komprehensif dari N5 hingga N1. Dilengkapi modul interaktif, audio penutur asli Tokyo, flashcards pintar berspasi (SRS), simulasi ujian JLPT resmi, dan jadwal belajar cerdas adaptif berbasis AI.
-				</p>
-				<div class="mb-space-xl flex flex-col items-stretch gap-space-md sm:flex-row sm:items-center">
-					<a
-						class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-center font-label-lg text-label-lg font-bold text-primary-foreground shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg"
-						href={resolve('/register')}
-					>
-						<span>Trial Belajar Gratis 7 Hari</span>
-						<ArrowRight class="size-[18px]" />
-					</a>
-					<button
-						type="button"
-						onclick={(e) => scrollTo('kursus', e)}
-						class="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest px-6 py-3.5 text-center font-label-lg text-label-lg text-on-surface shadow-sm transition-all duration-200 hover:bg-surface-container"
-					>
-						<BookOpen class="size-[18px]" />
-						<span>Lihat Contoh Modul</span>
-					</button>
-				</div>
-
-				<!-- Micro Stats Row -->
-				<div class="grid grid-cols-3 gap-space-sm rounded-2xl bg-surface-container-low/60 p-space-md pt-space-md">
-					<div>
-						<div class="font-headline-sm text-headline-sm font-bold text-on-surface">2.400+</div>
-						<div class="font-label-sm text-label-sm text-on-surface-variant">Kosakata &amp; Kanji</div>
-					</div>
-					<div>
-						<div class="font-headline-sm text-headline-sm font-bold text-on-surface">98.4%</div>
-						<div class="font-label-sm text-label-sm text-on-surface-variant">Kelulusan JLPT</div>
-					</div>
-					<div>
-						<div class="font-headline-sm text-headline-sm font-bold text-on-surface">24/7</div>
-						<div class="font-label-sm text-label-sm text-on-surface-variant">Tutor AI Standby</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- Right Column: Interactive Mockup Shell -->
-			<div class="flex flex-col gap-space-md lg:col-span-6" use:viewportReveal={{ direction: 'right', delay: 200 }}>
-				<div class="relative rounded-2xl bg-surface-container-lowest p-3 shadow-md">
-					<!-- Pagoda Scenic Banner -->
-					<div class="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-highest to-surface-container p-5 sm:h-52">
-						<div
-							class="absolute inset-0 bg-cover bg-center opacity-90"
-							style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCgLBihWm9knmrrpu3KxtnXskCPiDJGMvbvj9g5JAk5arfgEixLePwwgEae6Ak1u56daIpKD1_fAbd39PWAUkl8Fx8TLTxP4Aw-z7P4VR9Y4AIl5Otiidlh1Af8N6edu2IKxvKKj4NwZEsYpl4EFSIQXmi82jb4iE7mfDfXk9d7BhrPRLbdFFfW0LMyyXzbzUv_9QUvHqEUwOaIjgUYM2lC4mWQCwIat_2ZUsLOJwjU')"
-						></div>
-						<div class="absolute inset-0 bg-gradient-to-r from-dusk-950/60 via-dusk-950/20 to-transparent"></div>
-
-						<!-- Floating Header Elements -->
-						<div class="relative z-10 flex items-center justify-between">
-							<span class="rounded-full bg-on-surface px-3 py-0.5 font-bold text-label-sm text-surface">Kursus</span>
-							<span class="inline-flex items-center gap-1 rounded-full bg-surface-container-lowest/90 px-3 py-1 text-label-sm text-on-surface shadow-sm backdrop-blur-sm">
-								<span class="size-2 animate-ping rounded-full bg-secondary-fixed"></span>
-								Live SRS Active
-							</span>
-						</div>
-						<div class="relative z-10 text-white">
-							<h3 class="mb-1 font-headline-md text-headline-md font-bold text-white drop-shadow-sm">Pilih Level &amp; Mulai Perjalananmu</h3>
-							<p class="max-w-sm font-body-sm text-body-sm text-white/90 line-clamp-1">Materi terstruktur dari dasar huruf Kana hingga pemahaman bacaan JLPT N1.</p>
-						</div>
-					</div>
-
-					<!-- Inner Split Cards -->
-					<div class="mt-space-md grid grid-cols-1 gap-space-md p-space-xs sm:grid-cols-2">
-						<!-- Progress Tracker -->
-						<div class="flex flex-col justify-between rounded-xl bg-surface-container-low p-4">
-							<div>
-								<div class="mb-2 flex items-center justify-between">
-									<span class="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-on-surface">
-										<TrendingUp class="size-[18px] text-primary-ink" />
-										Progress Belajarmu
-									</span>
-									<span class="font-bold text-label-sm text-primary-ink">33%</span>
-								</div>
-								<div class="mb-2 font-body-sm text-body-sm text-on-surface-variant">
-									Kursus saat ini: <strong class="text-on-surface">JLPT N5</strong>
-								</div>
-								<!-- Progress Bar -->
-								<div class="mb-3 h-2.5 w-full overflow-hidden rounded-full bg-outline-variant/40">
-									<div class="h-2.5 rounded-full bg-primary transition-all duration-700" style="width: 33%"></div>
-								</div>
-							</div>
-							<button
-								type="button"
-								onclick={(e) => scrollTo('kursus', e)}
-								class="inline-flex w-full items-center justify-between rounded-lg bg-primary px-3 py-2 font-semibold text-label-sm text-primary-foreground transition-colors hover:bg-primary-hover"
-							>
-								<span>Lanjut Belajar</span>
-								<ArrowRight class="size-4" />
-							</button>
-						</div>
-
-						<!-- Quick Audio Vocabulary Card -->
-						<div class="flex flex-col justify-between rounded-xl bg-surface-container-low p-4">
-							<div>
-								<div class="mb-1.5 flex items-center justify-between">
-									<span class="rounded-md bg-secondary-fixed px-2 py-0.5 font-label-sm text-label-sm font-semibold text-on-secondary-fixed">N5 Dasar</span>
-									<button
-										aria-label="Audio Play"
-										class="flex size-8 items-center justify-center rounded-full bg-surface-container-highest text-primary-ink shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground {isAudioPlaying ? 'ring-2 ring-primary' : ''}"
-										type="button"
-										onclick={playDemoAudio}
-									>
-										<Volume2 class="size-[18px]" />
-									</button>
-								</div>
-								<div class="flex items-baseline gap-2">
-									<span class="font-japanese-kanji-lg text-japanese-kanji-lg font-bold text-on-surface">これ</span>
-									<span class="font-medium text-body-sm text-on-surface-variant">(kore - ini)</span>
-								</div>
-							</div>
-							<div class="mt-2 rounded-xl bg-surface-container-lowest p-2 font-body-sm text-body-sm text-on-surface-variant">
-								<span class="font-medium text-on-surface">これは本です。</span>
-								<div class="text-[11px] text-outline">Ini adalah buku.</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+		</h1>
+		<p
+			class="mt-7 max-w-[35rem] text-base leading-relaxed font-medium text-balance text-muted-foreground sm:mt-8 sm:text-lg"
+		>
+			Baru kenal hiragana atau sedang mengejar JLPT N1? Mulai dari levelmu, lalu berlatih sedikit
+			demi sedikit.
+		</p>
+		<div class="mt-7 flex flex-wrap items-center justify-center gap-4 sm:mt-8">
+			{@render startLearning()}
+			<a
+				href="#cara-belajar"
+				class="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border-2 border-foreground/20 bg-background px-6 font-bold shadow-[0_3px_0_#21385025] hover:border-foreground/50"
+			>
+				Cara belajar <ArrowDown class="size-[18px]" aria-hidden="true" />
+			</a>
 		</div>
 	</div>
+	<img
+		src={scenery}
+		alt="Kereta merah melintasi desa di kaki Gunung Fuji saat sakura bermekaran"
+		class="panorama w-full max-w-none"
+		fetchpriority="high"
+		width="1600"
+		height="460"
+	/>
 </section>
+
+<style>
+	.sky {
+		background: linear-gradient(var(--landing-sky) 15%, #e6f6f7 48%, #fff3ce 78%);
+	}
+	h1 {
+		font-size: clamp(2rem, 7.9vw, 5rem);
+		line-height: 1.04;
+	}
+	.panorama {
+		min-width: 60rem;
+		margin-top: clamp(-6rem, 18rem - 25vw, 0rem);
+	}
+	.petal {
+		position: absolute;
+		width: clamp(8px, 1vw, 18px);
+		aspect-ratio: 1.7;
+		border-radius: 90% 12% 90% 12%;
+		background: #ff9aab;
+		rotate: var(--tilt);
+	}
+	@media (max-width: 48rem) {
+		.panorama {
+			margin-left: 7rem;
+		}
+		.sky svg {
+			height: 25%;
+		}
+	}
+	@media (max-width: 80rem) {
+		.sky img {
+			width: 16%;
+		}
+		.sky svg g:not(.clouds) {
+			display: none;
+		}
+	}
+	@media (width < 35rem) {
+		.sky img {
+			width: 25%;
+		}
+		.sky svg {
+			top: 4rem;
+		}
+		h1 {
+			font-size: clamp(2.25rem, 10.6vw, 3.5rem);
+		}
+		.petal:nth-last-child(3),
+		.petal:nth-last-child(4) {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.clouds {
+			animation: drift 4.8s ease-out;
+		}
+		.petal {
+			animation: flutter 3.8s ease-in-out both;
+		}
+		@keyframes drift {
+			from {
+				transform: translateX(-38px);
+			}
+		}
+		@keyframes flutter {
+			from {
+				transform: translateY(-3rem) rotate(-85deg);
+				opacity: 0;
+			}
+			50% {
+				transform: translate(12px, -1rem) rotate(18deg);
+				opacity: 1;
+			}
+		}
+	}
+</style>

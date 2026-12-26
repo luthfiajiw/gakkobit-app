@@ -100,6 +100,69 @@
 	--text-label-sm--font-weight: 500;
 }
 
+@layer components {
+	.landing {
+		--background: #fffbef;
+		--foreground: #213850;
+		--muted-foreground: #45596a;
+		--primary: #bc3b32;
+		--primary-hover: var(--palette-ember);
+		--primary-foreground: white;
+		--landing-shadow: #892b26;
+		--landing-gold: #ffbd4e;
+		--landing-sky: #cceef9;
+		--primary-ink: var(--primary);
+		--ring: var(--primary);
+		--border: color-mix(in srgb, var(--foreground) 15%, transparent);
+		--input: var(--muted-foreground);
+	}
+
+	.landing-ticket {
+		@apply grid overflow-hidden rounded-3xl bg-background shadow-xl ring-1 shadow-foreground/15 ring-foreground/5;
+	}
+
+	.landing-ticket-stub {
+		position: relative;
+		border-top: 3px dashed var(--landing-gold);
+	}
+
+	.landing-ticket-stub::before,
+	.landing-ticket-stub::after {
+		content: '';
+		position: absolute;
+		top: -0.85rem;
+		width: 1.5rem;
+		height: 1.5rem;
+		background: var(--background);
+		border-radius: 50%;
+	}
+
+	.landing-ticket-stub::before {
+		left: -0.75rem;
+	}
+
+	.landing-ticket-stub::after {
+		right: -0.75rem;
+	}
+
+	@media (min-width: 48rem) {
+		.landing-ticket-stub {
+			border-top: 0;
+			border-left: 3px dashed var(--landing-gold);
+		}
+
+		.landing-ticket-stub::before,
+		.landing-ticket-stub::after {
+			left: -0.85rem;
+		}
+
+		.landing-ticket-stub::after {
+			top: auto;
+			bottom: -0.75rem;
+		}
+	}
+}
+
 @layer utilities {
 	/* Viewport Reveal Animations (Slide in / Fade in, Slide out / Fade out) */
 	[data-reveal] {

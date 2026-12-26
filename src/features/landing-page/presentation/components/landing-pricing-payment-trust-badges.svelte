@@ -1,30 +1,20 @@
 <script lang="ts">
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
-	import { TRUST_BADGES } from './landing-pricing-payment.config';
-	import { ShieldCheck, Infinity as InfinityIcon, Bot } from '@lucide/svelte';
+	import Bot from '@lucide/svelte/icons/bot';
+	import InfinityIcon from '@lucide/svelte/icons/infinity';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 </script>
 
-<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-	{#each TRUST_BADGES as badge, index (badge.title)}
-		<div
-			class="flex items-start gap-3 rounded-lg border border-outline-variant/20 bg-surface-container-lowest p-4 shadow-sm"
-			use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
-		>
-			<div
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-ink"
-			>
-				{#if badge.icon === 'verified'}
-					<ShieldCheck class="size-4.5" />
-				{:else if badge.icon === 'lifetime'}
-					<InfinityIcon class="size-4.5" />
-				{:else}
-					<Bot class="size-4.5" />
-				{/if}
-			</div>
-			<div>
-				<p class="font-label-md text-sm font-semibold text-on-surface">{badge.title}</p>
-				<p class="font-body-sm text-xs text-on-surface-variant">{badge.description}</p>
-			</div>
-		</div>
-	{/each}
-</div>
+<ul
+	class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-3 border-t pt-5 text-xs font-semibold text-muted-foreground"
+	aria-label="Manfaat paket"
+>
+	<li class="flex items-center gap-1.5">
+		<ShieldCheck class="size-4 text-primary" aria-hidden="true" /> Garansi 7 hari
+	</li>
+	<li class="flex items-center gap-1.5">
+		<InfinityIcon class="size-4 text-primary" aria-hidden="true" /> Akses selamanya
+	</li>
+	<li class="flex items-center gap-1.5">
+		<Bot class="size-4 text-primary" aria-hidden="true" /> AI Sensei 24/7
+	</li>
+</ul>

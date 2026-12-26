@@ -1,107 +1,96 @@
 <script lang="ts">
-	import { BadgeCheck, CircleCheck, Tag } from '@lucide/svelte';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Check from '@lucide/svelte/icons/check';
 	import { resolve } from '$app/paths';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
+	import { formatRupiah } from '../utils/landing-pricing-format';
 
-	let { plans = [] }: { plans?: PricingPlan[] } = $props();
-
-	function formatPrice(price: number): { amount: string; subtitle: string } {
-		const amount = price === 0 ? 'Gratis' : 'Rp ' + new Intl.NumberFormat('id-ID').format(price);
-		const subtitle = price === 0 ? 'Akses gratis selamanya' : 'Sekali bayar • Akses selamanya';
-		return { amount, subtitle };
-	}
+	let { plans }: { plans: PricingPlan[] | undefined } = $props();
 </script>
 
-<!-- SECTION 5: PILIHAN PAKET & HARGA -->
-{#if plans.length > 0}
-	<section class="w-full scroll-mt-24 bg-surface-container-low py-space-xl" id="harga">
-		<div class="mx-auto max-w-7xl px-gutter">
-			<div class="mx-auto mb-space-xl max-w-3xl text-center" use:viewportReveal={{ direction: 'up' }}>
-				<div
-					class="mb-space-sm inline-flex items-center gap-1.5 rounded-full bg-primary-fixed px-3.5 py-1 text-label-sm font-semibold text-on-primary-fixed"
+{#if !plans}
+	<section
+		id="harga"
+		class="grid min-h-96 scroll-mt-20 place-items-center bg-foreground text-background"
+		aria-busy="true"
+	>
+		<p role="status">Memuat paket belajar…</p>
+	</section>
+{:else if plans.length}
+	<section id="harga" class="scroll-mt-20 bg-foreground px-5 py-16 text-background sm:py-20">
+		<h2 class="mb-10 text-center text-3xl font-extrabold tracking-tight sm:text-5xl">
+			Pilih paket belajarmu
+		</h2>
+		<div class="mx-auto flex max-w-7xl flex-wrap justify-center gap-4">
+			{#each plans as plan (plan.id)}
+				<article
+					class="flex max-w-sm min-w-0 flex-1 basis-56 flex-col rounded-3xl bg-background p-5 wrap-anywhere text-foreground"
 				>
-					<Tag class="size-4" /> Pilihan Paket &amp; Investasi Belajar
-				</div>
-				<h2 class="mb-2 font-headline-lg text-headline-lg font-bold tracking-tight text-on-surface">
-					Pilih Paket Belajar Sesuai Target JLPT Anda
-				</h2>
-				<p class="mx-auto max-w-2xl font-body-md text-body-md text-on-surface-variant">
-					Akses modul terstruktur, ribuan flashcard kosakata SRS, latihan soal simulasi resmi, dan AI
-					Sensei personal tutor. Pilih satuan level atau paket hemat bertahap.
-				</p>
-				<div
-					class="mt-4 inline-flex items-center gap-2 rounded-full bg-surface-container-highest px-4 py-1.5 text-label-sm font-semibold text-on-surface"
-				>
-					<BadgeCheck class="size-4 text-primary-ink" />
-					Akses Sekali Bayar (Lifetime Access) • Garansi Update Materi
-				</div>
-			</div>
-
-			<div
-				class="mb-space-lg grid items-stretch gap-4 {plans.length === 1
-					? 'mx-auto max-w-sm grid-cols-1'
-					: plans.length === 2
-						? 'mx-auto max-w-2xl grid-cols-1 md:grid-cols-2'
-						: plans.length === 3
-							? 'mx-auto max-w-5xl grid-cols-1 md:grid-cols-3'
-							: plans.length === 4
-								? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'
-								: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-5'}"
-			>
-				{#each plans as plan, index (plan.id)}
-					{@const { amount, subtitle } = formatPrice(plan.price)}
 					<div
-						class="flex flex-col justify-between rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md"
-						use:viewportReveal={{ direction: 'up', delay: Math.min(index * 80, 400) }}
+						class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-primary"
 					>
-						<div class="flex flex-col">
-							<div class="mb-2 flex items-center justify-between">
-								<span
-									class="rounded-full bg-surface-container-highest px-2.5 py-0.5 font-label-sm text-label-sm font-bold text-on-surface"
-								>
-									{plan.code}
-								</span>
-								{#if plan.tag}
-									<span
-										class="rounded-full bg-secondary-fixed px-2 py-0.5 font-label-sm text-[10px] font-bold text-on-secondary-fixed"
-									>
-										{plan.tag}
-									</span>
-								{/if}
-							</div>
-							<h3 class="mb-0.5 font-headline-sm text-[18px] font-bold text-on-surface">{plan.name}</h3>
-							{#if plan.description}
-								<p class="mb-3 font-body-sm text-[12px] text-on-surface-variant">
-									{plan.description}
-								</p>
-							{/if}
-							<div class="mb-4">
-								<div class="text-[22px] leading-none font-bold text-on-surface">{amount}</div>
-								<div class="mt-0.5 text-[11px] text-outline">{subtitle}</div>
-							</div>
-							{#if plan.points && plan.points.length > 0}
-								<div
-									class="mb-6 space-y-2 border-t border-outline-variant/30 pt-3 font-body-sm text-[12px] text-on-surface-variant"
-								>
-									{#each plan.points as point (point)}
-										<div class="flex items-start gap-1.5">
-											<CircleCheck class="mt-0.5 size-4 shrink-0 text-primary-ink" />
-											<span>{point}</span>
-										</div>
-									{/each}
-								</div>
-							{/if}
-						</div>
-						<a
-							class="block w-full rounded-full bg-surface-container py-2.5 text-center font-label-md text-label-md font-bold text-on-surface transition-colors hover:bg-surface-container-high"
-							href={resolve('/pricing/[code]', { code: plan.code.toLowerCase() })}
-						>
-							Lihat Detail {plan.code}
-						</a>
+						{plan.code}
+						{#if plan.tag}<span class="text-xs text-muted-foreground">{plan.tag}</span>{/if}
 					</div>
-				{/each}
-			</div>
+					<h3 class="text-xl font-bold">{plan.name}</h3>
+					{#if plan.description}<p class="mt-2 text-sm text-muted-foreground">
+							{plan.description}
+						</p>{/if}
+					<p class="mt-5 text-2xl font-extrabold">{formatRupiah(plan.price)}</p>
+					<p class="mb-5 text-sm text-muted-foreground">
+						{plan.price === 0 ? 'Akses gratis selamanya' : 'Sekali bayar, akses selamanya'}
+					</p>
+					<ul class="mb-6 flex flex-col gap-2 text-sm">
+						{#each plan.points as point (point)}
+							<li class="flex gap-2">
+								<Check class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{point}
+							</li>
+						{/each}
+					</ul>
+					<a
+						class="mt-auto inline-flex items-center justify-center gap-2 rounded-full border-2 border-primary px-3 py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+						href={resolve('/pricing/[code]', { code: plan.code.toLowerCase() })}
+					>
+						Lihat detail {plan.code}
+						<ArrowRight class="size-4" aria-hidden="true" />
+					</a>
+				</article>
+			{/each}
 		</div>
 	</section>
 {/if}
+
+<style>
+	/* A single ticket has room for the inclusions alongside the price. */
+	@media (min-width: 48rem) {
+		article:only-child {
+			display: grid;
+			max-width: 52rem;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 2rem;
+			padding: 2rem;
+		}
+
+		article:only-child > :is(div, h3, p) {
+			grid-column: 1;
+		}
+
+		article:only-child > p:last-of-type {
+			margin-bottom: 0;
+		}
+
+		article:only-child ul {
+			grid-column: 2;
+			grid-row: 1 / 5;
+			border-left: 2px dashed var(--landing-gold);
+			padding-left: 2rem;
+			justify-content: center;
+		}
+
+		article:only-child a {
+			grid-column: 2;
+			grid-row: 5;
+			margin-left: 2rem;
+		}
+	}
+</style>

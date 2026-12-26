@@ -1,255 +1,65 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Ticket from '@lucide/svelte/icons/ticket';
 	import type { PricingDetail } from '../../domain/entities/landing-pricing.entity';
 	import type { PricingPaymentSummary } from '../../domain/entities/landing-pricing-payment.entity';
 	import { formatRupiah } from '../utils/landing-pricing-format';
-	import {
-		CircleCheck as CheckCircle2,
-		Lock,
-		ShieldCheck,
-		Headset,
-		Tag,
-		X,
-		LoaderCircleIcon
-	} from '@lucide/svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Separator } from '$lib/components/ui/separator';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import LandingPricingPaymentTrustBadges from './landing-pricing-payment-trust-badges.svelte';
 
 	interface Props {
 		detail: PricingDetail;
 		summary: PricingPaymentSummary;
-		isProcessing?: boolean;
-		onPay: () => void;
+		method: string;
+		onConfirm: () => void;
 	}
 
-	let { detail, summary, isProcessing = false, onPay }: Props = $props();
-
-	let voucherCode = $state('');
-	let appliedVoucher = $state<string | null>(null);
-	let voucherError = $state<string | null>(null);
-
-	function applyVoucher() {
-		const code = voucherCode.trim().toUpperCase();
-		if (!code) return;
-
-		// Mock voucher validation
-		if (code === 'GANBARE' || code === 'GANBAREHEMAT') {
-			appliedVoucher = code;
-			voucherError = null;
-		} else {
-			voucherError = 'Kode voucher tidak valid atau sudah kedaluwarsa.';
-		}
-	}
-
-	function removeVoucher() {
-		appliedVoucher = null;
-		voucherCode = '';
-		voucherError = null;
-	}
+	let { detail, summary, method, onConfirm }: Props = $props();
 </script>
 
-<aside class="sticky top-24 w-full space-y-6 lg:col-span-5">
-	<div
-		class="flex flex-col gap-5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-6 shadow-md sm:p-7"
-		use:viewportReveal={{ direction: 'right', delay: 150 }}
-	>
-		<!-- Card Header -->
-		<div class="flex items-center justify-between border-b border-outline-variant/20 pb-3">
-			<span
-				class="font-label-sm text-xs font-bold tracking-wider text-on-surface-variant uppercase"
-			>
-				Ringkasan Pesanan
-			</span>
-			<Badge
-				variant="secondary"
-				class="rounded-full bg-secondary-container px-2.5 py-0.5 font-label-sm text-xs font-semibold text-on-secondary-container"
-			>
-				Lifetime Access
-			</Badge>
-		</div>
-
-		<!-- Product Details Card (Matches Mockup) -->
-		<div class="flex flex-col rounded-2xl bg-surface-container-low p-5 sm:p-6">
-			<!-- Top Row: Badge & Price -->
-			<div class="flex items-center justify-between">
-				<span
-					class="inline-flex items-center rounded-md bg-primary px-2.5 py-1 font-label-sm text-xs font-bold text-primary-foreground shadow-xs"
-				>
-					{detail.code}
-				</span>
-				<span class="font-headline-sm text-lg font-extrabold text-primary-ink sm:text-xl">
-					{formatRupiah(detail.price)}
-				</span>
+<aside
+	class="overflow-hidden rounded-3xl border border-foreground/15 bg-primary-foreground lg:sticky lg:top-24"
+>
+	<div class="flex items-center gap-3 bg-foreground px-6 py-5 text-background sm:px-8">
+		<Ticket class="size-6 text-(--landing-gold)" aria-hidden="true" />
+		<h2 class="text-xl font-extrabold tracking-tight">Ringkasan pesanan</h2>
+	</div>
+	<div class="p-6 sm:p-8">
+		<h3 class="text-2xl font-extrabold tracking-tight">{detail.name}</h3>
+		<p class="mt-1 text-sm text-muted-foreground">
+			{detail.total_modules} modul · {detail.total_lessons} pelajaran
+		</p>
+		<dl class="mt-6 flex flex-col gap-3 text-sm">
+			<div class="flex justify-between gap-4">
+				<dt class="shrink-0 text-muted-foreground">Metode</dt>
+				<dd class="text-right font-bold" aria-live="polite">{method}</dd>
 			</div>
-
-			<!-- Title -->
-			<h3 class="mt-3 font-headline-sm text-base font-bold text-on-surface sm:text-lg">
-				{detail.name}
-			</h3>
-
-			<!-- Description -->
-			{#if detail.description}
-				<p class="mt-1.5 font-body-sm text-xs leading-relaxed text-on-surface-variant sm:text-sm">
-					{detail.description}
-				</p>
+			<div class="flex justify-between gap-4">
+				<dt class="text-muted-foreground">Harga paket</dt>
+				<dd class="font-semibold">{formatRupiah(summary.subtotal)}</dd>
+			</div>
+			{#if summary.serviceFee > 0}
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">Biaya layanan</dt>
+					<dd>{formatRupiah(summary.serviceFee)}</dd>
+				</div>
 			{/if}
-
-			<!-- Points Checklist -->
-			{#if detail.points && detail.points.length > 0}
-				<ul class="mt-4 flex flex-col gap-2.5 font-body-sm text-xs text-on-surface sm:text-sm">
-					{#each detail.points as point (point)}
-						<li class="flex items-start gap-2.5">
-							<CheckCircle2 class="mt-0.5 size-4.5 shrink-0 text-primary-ink" />
-							<span class="leading-snug">{point}</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-
-		<!-- Voucher / Promo Code Field -->
-		<div class="flex flex-col pt-1">
 			<div
-				class="flex items-center justify-between font-label-sm text-xs font-semibold text-on-surface"
+				class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-(--landing-gold) pt-5"
 			>
-				<span>Punya Kode Promo / Voucher Belajar?</span>
+				<dt class="font-bold">Total termasuk PPN</dt>
+				<dd class="text-2xl font-extrabold tracking-tight text-primary">
+					{formatRupiah(summary.total)}
+				</dd>
 			</div>
-
-			{#if appliedVoucher}
-				<div
-					class="flex items-center justify-between rounded-xl bg-secondary-container/50 px-3.5 py-2.5 text-xs text-on-secondary-container"
-				>
-					<div class="flex items-center gap-2">
-						<Tag class="size-4" />
-						<span class="font-mono font-bold tracking-wider">{appliedVoucher}</span>
-					</div>
-					<button
-						type="button"
-						class="cursor-pointer text-on-secondary-container/80 transition-colors hover:text-on-secondary-container"
-						onclick={removeVoucher}
-						aria-label="Hapus voucher"
-					>
-						<X class="size-4" />
-					</button>
-				</div>
-			{:else}
-				<div class="flex items-end gap-2">
-					<Input
-						type="text"
-						bind:value={voucherCode}
-						placeholder="Contoh: GANBARE"
-						class="rounded-xl border-outline-variant/30 bg-surface-container-low font-mono text-xs tracking-wider uppercase sm:text-sm"
-					/>
-					<Button
-						type="button"
-						variant="outline"
-						class="rounded-lg border-outline-variant/30 bg-surface-container font-label-md text-xs font-semibold hover:bg-surface-container-high"
-						onclick={applyVoucher}
-					>
-						Terapkan
-					</Button>
-				</div>
-				{#if voucherError}
-					<p class="font-body-sm text-xs text-destructive">{voucherError}</p>
-				{/if}
-			{/if}
-		</div>
-
-		<!-- Price Breakdown -->
-		<div class="flex flex-col gap-2.5 pt-2">
-			<div
-				class="flex items-center justify-between font-body-sm text-xs text-on-surface-variant sm:text-sm"
-			>
-				<span>Harga Paket</span>
-				<span class="font-medium text-on-surface">{formatRupiah(summary.subtotal)}</span>
-			</div>
-			<Separator class="my-1 bg-outline-variant/40" />
-
-			<div class="flex items-center justify-between pt-1">
-				<div>
-					<p class="font-headline-sm text-sm font-bold text-on-surface sm:text-base">
-						Total Pembayaran
-					</p>
-					<p class="font-label-sm text-[12px] text-on-surface-variant">
-						Termasuk PPN
-					</p>
-				</div>
-				<div class="text-right">
-					<span
-						class="font-headline-lg text-2xl font-extrabold tracking-tight text-primary-ink sm:text-3xl"
-					>
-						{formatRupiah(summary.total)}
-					</span>
-				</div>
-			</div>
-		</div>
-
-		<!-- Primary CTA Button -->
-		<div class="flex flex-col gap-2.5 pt-2">
-			<button
-				type="button"
-				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-headline-sm text-sm font-bold text-primary-foreground shadow-md transition-all hover:bg-primary-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-75 sm:text-base"
-				disabled={isProcessing}
-				onclick={onPay}
-			>
-				{#if isProcessing}
-					<LoaderCircleIcon data-icon="inline-start" class="animate-spin" aria-hidden="true" />
-				{:else}
-					<Lock class="size-4.5" />
-				{/if}
-
-				<span>
-					{isProcessing
-						? 'Memproses Transaksi...'
-						: `Bayar Sekarang • ${formatRupiah(summary.total)}`}
-				</span>
-			</button>
-			<p class="text-center font-body-sm text-[11px] text-on-surface-variant sm:text-xs">
-				Dengan mengklik tombol di atas, Anda menyetujui Ketentuan Layanan serta Kebijakan Privasi
-				Gakkobit.
-			</p>
-		</div>
-
-		<!-- Refund Guarantee Banner -->
-		<div
-			class="flex items-start gap-3 rounded-xl border border-secondary/20 bg-secondary-container/40 p-3.5"
+		</dl>
+		<button
+			type="button"
+			onclick={onConfirm}
+			class="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-bold text-primary-foreground shadow-[0_4px_0_var(--landing-shadow)] transition-colors hover:bg-primary-hover motion-safe:active:translate-y-0.5"
 		>
-			<ShieldCheck class="size-5" />
-			<div class="flex w-full flex-col">
-				<span class="font-label-md text-xs font-bold text-on-surface">
-					Jaminan 100% Kepuasan Belajar
-				</span>
-				<span class="mt-0.5 font-body-sm text-xs text-on-surface-variant">
-					Jika Anda merasa modul {detail.name} ini tidak membantu perkembangan bahasa Jepang Anda dalam
-					7 hari pertama, kami kembalikan dana penuh tanpa syarat rumit.
-				</span>
-			</div>
-		</div>
-
-		<!-- Customer Service Help Contact -->
-		<div class="flex items-center justify-between rounded-xl bg-surface-container p-3">
-			<div class="flex items-center gap-2.5">
-				<div
-					class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-				>
-					<Headset class="size-4" />
-				</div>
-				<div>
-					<p class="font-label-sm text-xs font-bold text-on-surface">Ada Kendala Pembayaran?</p>
-					<p class="font-label-sm text-[11px] text-on-surface-variant">
-						Hubungi Sensei Admin via WhatsApp
-					</p>
-				</div>
-			</div>
-			<a
-				target="_blank"
-				rel="noopener noreferrer"
-				class="rounded-md bg-surface-container-lowest px-3 py-1.5 font-label-sm text-xs font-bold text-primary-ink shadow-sm transition-colors hover:bg-surface-bright"
-			>
-				Chat WA
-			</a>
-		</div>
+			Selesaikan simulasi <ArrowRight class="size-5" aria-hidden="true" />
+		</button>
+		<p class="mt-4 text-center text-sm text-muted-foreground">Tidak ada uang yang ditagih.</p>
+		<LandingPricingPaymentTrustBadges />
 	</div>
 </aside>

@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import LandingCoursesSection from './landing-courses-section.svelte';
-import LandingFooterSection from './landing-footer-section.svelte';
+import LandingPageView from '../views/landing-page-view.svelte';
 import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 import '../../../../routes/layout.css';
+
+const { pricing, levels } = vi.hoisted(() => ({
+	pricing: vi.fn<() => Promise<PricingPlan[]>>().mockResolvedValue([]),
+	levels: vi.fn<() => Promise<PricingPlan[]>>().mockResolvedValue([])
+}));
+
+vi.mock('$dependencies/landing-page.dependency', () => ({
+	getPricingPlansUseCase: { exec: pricing }
+}));
+vi.mock('$dependencies/course.dependency', () => ({ getPublicLevelsUseCase: { exec: levels } }));
 
 vi.mock('$app/paths', () => ({
 	resolve: (path: string, params?: Record<string, string>) =>
@@ -23,108 +32,96 @@ function makePlan(code: string, order_index: number, tag: string | null = null):
 	};
 }
 
-let component: ReturnType<typeof mount> | undefined;
+let component: Record<string, unknown>;
 
-afterEach(() => {
-	if (component) {
-		unmount(component);
-		component = undefined;
-	}
-	document.body.innerHTML = '';
+async function renderPlans(plans: PricingPlan[]) {
+	pricing.mockResolvedValueOnce(plans);
+	component = mount(LandingPageView, { target: document.body, props: { data: {} } });
+	flushSync();
+	await vi.waitFor(() => expect(document.querySelector('#harga[aria-busy]')).toBeNull());
+}
+
+afterEach(async () => {
+	await unmount(component);
+	vi.clearAllMocks();
 });
 
-describe('LandingCoursesSection dynamic active levels', () => {
-	it('renders only the single active level without hardcoded N5-N1 cards', () => {
-		const target = document.createElement('div');
-		document.body.appendChild(target);
-		component = mount(LandingCoursesSection, {
-			target,
-			props: {
-				scrollTo: vi.fn(),
-				plans: [makePlan('N3', 2, 'Menengah')]
-			}
+describe('Landing page active levels', () => {
+	it('sends returning students to the dashboard instead of registration', () => {
+		const user = {
+			id: '1',
+			email: 'student@example.com',
+			display_name: 'Rin',
+			role: 'User' as const
+		};
+		component = mount(LandingPageView, {
+			target: document.body,
+			props: { data: { user } }
 		});
 		flushSync();
-
-		const text = target.textContent ?? '';
-		expect(text).toContain('N3');
-		expect(text).toContain('JLPT N3');
-		expect(text).toContain('Menengah');
-		expect(text).toContain('Materi N3 A');
-		expect(text).not.toContain('Pemantapan JLPT N4');
-		expect(text).not.toContain('Belajar JLPT N5 Lengkap');
+		expect(document.querySelectorAll('main a[href="/dashboard"]')).toHaveLength(2);
+		expect(document.querySelector('a[href="/register"], a[href="/signin"]')).toBeNull();
+		expect(document.querySelector('a[href="/profile"]')?.getAttribute('aria-label')).toContain(
+			'Rin'
+		);
+	});
+	it('keeps registration available while pricing loads and fills in the same destination', async () => {
+		const { promise, resolve } = Promise.withResolvers<PricingPlan[]>();
+		pricing.mockReturnValueOnce(promise);
+		component = mount(LandingPageView, { target: document.body, props: { data: {} } });
+		flushSync();
+		const start = document.querySelector('main a[href="/register"]');
+		expect(start).not.toBeNull();
+		expect(document.querySelector('#harga')?.getAttribute('aria-busy')).toBe('true');
+		resolve([makePlan('N3', 2, 'Menengah')]);
+		await vi.waitFor(() =>
+			expect(document.querySelector('#harga h3')?.textContent).toBe('JLPT N3')
+		);
+		expect(document.querySelector('main a[href="/register"]')).toBe(start);
+		expect(levels).not.toHaveBeenCalled();
+		const section = document.querySelector('#harga');
+		expect(section?.textContent).toContain('Menengah');
+		expect(section?.textContent).toContain('Materi N3 A');
+		expect(section?.textContent).toContain('49.000');
+		expect(section?.querySelectorAll('article')).toHaveLength(1);
+		expect(section?.querySelector('a')?.getAttribute('href')).toBe('/pricing/n3');
 	});
 
-	it('renders 3 and 5 active levels cleanly', () => {
-		const target = document.createElement('div');
-		document.body.appendChild(target);
-		const plans = [
-			makePlan('N5', 0, 'Pemula'),
-			makePlan('N4', 1),
-			makePlan('N3', 2),
-			makePlan('N2', 3),
-			makePlan('N1', 4)
-		];
-		component = mount(LandingCoursesSection, {
-			target,
-			props: { scrollTo: vi.fn(), plans }
-		});
-		flushSync();
-
-		const text = target.textContent ?? '';
-		for (const code of ['N5', 'N4', 'N3', 'N2', 'N1']) {
-			expect(text).toContain(`JLPT ${code}`);
-		}
+	it.each([3, 5])('keeps all %i active levels in order', async (count) => {
+		const plans = ['N5', 'N4', 'N3', 'N2', 'N1']
+			.slice(0, count)
+			.map((code, i) => makePlan(code, i));
+		await renderPlans(plans);
+		expect(Array.from(document.querySelectorAll('#harga h3'), (h) => h.textContent)).toEqual(
+			plans.map((plan) => plan.name)
+		);
 	});
 
-	it('renders graceful empty state when no levels are active', () => {
-		const target = document.createElement('div');
-		document.body.appendChild(target);
-		component = mount(LandingCoursesSection, {
-			target,
-			props: { scrollTo: vi.fn(), plans: [] }
-		});
-		flushSync();
-
-		expect(target.textContent).toContain('Belum ada level kursus aktif saat ini.');
-		expect(target.textContent).not.toContain('Pemantapan JLPT N4');
-	});
-});
-
-describe('LandingFooterSection dynamic active levels', () => {
-	it('renders links only for active levels', () => {
-		const target = document.createElement('div');
-		document.body.appendChild(target);
-		component = mount(LandingFooterSection, {
-			target,
-			props: {
-				scrollTo: vi.fn(),
-				plans: [makePlan('N5', 0, 'Pemula Dasar'), makePlan('N3', 2)]
-			}
-		});
-		flushSync();
-
-		const links = Array.from(target.querySelectorAll('a')).map((a) => ({
+	it('links only to active levels from the footer', async () => {
+		await renderPlans([makePlan('N5', 0, 'Pemula Dasar'), makePlan('N3', 2)]);
+		const links = Array.from(document.querySelectorAll('footer a[href^="/pricing/"]'), (a) => ({
 			href: a.getAttribute('href'),
 			text: a.textContent?.trim()
 		}));
-		expect(links).toContainEqual({ href: '/pricing/n5', text: 'JLPT N5 (Pemula Dasar)' });
-		expect(links).toContainEqual({ href: '/pricing/n3', text: 'JLPT N3' });
-		expect(target.textContent).not.toContain('JLPT N4');
-		expect(target.textContent).not.toContain('JLPT N2');
-		expect(target.textContent).not.toContain('JLPT N1');
+		expect(links).toEqual([
+			{ href: '/pricing/n5', text: 'JLPT N5 (Pemula Dasar)' },
+			{ href: '/pricing/n3', text: 'JLPT N3' }
+		]);
 	});
 
-	it('renders graceful fallback when plans are omitted', () => {
-		const target = document.createElement('div');
-		document.body.appendChild(target);
-		component = mount(LandingFooterSection, {
-			target,
-			props: { scrollTo: vi.fn() }
-		});
-		flushSync();
+	it('shows public levels if the pricing request fails', async () => {
+		pricing.mockRejectedValueOnce(new Error('Unavailable'));
+		levels.mockResolvedValueOnce([makePlan('N4', 1)]);
+		component = mount(LandingPageView, { target: document.body, props: { data: {} } });
+		await vi.waitFor(() =>
+			expect(document.querySelector('#harga h3')?.textContent).toBe('JLPT N4')
+		);
+		expect(document.querySelector('footer a[href="/pricing/n4"]')).not.toBeNull();
+	});
 
-		expect(target.textContent).toContain('Lihat Paket Belajar');
-		expect(target.textContent).not.toContain('JLPT N4 (Pemula Lanjutan)');
+	it('hides package links when no package is available', async () => {
+		await renderPlans([]);
+		expect(document.querySelector('#harga, a[href$="#harga"], a[href^="/pricing/"]')).toBeNull();
+		expect(document.querySelector('main a[href="/register"]')).not.toBeNull();
 	});
 });

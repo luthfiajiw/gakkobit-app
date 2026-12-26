@@ -1,133 +1,52 @@
 <script lang="ts">
-	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
+	import { resolve } from '$app/paths';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { onMount } from 'svelte';
-	import LandingHeader from '../components/landing-header.svelte';
+	import { getPricingPlansUseCase } from '$dependencies/landing-page.dependency';
+	import { getPublicLevelsUseCase } from '$dependencies/course.dependency';
+	import LandingFrame from '../components/landing-frame.svelte';
 	import LandingHeroSection from '../components/landing-hero-section.svelte';
-	import LandingCoursesSection from '../components/landing-courses-section.svelte';
-	import LandingVocabularySection from '../components/landing-vocabulary-section.svelte';
-	import LandingAiSchedulerSection from '../components/landing-ai-scheduler-section.svelte';
-	import LandingPracticeSection from '../components/landing-practice-section.svelte';
+	import LandingJourneySection from '../components/landing-journey-section.svelte';
 	import LandingPricingSection from '../components/landing-pricing-section.svelte';
 	import LandingCtaSection from '../components/landing-cta-section.svelte';
-	import LandingFooterSection from '../components/landing-footer-section.svelte';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
-
-	type LandingLevelInput = Omit<PricingPlan, 'points'> & { points?: string[] };
 
 	interface Props {
 		data: {
 			user?: AuthUser | null;
-			levels?: LandingLevelInput[];
-			pricingPlans?: PricingPlan[];
-			[key: string]: unknown;
 		};
 	}
 
 	let { data }: Props = $props();
+	let activePlans = $state.raw<PricingPlan[]>();
 
-	const activePlans = $derived<PricingPlan[]>(
-		data.pricingPlans && data.pricingPlans.length > 0
-			? data.pricingPlans
-			: (data.levels ?? []).map((level) => ({
-					...level,
-					points: level.points ?? []
-				}))
-	);
-
-	const user = $derived(data.user);
-	const displayName = $derived(user?.display_name ?? 'Pengguna');
-	const avatarUrl = $derived(
-		user?.avatar_url ??
-			DEFAULT_AVATAR_URL
-	);
-
-	let activeSection = $state('beranda');
-	let activeCategory = $state<'all' | 'Kata Keterangan' | 'Kata Benda' | 'Kata Kerja'>(
-		'Kata Keterangan'
-	);
-	let selectedExamOption = $state<'A' | 'B' | 'C' | 'D'>('B');
-	let isAudioPlaying = $state(false);
-
-	const navSections = [
-		{ id: 'beranda', label: 'Beranda' },
-		{ id: 'kursus', label: 'Kursus' },
-		{ id: 'kosakata', label: 'Kosakata' },
-		{ id: 'ai-sensei', label: 'AI Sensei' },
-		{ id: 'latihan', label: 'Latihan & Try Out' },
-		{ id: 'harga', label: 'Paket & Harga' }
-	];
-
-	function scrollTo(id: string, e?: MouseEvent) {
-		if (e) e.preventDefault();
-		const el = document.getElementById(id);
-		if (!el) return;
-		activeSection = id;
-		const offset = 80;
-		const bodyRect = document.body.getBoundingClientRect().top;
-		const elementRect = el.getBoundingClientRect().top;
-		const elementPosition = elementRect - bodyRect;
-		const offsetPosition = elementPosition - offset;
-
-		window.scrollTo({
-			top: offsetPosition,
-			behavior: 'smooth'
-		});
-	}
-
-	onMount(() => {
-		const handleScroll = () => {
-			const scrollPos = window.scrollY + 120;
-			for (const sec of navSections) {
-				const el = document.getElementById(sec.id);
-				if (el) {
-					const top = el.offsetTop;
-					const height = el.offsetHeight;
-					if (scrollPos >= top && scrollPos < top + height) {
-						activeSection = sec.id;
-						break;
-					}
-				}
-			}
-			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60) {
-				activeSection = navSections[navSections.length - 1].id;
-			}
-		};
-
-		window.addEventListener('scroll', handleScroll, { passive: true });
-		return () => window.removeEventListener('scroll', handleScroll);
+	onMount(async () => {
+		const plans = await getPricingPlansUseCase.exec().catch(() => []);
+		if (plans.length) {
+			activePlans = plans;
+			return;
+		}
+		const levels = await getPublicLevelsUseCase.exec().catch(() => []);
+		activePlans = levels.map((level) => ({ ...level, points: level.points ?? [] }));
 	});
-
-	function playDemoAudio() {
-		isAudioPlaying = true;
-		setTimeout(() => {
-			isAudioPlaying = false;
-		}, 1200);
-	}
 </script>
 
-<div
-	class="min-h-screen bg-surface font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"
->
-	<LandingHeader {user} {displayName} {avatarUrl} {activeSection} {navSections} {scrollTo} />
+{#snippet startLearning()}
+	<a
+		href={data.user ? resolve('/dashboard') : resolve('/register')}
+		class="inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-[0_4px_0_var(--landing-shadow)] transition-colors hover:bg-primary-hover motion-safe:active:translate-y-0.5"
+	>
+		{data.user ? 'Lanjut belajar' : 'Mulai belajar'}
+		<ArrowRight class="size-5" aria-hidden="true" />
+	</a>
+{/snippet}
 
-	<main class="min-h-[calc(100vh-20rem)] w-full bg-surface pt-20">
-		<div class="flex w-full flex-col">
-			<LandingHeroSection {scrollTo} {isAudioPlaying} {playDemoAudio} />
-
-			<LandingCoursesSection {scrollTo} plans={activePlans} />
-
-			<LandingVocabularySection bind:activeCategory {isAudioPlaying} {playDemoAudio} />
-
-			<LandingAiSchedulerSection />
-
-			<LandingPracticeSection bind:selectedExamOption />
-
-			<LandingPricingSection plans={activePlans} />
-
-			<LandingCtaSection />
-		</div>
+<LandingFrame user={data.user} plans={activePlans} hasPlans={activePlans?.length !== 0}>
+	<main>
+		<LandingHeroSection {startLearning} />
+		<LandingJourneySection />
+		<LandingPricingSection plans={activePlans} />
+		<LandingCtaSection {startLearning} />
 	</main>
-
-	<LandingFooterSection {scrollTo} plans={activePlans} />
-</div>
+</LandingFrame>

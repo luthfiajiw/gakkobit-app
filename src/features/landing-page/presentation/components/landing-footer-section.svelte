@@ -1,179 +1,28 @@
 <script lang="ts">
-	import { GraduationCap, Languages } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import logoFull from '$lib/assets/images/gakkobit-full-logo.webp';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import type { ResolvedPathname } from '$app/types';
+	import logoFull from '$lib/assets/images/gakkobit-wordmark.webp';
 	import type { PricingPlan } from '$features/landing-page/domain/entities/landing-pricing.entity';
 
-	let {
-		scrollTo,
-		plans = []
-	}: {
-		scrollTo: (id: string, e?: MouseEvent) => void;
-		plans?: PricingPlan[];
-	} = $props();
+	let { plans = [] }: { plans?: PricingPlan[] } = $props();
 </script>
 
-<!-- FOOTER -->
-<footer class="w-full border-t border-outline-variant/40 bg-surface-container-low">
-	<div class="mx-auto max-w-7xl px-gutter py-space-xl">
-		<div
-			class="mb-space-xl grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-5"
-			use:viewportReveal={{ direction: 'up', delay: 100 }}
-		>
-			<div class="pr-0 lg:col-span-2 lg:pr-space-xl">
-				<div class="mb-space-md flex items-center gap-space-sm">
-					<img alt="Ganbare Gakkobit Logo" class="h-8 w-auto object-contain" src={logoFull} />
-				</div>
-				<p class="mb-space-md font-body-md text-body-md leading-relaxed text-on-surface-variant">
-					Platform belajar Bahasa Jepang interaktif dengan sistem repetisi berspasi (SRS), bimbingan
-					AI kurikulum adaptif, dan jalur kelulusan terstruktur JLPT N5 hingga N1.
-				</p>
-				<div class="flex items-center gap-space-sm text-on-surface-variant">
-					<span
-						class="inline-flex size-8 items-center justify-center rounded-full border border-outline-variant/40 bg-surface-container text-on-surface-variant"
-					>
-						<GraduationCap class="size-4" />
-					</span>
-					<span class="font-label-sm text-label-sm">Terakreditasi Kurikulum JLPT Resmi</span>
-				</div>
-			</div>
-
-			<div>
-				<div
-					class="mb-space-md font-label-lg text-label-lg font-semibold tracking-wide text-on-surface uppercase"
+<footer class="border-t border-foreground/10 bg-background px-6 py-10 text-sm text-foreground">
+	<div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
+		<a href={resolve('/')}><img alt="Gakkobit" class="w-32" src={logoFull} /></a>
+		<nav aria-label="Tautan halaman" class="flex flex-wrap gap-x-6 gap-y-3 font-semibold">
+			<a href={`${resolve('/')}#cara-belajar` as ResolvedPathname} class="hover:underline">
+				Cara belajar
+			</a>
+			{#each plans as plan (plan.id)}
+				<a
+					href={resolve('/pricing/[code]', { code: plan.code.toLowerCase() })}
+					class="hover:underline"
 				>
-					Jalur JLPT
-				</div>
-				<ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-					{#if plans.length > 0}
-						{#each plans as plan (plan.id)}
-							<li>
-								<a
-									href={resolve('/pricing/[code]', { code: plan.code.toLowerCase() })}
-									class="inline-block text-left transition-colors hover:text-on-surface"
-								>
-									{plan.name}{plan.tag ? ` (${plan.tag})` : ''}
-								</a>
-							</li>
-						{/each}
-					{:else}
-						<li>
-							<button
-								type="button"
-								onclick={(e) => scrollTo('harga', e)}
-								class="text-left transition-colors hover:text-on-surface"
-							>
-								Lihat Paket Belajar
-							</button>
-						</li>
-					{/if}
-				</ul>
-			</div>
-
-			<div>
-				<div
-					class="mb-space-md font-label-lg text-label-lg font-semibold tracking-wide text-on-surface uppercase"
-				>
-					Sumber Belajar
-				</div>
-				<ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('kosakata', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							Kamus Kanji Radikal
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('kursus', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							Bank Pola Tata Bahasa (Bunpo)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('kosakata', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							Latihan Mendengarkan (Choukai)
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('latihan', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							Simulasi Tryout &amp; Timer
-						</button>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={(e) => scrollTo('ai-scheduler', e)}
-							class="text-left transition-colors hover:text-on-surface"
-						>
-							Grup Diskusi &amp; Sensei AI
-						</button>
-					</li>
-				</ul>
-			</div>
-
-			<div>
-				<div
-					class="mb-space-md font-label-lg text-label-lg font-semibold tracking-wide text-on-surface uppercase"
-				>
-					Bantuan &amp; Legal
-				</div>
-				<ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
-							Panduan Pengguna Baru
-						</a>
-					</li>
-					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
-							Kebijakan Privasi
-						</a>
-					</li>
-					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
-							Syarat &amp; Ketentuan
-						</a>
-					</li>
-					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
-							Pusat Bantuan &amp; FAQ
-						</a>
-					</li>
-					<li>
-						<a href={resolve('/signin')} class="transition-colors hover:text-on-surface">
-							Hubungi Kami
-						</a>
-					</li>
-				</ul>
-			</div>
-		</div>
-
-		<div
-			class="flex flex-col items-center justify-between gap-space-sm border-t border-outline-variant/30 pt-space-lg font-body-sm text-body-sm text-on-surface-variant sm:flex-row"
-			use:viewportReveal={{ direction: 'up', delay: 200 }}
-		>
-			<div>© 2025 Ganbare Japanese Learning Platform. Hak Cipta Dilindungi Undang-Undang.</div>
-			<div class="flex items-center gap-space-md text-on-surface-variant">
-				<span class="flex items-center gap-space-xs">
-					<Languages class="size-3.5" /> Bahasa Indonesia
-				</span>
-				<span>•</span>
-				<span>Tokyo &amp; Jakarta</span>
-			</div>
-		</div>
+					{plan.name}{plan.tag ? ` (${plan.tag})` : ''}
+				</a>
+			{/each}
+		</nav>
+		<p class="text-muted-foreground">© {new Date().getFullYear()} Gakkobit</p>
 	</div>
 </footer>

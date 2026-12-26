@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244">
+  <defs>
+    <g id="bloom">
+      <path id="petal" fill="currentColor" d="M0 0C-17-11-12-25-3-23L0-19 4-23C15-24 16-10 0 0Z"/>
+      <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle fill="#ff879c" r="5"/><path stroke="#ffefbd" stroke-width="2.4" stroke-linecap="round" d="M0-8v16M-8-2 7 2M-5 6 6-6"/>
+    </g>
+    <g id="cluster">
+      <use href="#bloom" color="#f78398" x="12" y="14"/>
+      <use href="#bloom" color="#ffa6b6" x="-16" y="14"/>
+      <use href="#bloom" color="#ffbac7" x="29" y="-8"/>
+      <use href="#bloom" color="#ffe4df" x="-26" y="-5"/>
+      <use href="#bloom" color="#ffd0d5" y="-13"/>
+      <use href="#bloom" color="#fff1e9" transform="translate(6 10) scale(.68)"/>
+    </g>
+  </defs>
+  <path fill="#f49caf" d="M131 0h269v139q-50 2-61-38-53 8-64-31-43 18-57-11-19 16-38-7-57 8-49-52"/>
+  <path fill="#663c44" d="M412 12 277 48l-58 18-96-3-67 32 66-24 103 4 55-18 57-5-66 48-12 52 20-47 45-25 48 46 15 72-3-77-46-50 73-31Z"/>
+  <path fill="none" stroke="#663c44" stroke-width="4" d="m184 68-76-34-65 2m232 61-49 4-50 39m207-13-54 12-14 25"/>
+  <use href="#cluster" transform="translate(138 40) scale(.92)"/>
+  <use href="#cluster" transform="translate(90 20)"/><use href="#cluster" transform="translate(197 21) scale(1.2)"/>
+  <use href="#cluster" transform="translate(278 12) scale(1.5)"/>
+  <use href="#cluster" transform="translate(356 35) scale(1.6)"/>
+  <use href="#cluster" transform="translate(397 89) scale(1.2)"/>
+  <use href="#cluster" transform="translate(372 146) rotate(32)"/>
+  <use href="#cluster" transform="translate(235 93) scale(.85)"/>
+  <use href="#cluster" transform="translate(166 137) scale(.62)"/>
+  <use href="#cluster" transform="translate(76 79) scale(.78)"/>
+  <use href="#bloom" color="#ffabbb" transform="translate(265 148) scale(.85)"/>
+  <use href="#bloom" color="#ffbdc5" transform="translate(28 105) scale(.7)"/>
+  <use href="#bloom" color="#ffbcc7" transform="translate(381 194) scale(1.4)"/>
+  <use href="#bloom" color="#ffa4b2" transform="translate(316 173) scale(.7)"/>
+</svg>

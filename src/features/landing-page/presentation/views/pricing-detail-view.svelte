@@ -1,20 +1,15 @@
 <script lang="ts">
-	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
-	import LandingHeader from '../components/landing-header.svelte';
-	import LandingFooterSection from '../components/landing-footer-section.svelte';
+	import type { ResolvedPathname } from '$app/types';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import LandingFrame from '../components/landing-frame.svelte';
 	import LandingPricingDetailHeroSection from '../components/landing-pricing-detail-hero-section.svelte';
 	import LandingPricingDetailCurriculumSection from '../components/landing-pricing-detail-curriculum-section.svelte';
 	import LandingPricingDetailPrerequisitesSection from '../components/landing-pricing-detail-prerequisites-section.svelte';
 	import LandingPricingDetailFaqSection from '../components/landing-pricing-detail-faq-section.svelte';
 	import LandingPricingDetailSidebar from '../components/landing-pricing-detail-sidebar.svelte';
-	import type {
-		PricingDetail,
-		PricingPlan
-	} from '$features/landing-page/domain/entities/landing-pricing.entity';
+	import type { PricingDetail, PricingPlan } from '../../domain/entities/landing-pricing.entity';
 	import type { AuthUser } from '$features/auth/domain/entities/auth.entity';
-	import { getLandingPricingPaymentContext } from '../contexts/landing-pricing-payment-context.svelte';
 
 	interface Props {
 		data: {
@@ -25,45 +20,7 @@
 	}
 
 	let { data }: Props = $props();
-
-	const user = $derived(data.user ?? null);
 	const detail = $derived(data.detail);
-	const displayName = $derived(user?.display_name ?? 'Pengguna');
-	const avatarUrl = $derived(
-		user?.avatar_url ??
-			DEFAULT_AVATAR_URL
-	);
-
-	const paymentContext = getLandingPricingPaymentContext();
-	let isNavigating = $state(false);
-
-	async function handleBuyPackage(): Promise<void> {
-		if (isNavigating) return;
-		isNavigating = true;
-
-		try {
-			const code = detail.code.toLowerCase();
-			paymentContext.setPackage(detail);
-			await goto(resolve('/pricing/[code]/payment', { code }));
-		} catch (error) {
-			console.error('Gagal berpindah ke halaman pembayaran:', error);
-			isNavigating = false;
-		}
-	}
-
-	const navSections = [
-		{ id: 'beranda', label: 'Beranda' },
-		{ id: 'kursus', label: 'Kursus' },
-		{ id: 'kosakata', label: 'Kosakata' },
-		{ id: 'ai-sensei', label: 'AI Sensei' },
-		{ id: 'latihan', label: 'Latihan & Try Out' },
-		{ id: 'harga', label: 'Paket & Harga' }
-	];
-
-	function scrollTo(id: string, e?: MouseEvent) {
-		if (e) e.preventDefault();
-		window.location.href = `/#${id}`;
-	}
 </script>
 
 <svelte:head>
@@ -73,36 +30,28 @@
 	{/if}
 </svelte:head>
 
-<!-- HEADER -->
-<LandingHeader {user} {displayName} {avatarUrl} activeSection="harga" {navSections} {scrollTo} />
-
-<!-- MAIN WRAPPER -->
-<main
-	class="min-h-[calc(100vh-20rem)] w-full bg-surface pt-24 font-body-md text-on-surface antialiased"
->
-	<div class="relative mx-auto max-w-7xl px-gutter-sm pb-space-xl sm:px-gutter">
-		<!-- Hero Overview Banner Section -->
-		<LandingPricingDetailHeroSection {detail} />
-
-		<!-- Main Two-Column Layout -->
-		<div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-			<!-- LEFT / MAIN CONTENT COLUMN (8 Cols on Desktop) -->
-			<div class="space-y-8 lg:col-span-8">
-				<LandingPricingDetailCurriculumSection {detail} />
-				<LandingPricingDetailPrerequisitesSection />
-				<LandingPricingDetailFaqSection />
-			</div>
-
-			<!-- RIGHT COLUMN: STICKY CHECKOUT & PURCHASE SUMMARY (4 Cols on Desktop) -->
-			<LandingPricingDetailSidebar
-				{detail}
-				{user}
-				{isNavigating}
-				onBuyPackage={handleBuyPackage}
-			/>
+<LandingFrame user={data.user} plans={data.pricingPlans}>
+	<main class="pt-17 wrap-anywhere sm:pt-20">
+		<div class="mx-auto max-w-7xl px-5 pt-5 sm:px-10 sm:pt-7">
+			<a
+				href={`${resolve('/')}#harga` as ResolvedPathname}
+				class="mb-5 inline-flex items-center gap-2 py-1 text-sm font-bold text-primary hover:underline"
+			>
+				<ArrowLeft class="size-4" aria-hidden="true" /> Semua paket
+			</a>
+			<section class="landing-ticket md:grid-cols-[minmax(0,1.8fr)_minmax(19rem,1fr)]">
+				<LandingPricingDetailHeroSection {detail} />
+				<LandingPricingDetailSidebar {detail} user={data.user} />
+			</section>
 		</div>
-	</div>
-</main>
-
-<!-- FOOTER -->
-<LandingFooterSection {scrollTo} plans={data.pricingPlans ?? []} />
+		<div
+			class="mx-auto grid max-w-7xl items-start gap-12 px-5 py-12 sm:px-10 sm:py-16 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-16"
+		>
+			{#key detail.id}
+				<LandingPricingDetailCurriculumSection {detail} />
+				<LandingPricingDetailPrerequisitesSection points={detail.points} />
+			{/key}
+		</div>
+		<LandingPricingDetailFaqSection free={detail.price === 0} />
+	</main>
+</LandingFrame>

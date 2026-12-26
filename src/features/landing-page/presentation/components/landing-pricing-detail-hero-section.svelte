@@ -1,80 +1,37 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	import type { ResolvedPathname } from '$app/types';
-	import type { PricingDetail } from '$features/landing-page/domain/entities/landing-pricing.entity';
-	import { ArrowLeft, Zap, Infinity as InfinityIcon, CircleCheckBig as CheckCircle } from '@lucide/svelte';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import type { PricingDetail } from '../../domain/entities/landing-pricing.entity';
+	import scenery from '$lib/assets/images/landing-fuji.svg';
+	import blossom from '$lib/assets/images/landing-sakura.svg';
+	import TrainFront from '@lucide/svelte/icons/train-front';
 
-	interface Props {
-		detail: PricingDetail;
-	}
-
-	let { detail }: Props = $props();
-	const backHref: ResolvedPathname = `${resolve('/')}#harga` as ResolvedPathname;
+	let { detail }: { detail: PricingDetail } = $props();
 </script>
 
-<!-- Breadcrumb & Back Navigation -->
-<a
-	href={backHref}
-	use:viewportReveal={{ direction: 'up' }}
-	class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3.5 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
->
-	<ArrowLeft class="size-3.5" />
-	Kembali
-</a>
-
-<!-- Hero Overview Banner Section -->
-<section
-	class="relative mb-space-lg overflow-hidden rounded-xl border border-outline-variant/20 bg-surface-container-low p-6 shadow-md sm:p-8 lg:p-10"
-	use:viewportReveal={{ direction: 'up', delay: 100 }}
->
-	<!-- Ambient Japanese aesthetic background accent -->
-	<div
-		class="pointer-events-none absolute -top-16 -right-16 size-80 rounded-full bg-secondary-container/20 blur-3xl"
-	></div>
-	<div
-		class="pointer-events-none absolute -bottom-10 -left-10 size-72 rounded-full bg-tertiary-fixed/30 blur-2xl"
-	></div>
-
-	<div class="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-		<div class="max-w-3xl space-y-4">
-			<!-- Pill Labels -->
-			<div class="flex flex-wrap items-center gap-2">
-				<span
-					class="inline-flex items-center gap-1 rounded-full bg-surface-container-highest px-2.5 py-1 font-label-sm text-xs font-medium text-on-surface-variant"
-				>
-					<Zap class="size-3.5 text-primary-ink" />
-					Kurikulum Standar JF 2025
-				</span>
-			</div>
-
-			<!-- Main Title -->
-			<h1
-				class="font-headline-lg text-2xl leading-tight font-extrabold tracking-tight text-on-surface sm:text-3xl lg:font-display lg:text-4xl"
+<div class="relative flex min-w-0 flex-col justify-between overflow-hidden bg-(--landing-sky)">
+	<img src={blossom} alt="" class="pointer-events-none absolute top-0 right-0 w-[24%]" />
+	<div class="relative px-6 pt-6 pb-2 sm:px-10 sm:pt-9 lg:px-12">
+		<p class="flex items-center gap-2 pr-[16%] text-sm font-bold text-primary">
+			<TrainFront class="size-5 shrink-0" aria-hidden="true" />
+			Paket {detail.code}{detail.tag ? ` · ${detail.tag}` : ''}
+		</p>
+		<h1
+			class="mt-3 text-4xl leading-tight font-extrabold tracking-[-0.045em] text-balance sm:text-5xl lg:text-6xl"
+		>
+			{detail.name}
+		</h1>
+		{#if detail.description}
+			<p
+				class="mt-3 max-w-xl text-sm leading-relaxed font-medium text-pretty text-muted-foreground sm:text-base"
 			>
-				{detail.name}
-			</h1>
-
-			<!-- Subtitle / Description -->
-			{#if detail.description}
-				<p class="font-body-lg text-sm leading-relaxed text-on-surface-variant sm:text-base">
-					{detail.description}
-				</p>
-			{/if}
-
-			<!-- Highlights & Badges -->
-			<div
-				class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-on-surface-variant sm:text-sm"
-			>
-				<div class="flex items-center gap-1.5">
-					<InfinityIcon class="size-4 text-tertiary" />
-					Akses Seumur Hidup
-				</div>
-				<div class="flex items-center gap-1.5">
-					<CheckCircle class="size-4 text-primary-ink" />
-					100% Online &amp; Terstruktur
-				</div>
-			</div>
-		</div>
+				{detail.description}
+			</p>
+		{/if}
 	</div>
-</section>
+	<img
+		src={scenery}
+		alt=""
+		width="1600"
+		height="460"
+		class="min-h-26 w-full object-cover object-bottom md:min-h-40"
+	/>
+</div>

@@ -137,7 +137,7 @@ const api = createServer(async (request, response) => {
 		violations.push(`Incorrect bearer for ${url.pathname}`);
 		return send(401, { error: 'Unauthorized' });
 	}
-	if (rejectNextRequest) {
+	if (rejectNextRequest && url.pathname === '/api/v1/courses') {
 		rejectNextRequest = false;
 		return send(401, { error: 'Force refresh failure' });
 	}
@@ -340,7 +340,7 @@ try {
 		await page.goto(`${origin}/signin`, { waitUntil: 'networkidle', timeout: 120000 });
 		await page.getByLabel('Email', { exact: true }).fill('user@example.test');
 		await page.getByLabel('Password', { exact: true }).fill('password123');
-		await page.getByRole('button', { name: 'Login', exact: true }).click();
+		await page.locator('form button[type="submit"]').click();
 		await page.waitForURL((url) => url.pathname !== '/signin');
 	};
 	await signin();
@@ -434,7 +434,7 @@ try {
 	});
 	await signin();
 	// Protected layout + dashboard SSR refreshed the expired signin token during redirect.
-	// Force a 401 on the next upstream call while refresh fails to verify session clearing.
+	// Dashboard requests can still be in flight after sign-in. Reject the explicit courses probe.
 	rejectNextRequest = true;
 	invalidRefresh = true;
 	// Exercise the browser's Secure localhost cookie behavior, rather than the

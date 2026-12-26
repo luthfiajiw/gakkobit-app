@@ -1,49 +1,59 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import scenery from '$lib/assets/images/landing-fuji.svg';
 	import type { PricingDetail } from '../../domain/entities/landing-pricing.entity';
-	import { CircleCheck as CheckCircle2, ArrowRight, House as Home } from '@lucide/svelte';
-	import { viewportReveal } from '$lib/actions/viewport-reveal';
+	import { formatRupiah } from '../utils/landing-pricing-format';
 
 	interface Props {
 		detail: PricingDetail;
+		method: string;
+		total: number;
 	}
 
-	let { detail }: Props = $props();
+	let { detail, method, total }: Props = $props();
+	let heading: HTMLHeadingElement;
+	onMount(() => {
+		heading.focus({ preventScroll: true });
+		window.scrollTo({ top: 0, behavior: 'instant' });
+	});
 </script>
 
-<div
-	class="mx-auto max-w-xl rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 text-center shadow-lg sm:p-10"
-	use:viewportReveal={{ direction: 'zoom' }}
+<section
+	class="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-foreground/15 bg-primary-foreground text-center"
 >
-	<div
-		class="mx-auto flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
-	>
-		<CheckCircle2 class="size-9" />
-	</div>
-
-	<h2 class="mt-6 font-headline-lg text-2xl font-bold text-on-surface">
-		Pembayaran Berhasil!
-	</h2>
-
-	<p class="mx-auto mt-2 max-w-md font-body-md text-sm text-on-surface-variant sm:text-base">
-		Terima kasih! Simulasi proses pembayaran Paket <span class="font-semibold text-on-surface">{detail.name}</span> berhasil.
-		Akses materi dan AI Sensei telah aktif seumur hidup untuk akun Anda.
-	</p>
-
-	<div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-		<a
-			href={resolve('/dashboard')}
-			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-label-lg text-sm font-bold text-primary-foreground shadow-md transition-all hover:bg-primary-hover active:scale-[0.99]"
+	<div class="bg-(--landing-sky) pt-9">
+		<h1
+			bind:this={heading}
+			tabindex="-1"
+			class="px-4 text-3xl font-extrabold tracking-tight outline-none sm:text-5xl"
 		>
-			<span>Mulai Belajar Sekarang</span>
-			<ArrowRight class="size-4" />
-		</a>
-		<a
-			href={resolve('/')}
-			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container px-6 py-3.5 font-label-lg text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high active:scale-[0.99]"
-		>
-			<Home class="size-4" />
-			<span>Kembali ke Beranda</span>
-		</a>
+			Simulasi <span class="text-primary">selesai!</span>
+		</h1>
+		<img src={scenery} width="1600" height="460" class="mt-3 w-full" alt="" />
 	</div>
-</div>
+	<div class="p-6 sm:p-9">
+		<h2 class="text-2xl font-extrabold tracking-tight">{detail.name}</h2>
+		<p class="mt-2 font-semibold text-muted-foreground">{method} · {formatRupiah(total)}</p>
+		<p class="mx-auto mt-5 max-w-md text-pretty text-muted-foreground">
+			Ini hanya simulasi. Tidak ada biaya yang ditagih dan akses paket belum diaktifkan.
+		</p>
+		<div
+			class="mt-7 flex flex-col justify-center gap-4 border-t-2 border-dashed border-(--landing-gold) pt-6 sm:flex-row"
+		>
+			<a
+				href={resolve('/dashboard')}
+				class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground shadow-[0_4px_0_var(--landing-shadow)] hover:bg-primary-hover"
+			>
+				Ke dashboard <ArrowRight class="size-5" aria-hidden="true" />
+			</a>
+			<a
+				href={resolve('/')}
+				class="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-foreground/20 px-6 font-bold hover:border-foreground/50"
+			>
+				Kembali ke beranda
+			</a>
+		</div>
+	</div>
+</section>
