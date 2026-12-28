@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import type { ActivityXpSummary } from '$features/activity/domain/entities/activity.entity';
 import Path from './belajar-path-view.svelte';
 import type { LearningPath, PathNode } from '../../domain/entities/belajar-path.entity';
 import '../../../../routes/layout.css';
@@ -21,6 +22,20 @@ const optional: PathNode = {
 	completed_items: 2,
 	total_items: 5,
 	prerequisite: { type: 'lesson_completed', id: 'lesson', title: 'Salam', is_completed: true }
+};
+const xp: ActivityXpSummary = {
+	total_xp: 25,
+	weekly_league_xp: 25,
+	league_participating: false,
+	account_level: {
+		level: 1,
+		current_level_min_xp: 0,
+		next_level_min_xp: 100,
+		current_xp: 25,
+		required_xp: 100,
+		remaining_xp: 75,
+		progress_percentage: 25
+	}
 };
 const summary = {
 	total_activities: 2,
@@ -66,10 +81,14 @@ afterEach(async () => {
 	if (app) await unmount(app);
 	vi.clearAllMocks();
 });
-function render(learningPath = path, target = document.body) {
+function render(
+	learningPath = path,
+	target = document.body,
+	xpSummary: ActivityXpSummary | null = null
+) {
 	app = mount(Path, {
 		target,
-		props: { path: learningPath, xp: null, today: null, due: 0, celebrate: false }
+		props: { path: learningPath, xp: xpSummary, today: null, due: 0, celebrate: false }
 	});
 	flushSync();
 }
@@ -133,7 +152,7 @@ it('keeps the current course when dismissed and navigates when another course is
 it.each([
 	{ width: 360, motion: 'no-preference' },
 	{ width: 1200, motion: 'reduce' }
-])('swaps banners and reveals the picker at $width px', async ({ width, motion }) => {
+])('keeps sticky banners spaced and aligned at $width px', async ({ width, motion }) => {
 	const viewport = { width: innerWidth, height: innerHeight };
 	const session = cdp();
 	const scrollport = document.createElement('div');
@@ -159,14 +178,19 @@ it.each([
 					}))
 				}))
 			},
-			scrollport
+			scrollport,
+			xp
 		);
 
 		const header = scrollport.querySelector('header')!;
+		const levelCard = scrollport
+			.querySelector('aside [aria-label="Progres level akun"]')!
+			.closest('[data-slot="card"]')!;
 		const [firstUnit, secondUnit] = scrollport.querySelectorAll('.module');
 		const first = firstUnit.querySelector('.banner')!;
 		const second = secondUnit.querySelector('.banner')!;
 		const edge = scrollport.getBoundingClientRect().top;
+		const gutter = 16;
 		const top = (el: Element) => el.getBoundingClientRect().top - edge;
 		const bottom = (el: Element) => el.getBoundingClientRect().bottom - edge;
 		const scrollTo = (position: number) => {
@@ -187,7 +211,8 @@ it.each([
 
 		await scrollTo(scrollport.scrollTop + top(firstUnit) + 64);
 		await expect.poll(() => bottom(header)).toBeCloseTo(0, 0);
-		await expect.poll(() => top(first)).toBeCloseTo(0, 0);
+		await expect.poll(() => top(first)).toBeCloseTo(gutter, 0);
+		if (width === 1200) expect(top(levelCard)).toBeCloseTo(top(first), 0);
 
 		const secondStart = scrollport.scrollTop + top(secondUnit);
 		await scrollTo(secondStart - 36);
@@ -195,12 +220,13 @@ it.each([
 		await expect.poll(() => bottom(first)).toBeCloseTo(top(second), 0);
 
 		await scrollTo(secondStart + 100);
-		await expect.poll(() => top(second)).toBeCloseTo(0, 0);
+		await expect.poll(() => top(second)).toBeCloseTo(gutter, 0);
+		if (width === 1200) expect(top(levelCard)).toBeCloseTo(top(second), 0);
 		expect(bottom(first)).toBeLessThan(0);
 
 		await scrollTo(scrollport.scrollTop - 20);
 		await expect.poll(() => top(header)).toBeCloseTo(0, 0);
-		await expect.poll(() => top(second)).toBeCloseTo(bottom(header), 0);
+		await expect.poll(() => top(second) - bottom(header)).toBeCloseTo(gutter, 0);
 
 		await page.getByRole('combobox', { name: 'Pilih kursus' }).click();
 		await page.getByRole('option', { name: 'N4 · Jepang Lanjutan' }).click();
@@ -229,20 +255,7 @@ it('shows bounded progress with contextual fills and keeps the earned XP visible
 					}
 				]
 			},
-			xp: {
-				total_xp: 25,
-				weekly_league_xp: 25,
-				league_participating: false,
-				account_level: {
-					level: 1,
-					current_level_min_xp: 0,
-					next_level_min_xp: 100,
-					current_xp: 25,
-					required_xp: 100,
-					remaining_xp: 75,
-					progress_percentage: 25
-				}
-			},
+			xp,
 			today: {
 				local_day: '2026-01-01',
 				xp_today: 25,

@@ -136,7 +136,7 @@
 </script>
 
 <div
-	class="mx-auto grid max-w-5xl items-start gap-6 px-4 pt-7 pb-5 lg:grid-cols-[1fr_17rem] lg:gap-10 lg:px-8"
+	class="mx-auto grid max-w-5xl items-start gap-6 px-4 pt-7 pb-5 [--path-sticky-gap:1rem] lg:grid-cols-[1fr_17rem] lg:gap-10 lg:px-8"
 >
 	<main
 		class="isolate min-w-0"
@@ -299,7 +299,7 @@
 			<Button href={resolve('/courses')}>Jelajahi kursus</Button>
 		{/if}
 	</main>
-	<aside class="space-y-4 lg:sticky lg:top-20">
+	<aside class="space-y-4 lg:sticky lg:top-(--path-sticky-gap)">
 		{#if xp?.account_level}
 			<Card.Root size="sm">
 				<Card.Content>
@@ -425,7 +425,7 @@
 		z-index: 20;
 	}
 	.banner {
-		top: var(--path-header-offset);
+		top: calc(var(--path-header-offset) + var(--path-sticky-gap));
 		z-index: 10;
 		display: flex;
 		align-items: center;
