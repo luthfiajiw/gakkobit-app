@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { ArrowRightIcon, BookOpenIcon, ClipboardListIcon } from '@lucide/svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -40,7 +41,7 @@
 				{topic.exerciseCount} Latihan
 			</span>
 		</div>
-		<Button href={`/kotoba/${topic.id}`} class="ml-auto" aria-label={`Lihat topik ${topic.title}`}>
+		<Button href={withPracticeCourse(`/kotoba/${topic.id}`)} class="ml-auto" aria-label={`Lihat topik ${topic.title}`}>
 			Lihat Topik
 			<ArrowRightIcon class="size-4" aria-hidden="true" />
 		</Button>

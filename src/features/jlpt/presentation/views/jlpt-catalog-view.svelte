@@ -7,16 +7,15 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
-	import { JLPT_LEVELS, type JlptStudentPackageSummary } from '../../domain/entities/jlpt.entity';
+	import type { JlptStudentPackageSummary } from '../../domain/entities/jlpt.entity';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import JlptNavigation from '../components/jlpt-navigation.svelte';
+	import JlptLevelFilter from '../components/jlpt-level-filter.svelte';
 	import { formatResumeWindowRemaining } from '../models/jlpt-exam.model';
 	import {
 		ArrowRight,
-		Award,
-		ChartColumn as BarChart3,
-		BookBookmark as BookMarked,
 		CircleCheck as CheckCircle2,
 		Clock,
-		Compass,
 		Lock,
 		Play,
 		Sparkles,
@@ -49,38 +48,11 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="space-y-1.5">
-			<div
-				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
-			>
-				<Award class="size-4" aria-hidden="true" />
-				Persiapan JLPT
-			</div>
-			<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-				Simulasi Mock JLPT
-			</h1>
-			<p class="max-w-2xl text-sm text-muted-foreground sm:text-base">
-				Uji kesiapan JLPT dengan format sesi berwaktu resmi, mode ketat, audio Choukai 1x putar, dan
-				estimasi skor skala 0–180.
-			</p>
-		</div>
-		<div class="flex flex-wrap items-center gap-2">
-			<Button variant="outline" size="sm" href={resolve('/jlpt/placement')} class="gap-1.5">
-				<Compass class="size-4" />
-				Placement Test
-			</Button>
-			<Button variant="outline" size="sm" href={resolve('/jlpt/mistakes')} class="gap-1.5">
-				<BookMarked class="size-4" />
-				Bank Soal Salah
-			</Button>
-			<Button variant="outline" size="sm" href={resolve('/jlpt/analysis')} class="gap-1.5">
-				<BarChart3 class="size-4" />
-				Analisis Kelemahan
-			</Button>
-		</div>
-	</section>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<LearningPageHeader title="Simulasi Mock JLPT">
+		Uji kesiapanmu dengan batas waktu resmi, mode ketat, dan audio Choukai sekali putar. Lihat estimasi skor pada skala 0–180.
+	</LearningPageHeader>
+	<JlptNavigation current="/jlpt" />
 
 	{#if inProgressPackage && inProgressPackage.in_progress_attempt_id}
 		<div
@@ -115,27 +87,7 @@
 		</div>
 	{/if}
 
-	<!-- Level filter pills -->
-	<div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter level JLPT">
-		<Button
-			type="button"
-			size="sm"
-			variant={selectedLevel === 'all' ? 'default' : 'outline'}
-			onclick={() => selectLevel('all')}
-		>
-			Semua Level
-		</Button>
-		{#each JLPT_LEVELS as lv (lv)}
-			<Button
-				type="button"
-				size="sm"
-				variant={selectedLevel === lv ? 'default' : 'outline'}
-				onclick={() => selectLevel(lv)}
-			>
-				JLPT {lv}
-			</Button>
-		{/each}
-	</div>
+	<JlptLevelFilter {selectedLevel} {selectLevel} />
 
 	{#if loadError}
 		<div
@@ -144,20 +96,16 @@
 			{loadError}
 		</div>
 	{:else if items.length === 0}
-		<Card.Root class="border-dashed">
-			<Card.Content class="p-10 text-center text-sm text-muted-foreground">
+		<Card.Root>
+			<Card.Content class="text-center text-muted-foreground">
 				Belum ada paket simulasi JLPT yang tersedia untuk level ini.
 			</Card.Content>
 		</Card.Root>
 	{:else}
 		<div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
 			{#each items as pkg (pkg.id)}
-				<Card.Root
-					class="flex h-full flex-col justify-between overflow-hidden {pkg.has_access
-						? 'border-border'
-						: 'border-dashed bg-muted/20'}"
-				>
-					<Card.Content class="space-y-4 pt-6">
+				<Card.Root>
+					<Card.Content class="flex flex-1 flex-col gap-3">
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<div class="flex flex-wrap items-center gap-1.5">
 								<Badge variant="outline" class="font-bold">JLPT {pkg.level}</Badge>
@@ -190,15 +138,13 @@
 						</div>
 
 						<div class="space-y-1">
-							<h2 class="text-lg font-bold tracking-tight text-foreground">{pkg.title}</h2>
+							<Card.Title role="heading" aria-level={2}>{pkg.title}</Card.Title>
 							{#if pkg.description}
-								<p class="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-									{pkg.description}
-								</p>
+								<Card.Description>{pkg.description}</Card.Description>
 							{/if}
 						</div>
 
-						<div class="space-y-1.5 rounded-xl bg-muted/40 p-3 text-xs">
+						<div class="space-y-1.5 text-xs">
 							<div class="flex items-center justify-between text-muted-foreground">
 								<span>Total Soal</span>
 								<span class="font-semibold text-foreground">{pkg.total_questions} soal</span>
@@ -233,9 +179,7 @@
 						{/if}
 					</Card.Content>
 
-					<Card.Footer
-						class="flex items-center justify-end gap-2 border-t border-border/50 bg-muted/15 py-4"
-					>
+					<Card.Footer>
 						{#if pkg.in_progress_attempt_id}
 							<Button
 								href={resolve(`/jlpt/attempts/${pkg.in_progress_attempt_id}` as Pathname)}

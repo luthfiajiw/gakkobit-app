@@ -182,7 +182,7 @@ it.each([
 			xp
 		);
 
-		const header = scrollport.querySelector('header')!;
+		const header = scrollport.querySelector<HTMLElement>('.path-header')!;
 		const levelCard = scrollport
 			.querySelector('aside [aria-label="Progres level akun"]')!
 			.closest('[data-slot="card"]')!;
@@ -215,8 +215,10 @@ it.each([
 		if (width === 1200) expect(top(levelCard)).toBeCloseTo(top(first), 0);
 
 		const secondStart = scrollport.scrollTop + top(secondUnit);
-		await scrollTo(secondStart - 36);
-		await expect.poll(() => top(second)).toBeCloseTo(36, 0);
+		// Scroll positions use whole pixels, but the responsive heading can have fractional height.
+		const beforeSecond = Math.round(secondStart) - 36;
+		await scrollTo(beforeSecond);
+		await expect.poll(() => top(second)).toBeCloseTo(secondStart - beforeSecond, 0);
 		await expect.poll(() => bottom(first)).toBeCloseTo(top(second), 0);
 
 		await scrollTo(secondStart + 100);

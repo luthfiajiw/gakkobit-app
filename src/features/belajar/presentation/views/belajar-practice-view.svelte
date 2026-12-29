@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { invalidateAll } from '$app/navigation';
@@ -81,10 +82,10 @@
 	}
 </script>
 
-<section class="mx-auto max-w-2xl space-y-5 px-5 py-8">
-	<a href={resolve(map)} class="font-semibold text-primary-ink">← Jalur Belajar</a>
+<section class="mx-auto max-w-2xl space-y-6 px-5 py-8">
+	<BackLink href={resolve(map)} label="Kembali ke jalur belajar" />
 	<header class="space-y-2">
-		<p class="mt-5 text-sm font-semibold text-muted-foreground">
+		<p class="text-sm font-semibold text-muted-foreground">
 			{labels[data.activity_type]} · {data.level} · {done}/{data.items.length} selesai
 		</p>
 		<h1 class="text-2xl font-bold">{data.title}</h1>
@@ -158,7 +159,7 @@
 		</Button>
 	{/if}
 	<p role="status">{message}</p>
-	<a class="block text-sm underline" href={resolve(map)}>Kembali ke peta</a>
+	<BackLink href={resolve(map)} label="Kembali ke peta" />
 </section>
 
 <style>

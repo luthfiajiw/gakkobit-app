@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -217,14 +218,14 @@
 	function navigateBack(): void {
 		stopPlayback();
 		if (topic.id) {
-			void goto(resolve(`/kotoba/${topic.id}` as Pathname));
+			void goto(resolve(withPracticeCourse(`/kotoba/${topic.id}`) as Pathname));
 		} else {
-			void goto(resolve('/kotoba'));
+			void goto(resolve(withPracticeCourse('/kotoba') as Pathname));
 		}
 	}
 </script>
 
-<div class="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 p-4 pb-10 sm:p-6 sm:pb-12">
+<div class="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 p-4 pb-10 sm:p-6 sm:pb-12">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Button
 			variant="outline"

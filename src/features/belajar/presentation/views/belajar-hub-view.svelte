@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -50,6 +52,7 @@
 		shadowing: 'speaking'
 	} satisfies Record<BelajarModuleId, PracticeKind>;
 	const activities = $derived(path ? pathActivities(path) : []);
+	const course = $derived(library && path ? path.course_id : null);
 	const dueCount = $derived(srsSummaryContext?.dueCount ?? 0);
 
 	const moduleIcons = {
@@ -62,22 +65,28 @@
 	} satisfies Record<BelajarModuleId, typeof Languages>;
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+<div class={cn('mx-auto flex flex-col gap-6', library ? 'p-4 pb-6 sm:p-6 sm:pb-8' : 'px-4 py-6 sm:px-6 sm:py-8 lg:px-8')}>
+	{#if course}
+		<BackLink
+			href={`${resolve('/belajar')}?course=${encodeURIComponent(course)}`}
+			label="Kembali ke jalur belajar"
+		/>
+	{/if}
 	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1.5">
+		<div class={cn('flex flex-col', !library && 'gap-1.5')}>
 			<h1
 				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
 			>
 				{library ? 'Latihan Saya' : 'Belajar'}
 			</h1>
-			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
+			<p class={cn('text-sm text-pretty text-muted-foreground sm:text-base', !library && 'max-w-2xl')}>
 				Pilih modul pembelajaran bahasa Jepang sesuai fokus belajar Anda hari ini—dari kosakata dan
 				kanji hingga tata bahasa, membaca, menyimak, dan pelafalan.
 			</p>
 		</div>
 
 		<Button
-			href={resolve('/review')}
+			href={withPracticeCourse(resolve('/review'), course)}
 			variant={dueCount > 0 ? 'default' : 'outline'}
 			class="gap-2 self-start sm:self-auto"
 		>
@@ -171,7 +180,7 @@
 							</Button>
 						{:else if active && module.href}
 							<Button
-								href={resolve(module.href as Pathname)}
+								href={withPracticeCourse(resolve(module.href as Pathname), course)}
 								class="w-full gap-2 sm:w-auto"
 								aria-label={`Buka modul ${module.title}`}
 							>

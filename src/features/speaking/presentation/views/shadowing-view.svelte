@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -22,7 +24,6 @@
 	} from '../models/shadowing-practice.model';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ChevronDown,
 		ChevronLeft,
 		ChevronRight,
@@ -97,46 +98,30 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1.5">
-			<Button
-				variant="outline"
-				size="icon"
-				href={resolve('/belajar')}
-				aria-label="Kembali ke halaman Belajar"
-				class="mb-1"
-			>
-				<ArrowLeft />
-			</Button>
-			<h1
-				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-			>
-				Shadowing &amp; Pelafalan
-			</h1>
-			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-				Latih pengucapan bahasa Jepang dari kosakata Kotoba, contoh kalimat Bunpou, paragraf Dokkai,
-				hingga dialog Choukai dengan penilaian akurasi per kata dan perbandingan audio asli.
-			</p>
-		</div>
-
-		{#if quota}
-			<div
-				class="flex items-center gap-2.5 self-start rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-xs sm:self-auto"
-				data-speaking-quota-badge
-			>
-				<Gauge class="size-4 text-primary-ink" aria-hidden="true" />
-				<div>
-					<p class="font-semibold text-foreground tabular-nums">
-						Kuota Harian: {quota.used_today}/{quota.daily_limit}
-					</p>
-					<p class="text-muted-foreground tabular-nums">
-						Sisa {quota.remaining} sesi · maks. {quota.max_duration_seconds}s/rekaman
-					</p>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Shadowing &amp; Pelafalan">
+		Latih pengucapan bahasa Jepang dari kosakata Kotoba, contoh kalimat Bunpou, paragraf Dokkai,
+		hingga dialog Choukai dengan penilaian akurasi per kata dan perbandingan audio asli.
+		{#snippet aside()}
+			{#if quota}
+				<div
+					class="flex items-center shrink-0 gap-2.5 self-start rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-xs @2xl:self-auto"
+					data-speaking-quota-badge
+				>
+					<Gauge class="size-4 text-primary-ink" aria-hidden="true" />
+					<div>
+						<p class="font-semibold text-foreground tabular-nums">
+							Kuota Harian: {quota.used_today}/{quota.daily_limit}
+						</p>
+						<p class="text-muted-foreground tabular-nums">
+							Sisa {quota.remaining} sesi · maks. {quota.max_duration_seconds}s/rekaman
+						</p>
+					</div>
 				</div>
-			</div>
-		{/if}
-	</section>
+			{/if}
+		{/snippet}
+	</LearningPageHeader>
 
 	<!-- Filters -->
 	{#if activeLevels.length > 0}
@@ -193,8 +178,8 @@
 	{/if}
 
 	{#if activeLevels.length === 0}
-		<Card.Root class="border-dashed">
-			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center" role="status">
+		<Card.Root>
+			<Card.Content class="flex flex-col items-center gap-3 text-center" role="status">
 				<span
 					class="inline-flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
 				>
@@ -209,8 +194,8 @@
 			</Card.Content>
 		</Card.Root>
 	{:else if initialItems.length === 0}
-		<Card.Root class="border-dashed">
-			<Card.Content class="flex flex-col items-center gap-3 py-12 text-center">
+		<Card.Root>
+			<Card.Content class="flex flex-col items-center gap-3 text-center">
 				<span
 					class="inline-flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
 				>
@@ -240,8 +225,8 @@
 				{@const isExpanded = expandedKey === compositeKey}
 				{@const bestScore = displayBestScore(item)}
 				{@const attempts = displayAttemptsCount(item)}
-				<Card.Root class="overflow-hidden transition-colors hover:border-primary/40">
-					<Card.Content class="p-4 sm:p-5">
+				<Card.Root>
+					<Card.Content>
 						<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
 							<div class="min-w-0 flex-1 space-y-2">
 								<div class="flex flex-wrap items-center gap-2">
@@ -252,7 +237,7 @@
 									<span class="truncate text-xs text-muted-foreground">{item.context_title}</span>
 								</div>
 
-								<p class="text-xl leading-relaxed font-bold text-foreground" lang="ja">
+								<Card.Title lang="ja">
 									{#if item.furigana && item.furigana.length > 0}
 										{#each item.furigana as part, idx (idx)}
 											{#if part.reading}
@@ -268,14 +253,14 @@
 									{:else}
 										{item.japanese}
 									{/if}
-								</p>
+								</Card.Title>
 
 								{#if item.reading && (!item.furigana || item.furigana.length === 0)}
 									<p class="text-xs text-muted-foreground" lang="ja">{item.reading}</p>
 								{/if}
 
 								{#if item.translation_id}
-									<p class="text-sm text-muted-foreground">{item.translation_id}</p>
+									<Card.Description>{item.translation_id}</Card.Description>
 								{/if}
 							</div>
 
@@ -308,24 +293,23 @@
 								</Button>
 							</div>
 						</div>
-
-						{#if isExpanded}
-							<div class="mt-4 border-t border-border pt-4">
-								<PronunciationPracticePanel
-									sourceType={item.source_type}
-									itemKey={item.item_key}
-									level={item.level}
-									referenceText={item.japanese}
-									furigana={item.furigana ?? []}
-									translationId={item.translation_id}
-									audioUrl={item.audio_url ?? ''}
-									initialBestScore={bestScore}
-									initialAttemptsCount={attempts}
-									onResultRecorded={(data) => handleResultRecorded(item.item_key, data)}
-								/>
-							</div>
-						{/if}
 					</Card.Content>
+					{#if isExpanded}
+						<Card.Content>
+							<PronunciationPracticePanel
+								sourceType={item.source_type}
+								itemKey={item.item_key}
+								level={item.level}
+								referenceText={item.japanese}
+								furigana={item.furigana ?? []}
+								translationId={item.translation_id}
+								audioUrl={item.audio_url ?? ''}
+								initialBestScore={bestScore}
+								initialAttemptsCount={attempts}
+								onResultRecorded={(data) => handleResultRecorded(item.item_key, data)}
+							/>
+						</Card.Content>
+					{/if}
 				</Card.Root>
 			{/each}
 		</div>

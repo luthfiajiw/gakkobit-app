@@ -1,9 +1,9 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
 	import BelajarHubView from '$features/belajar/presentation/views/belajar-hub-view.svelte';
 	import Path from '$features/belajar/presentation/views/belajar-path-view.svelte';
 	import Practice from '$features/belajar/presentation/views/belajar-practice-view.svelte';
 	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 </script>
@@ -19,18 +19,12 @@
 {#if data.disabled}
 	<BelajarHubView />
 {:else if data.error}
-	<div class="mx-auto max-w-xl space-y-4 p-8">
+	<div class="space-y-6 p-4 pb-6 sm:p-6 sm:pb-8">
+		<BackLink href={resolve('/belajar')} label="Kembali ke jalur belajar" />
 		<p role="alert">{data.error}</p>
-		<a class="underline" href={resolve('/belajar')}>Kembali ke jalur belajar</a>
 	</div>
 {:else if data.path}
 	{#if data.library}
-		<a
-			class="mx-6 inline-block pt-4 font-semibold text-primary-ink"
-			href={resolve(`/belajar?course=${data.path.course_id}` as Pathname)}
-		>
-			← Jalur Belajar
-		</a>
 		<BelajarHubView library counts={data.counts} path={data.path} enforced={data.enforced} />
 	{:else if data.detail}
 		{#key data.detail.id}

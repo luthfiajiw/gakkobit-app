@@ -7,10 +7,8 @@
 	import {
 		ArrowRightIcon,
 		BookOpenIcon,
-		BookOpenTextIcon,
 		CircleCheck as CheckCircle2Icon,
 		ClockIcon,
-		LanguagesIcon,
 		LockIcon
 	} from '@lucide/svelte';
 	import type { Course } from '../../domain/entities/course.entity';
@@ -29,7 +27,6 @@
 		description,
 		total_minutes: totalMinutes,
 		total_lessons: totalLessons,
-		thumbnail_url: coverImage,
 		isEnrolled = false,
 		class: className = ''
 	}: Props = $props();
@@ -47,29 +44,6 @@
 
 <Card.Root class={cn('h-full justify-between', className)}>
 	<Card.Content class="flex flex-col gap-4">
-		{#if coverImage}
-			<div class="w-full overflow-hidden rounded-xl border border-border/60 bg-secondary/60 p-1.5">
-				<img
-					src={coverImage}
-					alt={title}
-					class="h-48 w-full rounded-lg object-cover transition-transform duration-500 group-hover/card:scale-105"
-				/>
-			</div>
-		{:else}
-			<div
-				class="flex h-48 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/70 bg-seigaiha bg-size-[32px_16px] p-4"
-			>
-				<span
-					class="inline-flex size-12 items-center justify-center rounded-full bg-background text-primary-ink shadow-xs"
-				>
-					<LanguagesIcon class="size-6" aria-hidden="true" />
-				</span>
-				<span class="text-xs font-semibold text-primary-ink">
-					{level.name || `Level ${level.code}`}
-				</span>
-			</div>
-		{/if}
-
 		<div class="flex items-center justify-between gap-2">
 			<Badge
 				variant={isUnavailable ? 'secondary' : 'default'}

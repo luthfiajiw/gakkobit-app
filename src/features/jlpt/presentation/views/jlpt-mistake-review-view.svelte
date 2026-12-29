@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
 	import { resolve } from '$app/paths';
 	import DOMPurify from 'isomorphic-dompurify';
 	import { toast } from 'svelte-sonner';
@@ -19,7 +20,6 @@
 	import { formatMasteryProgress } from '../models/jlpt-mistake.model';
 	import JlptNarabekaeDisplay from '../components/jlpt-narabekae-display.svelte';
 	import {
-		ArrowLeft,
 		ArrowRight,
 		Award,
 		CircleCheck as CheckCircle2,
@@ -148,15 +148,7 @@
 
 <div class="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<div class="flex items-center justify-between gap-2">
-		<Button
-			variant="ghost"
-			size="sm"
-			href={resolve('/jlpt/mistakes')}
-			class="-ml-2 gap-1.5 text-muted-foreground"
-		>
-			<ArrowLeft class="size-4" />
-			Kembali ke Bank Soal Salah
-		</Button>
+		<BackLink href={resolve('/jlpt/mistakes')} label="Kembali ke Bank Soal Salah" />
 		{#if items.length > 0 && !finished}
 			<Badge variant="outline" class="tabular-nums">
 				Soal {currentIndex + 1} / {items.length}
@@ -174,7 +166,6 @@
 						Semua soal pada filter ini sudah dikuasai atau belum ada catatan kesalahan.
 					</p>
 				</div>
-				<Button href={resolve('/jlpt/mistakes')}>Kembali ke Bank Soal Salah</Button>
 			</Card.Content>
 		</Card.Root>
 	{:else if finished}
@@ -204,7 +195,7 @@
 						<p class="text-xl font-bold text-primary-ink">+{sessionTotalXp}</p>
 					</div>
 				</div>
-				<div class="flex flex-wrap justify-center gap-3 pt-2">
+				<div class="grid gap-3 pt-2 sm:flex sm:justify-center">
 					<Button variant="outline" href={resolve('/jlpt/mistakes')}>Lihat Bank Soal Salah</Button>
 					<Button href={resolve('/jlpt/analysis')}>Lihat Analisis Kelemahan</Button>
 				</div>

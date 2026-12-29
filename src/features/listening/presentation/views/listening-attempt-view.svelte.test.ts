@@ -11,6 +11,7 @@ import ListeningAttemptView from './listening-attempt-view.svelte';
 import '../../../../routes/layout.css';
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/choukai/set-1') } }));
 
 const overviewFixture: StudentListeningSetOverview = {
 	id: '11111111-1111-4111-8111-111111111111',

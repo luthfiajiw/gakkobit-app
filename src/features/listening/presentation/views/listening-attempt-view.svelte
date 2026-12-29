@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { resolve } from '$app/paths';
 	import {
 		answerListeningPracticeItemUseCase,
@@ -34,7 +36,6 @@
 	} from '../models/listening-player.model';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
@@ -184,15 +185,7 @@
 
 <div class="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<Button
-			href={resolve('/(protected)/choukai')}
-			variant="ghost"
-			size="sm"
-			class="gap-1.5 px-2 text-muted-foreground hover:text-foreground"
-		>
-			<ArrowLeft class="size-4" aria-hidden="true" />
-			<span>Kembali ke Daftar Choukai</span>
-		</Button>
+		<BackLink href={withPracticeCourse(resolve('/(protected)/choukai'))} label="Kembali ke Daftar Choukai" />
 		<div class="flex items-center gap-2">
 			<Badge variant="outline" class="font-semibold">{overview.level}</Badge>
 			<Badge
@@ -666,7 +659,7 @@
 							<RotateCcw class="size-4" aria-hidden="true" />
 							<span>Ulangi Set</span>
 						</Button>
-						<Button href={resolve('/(protected)/choukai')}>Daftar Choukai</Button>
+						<Button href={withPracticeCourse(resolve('/(protected)/choukai'))}>Daftar Choukai</Button>
 					</div>
 				</Card.Content>
 			</Card.Root>

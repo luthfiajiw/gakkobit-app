@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -15,7 +18,6 @@
 	import type { GrammarTopicSummary } from '../../domain/entities/grammar.entity';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ArrowRight,
 		BookText,
 		CircleCheck as CheckCircle2,
@@ -108,35 +110,19 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1.5">
-			<Button
-				variant="outline"
-				size="icon"
-				href={resolve('/belajar')}
-				aria-label="Kembali ke halaman Belajar"
-				class="mb-1"
-			>
-				<ArrowLeft />
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Bunpou - Tata Bahasa">
+		Kuasai pola kalimat bahasa Jepang berdasarkan level JLPT lengkap dengan rumus koneksi,
+		contoh ber-furigana, latihan susun kalimat &amp; soal ★, serta review SRS.
+		{#snippet aside()}
+			<Button href={withPracticeCourse(resolve('/review'))} variant="outline" class="gap-2 self-start @2xl:self-auto">
+				<Layers class="size-4" aria-hidden="true" />
+				Buka Review SRS
+				<ArrowRight class="size-4" aria-hidden="true" />
 			</Button>
-			<h1
-				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-			>
-				Bunpou - Tata Bahasa
-			</h1>
-			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-				Kuasai pola kalimat bahasa Jepang berdasarkan level JLPT lengkap dengan rumus koneksi,
-				contoh ber-furigana, latihan susun kalimat &amp; soal ★, serta review SRS.
-			</p>
-		</div>
-
-		<Button href={resolve('/review')} variant="outline" class="gap-2 self-start sm:self-auto">
-			<Layers class="size-4" aria-hidden="true" />
-			Buka Review SRS
-			<ArrowRight class="size-4" aria-hidden="true" />
-		</Button>
-	</section>
+		{/snippet}
+	</LearningPageHeader>
 
 	{#if activeLevels.length > 0}
 		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -237,8 +223,8 @@
 	{:else if topics.length > 0}
 		<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
 			{#each topics as topic (topic.id)}
-				<Card.Root class="flex flex-col justify-between">
-					<Card.Content class="flex flex-col gap-4 pt-6">
+				<Card.Root>
+					<Card.Content class="flex flex-1 flex-col gap-3">
 						<div class="flex items-start justify-between gap-3">
 							<div class="space-y-1">
 								<div class="flex flex-wrap items-center gap-2">
@@ -247,7 +233,7 @@
 										{topic.point_count} pola kalimat
 									</span>
 								</div>
-								<h2 class="text-xl font-bold tracking-tight text-foreground">{topic.title}</h2>
+								<Card.Title role="heading" aria-level={2}>{topic.title}</Card.Title>
 							</div>
 
 							{#if topic.enrolled}
@@ -262,11 +248,11 @@
 						</div>
 
 						{#if topic.description}
-							<p class="text-sm leading-relaxed text-muted-foreground">{topic.description}</p>
+							<Card.Description>{topic.description}</Card.Description>
 						{/if}
 
 						{#if topic.enrolled}
-							<div class="grid grid-cols-4 gap-2 rounded-xl border bg-muted/30 p-3 text-center text-xs">
+							<div class="grid grid-cols-4 gap-2 text-center text-xs">
 								<div>
 									<p class="text-muted-foreground">Jatuh Tempo</p>
 									<p class="mt-0.5 text-sm font-bold text-primary-ink tabular-nums">{topic.due_cards}</p>
@@ -291,7 +277,7 @@
 						{/if}
 					</Card.Content>
 
-					<Card.Footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 py-4">
+					<Card.Footer class="flex-wrap justify-between">
 						{#if topic.enrolled}
 							<Button href={resolve('/review')} variant="outline" size="sm" class="gap-1.5">
 								<Layers class="size-4" />
@@ -317,7 +303,7 @@
 						{/if}
 
 						<Button
-							href={resolve('/(protected)/bunpou/topics/[id]', { id: topic.id })}
+							href={withPracticeCourse(resolve('/(protected)/bunpou/topics/[id]', { id: topic.id }))}
 							class="gap-2"
 						>
 							Pelajari Bab

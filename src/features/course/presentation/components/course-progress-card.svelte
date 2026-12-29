@@ -3,19 +3,18 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Progress } from '$lib/components/ui/progress';
-	import { cn } from '$lib/utils';
+	import type { DashboardCourseResume } from '$features/dashboard/presentation/server/dashboard-course-resume';
 	import { ArrowRightIcon, TrendingUpIcon } from '@lucide/svelte';
 
-	interface Props {
-		class?: string;
-		continueHref?: string | null;
-	}
-
-	let { class: className = '', continueHref = null }: Props = $props();
+	let { resume }: { resume: DashboardCourseResume } = $props();
+	const lesson = $derived('lessonId' in resume ? resume : null);
+	const percent = $derived(
+		lesson ? Math.round((lesson.completedLessons / lesson.totalLessons) * 100) : null
+	);
 </script>
 
-<Card.Root class={cn('h-full w-full justify-between gap-2 py-5', className)}>
-	<Card.Header>
+<Card.Root class="min-w-0">
+	<Card.Content class="flex flex-col gap-5">
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex items-center gap-2.5">
 				<span
@@ -23,39 +22,40 @@
 				>
 					<TrendingUpIcon class="size-4" aria-hidden="true" />
 				</span>
-				<Card.Title class="text-base font-bold sm:text-lg">Progress Belajarmu</Card.Title>
+				<Card.Title class="text-base font-bold sm:text-lg">Progres Belajarmu</Card.Title>
 			</div>
-			<Badge
-				variant="outline"
-				class="h-auto border-amber-300 bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 tabular-nums dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+			{#if percent !== null}
+				<Badge variant="secondary" class="tabular-nums">{percent}%</Badge>
+			{/if}
+		</div>
+		{#if 'course' in resume}
+			<div class="space-y-3 rounded-xl bg-secondary/60 p-4">
+				<h3 class="font-bold text-foreground">{resume.course.title}</h3>
+				{#if lesson && percent !== null}
+					<Progress value={percent} class="h-2 bg-background" aria-label="Progres belajar" />
+					<p class="text-sm text-muted-foreground">
+						{lesson.completedLessons} dari {lesson.totalLessons} materi selesai
+					</p>
+				{:else if resume.kind === 'completed'}
+					<p class="text-sm font-medium text-primary-ink">Kursus selesai!</p>
+				{:else}
+					<p class="text-sm text-muted-foreground">Lihat progres modul di detail kursus.</p>
+				{/if}
+			</div>
+			<Button
+				href={lesson
+					? `/courses/${encodeURIComponent(lesson.course.id)}/lessons?lesson=${encodeURIComponent(lesson.lessonId)}`
+					: `/courses/${encodeURIComponent(resume.course.id)}`}
 			>
-				33%
-			</Badge>
-		</div>
-	</Card.Header>
-
-	<Card.Content class="flex flex-1 flex-col justify-center">
-		<div class="flex flex-col gap-2.5 rounded-xl border border-border/60 bg-secondary/60 p-3.5">
-			<div class="flex items-center justify-between gap-2">
-				<span class="text-xs text-muted-foreground">Kursus saat ini:</span>
-				<span class="text-xs font-semibold text-primary-ink tabular-nums">18 / 54 materi</span>
-			</div>
-			<div class="flex items-baseline justify-between gap-2">
-				<span class="text-lg font-bold tracking-tight text-foreground">JLPT N5</span>
-				<span class="font-mono text-sm font-bold text-primary-ink tabular-nums">33%</span>
-			</div>
-			<Progress value={33} class="h-2 bg-background" aria-label="Progress belajar 33%" />
-		</div>
+				{lesson ? 'Lanjut Belajar' : 'Lihat Detail Kursus'}
+				<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+			</Button>
+		{:else}
+			<p class="text-sm text-pretty text-muted-foreground">
+				{resume.kind === 'error'
+					? 'Progres belum dapat dimuat. Kamu tetap bisa membuka kursus dari daftar.'
+					: 'Pilih kursus dan mulai belajar untuk melihat progresmu di sini.'}
+			</p>
+		{/if}
 	</Card.Content>
-
-	<Card.Footer class="pb-5">
-		<Button
-			href={continueHref ?? undefined}
-			type={continueHref ? undefined : 'button'}
-			class="w-full"
-		>
-			Lanjut Belajar
-			<ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
-		</Button>
-	</Card.Footer>
 </Card.Root>

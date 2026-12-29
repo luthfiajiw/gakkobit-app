@@ -194,18 +194,24 @@
 				<a href={resolve('/review')}>Review SRS ({due})</a>
 			</div>
 			{#each path.units as section, m (section.module_id)}
-				{@const done = section.summary.completed_activities === section.summary.total_activities}
+				{@const { completed_activities: completed, total_activities: total } = section.summary}
+				{@const done = total > 0 && completed === total}
 				<section class="module" aria-label={section.title}>
 					<div
 						class="banner bg-seigaiha"
 						style:--tone={['#993730', '#335d96', '#317261', '#714995'][m % 4]}
 					>
-						<div>
+						<div class="min-w-0 flex-1">
 							<p class="text-xs font-bold tracking-widest uppercase opacity-85">
-								Unit {m + 1} · {section.summary.completed_activities}/{section.summary
-									.total_activities} latihan
+								Unit {m + 1} · {completed}/{total} latihan
 							</p>
 							<h2 class="mt-1 text-xl font-bold">{section.title}</h2>
+							<Progress
+								class="mt-3 h-2 bg-white/25 [&_[data-slot=progress-indicator]]:bg-white"
+								aria-label={`Progres latihan ${section.title}`}
+								max={Math.max(1, total)}
+								value={Math.max(0, Math.min(completed, total))}
+							/>
 						</div>
 						{#if done}<Trophy class="size-8 shrink-0" />{:else}<BookOpen
 								class="size-8 shrink-0"

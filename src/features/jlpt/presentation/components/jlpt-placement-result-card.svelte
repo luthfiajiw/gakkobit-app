@@ -151,7 +151,7 @@
 				</div>
 			{/if}
 
-			<div class="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-4">
+			<div class="grid gap-3 border-t border-border/60 pt-4 sm:flex sm:flex-wrap sm:justify-end">
 				<Button variant="outline" href={resolve('/jlpt/mistakes')} class="gap-1.5">
 					<BookMarked class="size-4" />
 					Review Soal Salah

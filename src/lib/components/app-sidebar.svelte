@@ -33,9 +33,6 @@
 		Tag,
 		Award,
 		Package,
-		BookBookmark as BookMarked,
-		ChartColumn as BarChart3,
-		Compass,
 		BadgeCheck,
 		FilePen
 	} from '@lucide/svelte';
@@ -92,21 +89,6 @@
 			name: 'Simulasi JLPT',
 			url: '/jlpt',
 			icon: FilePen
-		},
-		{
-			name: 'Placement Test',
-			url: '/jlpt/placement',
-			icon: Compass
-		},
-		{
-			name: 'Bank Soal Salah',
-			url: '/jlpt/mistakes',
-			icon: BookMarked
-		},
-		{
-			name: 'Analisis JLPT',
-			url: '/jlpt/analysis',
-			icon: BarChart3
 		},
 		// { name: 'Liga', url: '/league', icon: ChartColumn },
 		{ name: 'Pencapaian', url: '/achievements', icon: Award },
@@ -169,13 +151,6 @@
 		}
 		if (url === '/dashboard') {
 			return currentPath === '/dashboard';
-		}
-		if (url === '/jlpt') {
-			return (
-				currentPath === '/jlpt' ||
-				currentPath.startsWith('/jlpt/mock') ||
-				currentPath.startsWith('/jlpt/attempts')
-			);
 		}
 		if (url === '/belajar') {
 			return (

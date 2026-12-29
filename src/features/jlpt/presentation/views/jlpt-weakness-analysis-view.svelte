@@ -10,7 +10,10 @@
 	import {
 	enrollSrsUseCase
 } from '$dependencies/srs.dependency';
-	import { JLPT_LEVELS, JLPT_SECTION_META } from '../../domain/entities/jlpt.entity';
+	import { JLPT_SECTION_META } from '../../domain/entities/jlpt.entity';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import JlptNavigation from '../components/jlpt-navigation.svelte';
+	import JlptLevelFilter from '../components/jlpt-level-filter.svelte';
 	import type {
 		WeaknessAnalysisData,
 		WeaknessMaterialRecommendation,
@@ -25,7 +28,6 @@
 		TriangleExclamationPoint as AlertTriangle,
 		ArrowUpRight,
 		ChartColumn as BarChart3,
-		BookBookmark as BookMarked,
 		CircleCheck as CheckCircle2,
 		Layers,
 		CirclePlus as PlusCircle
@@ -89,56 +91,12 @@
 	const threshold = $derived(analysis?.min_answers_threshold ?? 5);
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="space-y-1.5">
-			<div
-				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
-			>
-				<BarChart3 class="size-4" aria-hidden="true" />
-				Persiapan JLPT
-			</div>
-			<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-				Analisis Kelemahan
-			</h1>
-			<p class="max-w-2xl text-sm text-muted-foreground">
-				Pantau akurasi per tipe mondai resmi JLPT (tampil sebagai analisis jika minimal
-				<strong>{threshold} jawaban</strong>
-				) dan daftarkan materi lemah langsung ke SRS.
-			</p>
-		</div>
-
-		<Button
-			variant="outline"
-			href={resolve('/jlpt/mistakes')}
-			class="gap-1.5 self-start sm:self-auto"
-		>
-			<BookMarked class="size-4" />
-			Buka Bank Soal Salah
-		</Button>
-	</section>
-
-	<!-- Level Filter -->
-	<div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter level analisis">
-		<Button
-			type="button"
-			size="sm"
-			variant={selectedLevel === 'all' ? 'default' : 'outline'}
-			onclick={() => selectLevel('all')}
-		>
-			Semua Level
-		</Button>
-		{#each JLPT_LEVELS as lv (lv)}
-			<Button
-				type="button"
-				size="sm"
-				variant={selectedLevel === lv ? 'default' : 'outline'}
-				onclick={() => selectLevel(lv)}
-			>
-				JLPT {lv}
-			</Button>
-		{/each}
-	</div>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<LearningPageHeader title="Analisis Kelemahan">
+		Pantau akurasi tiap tipe mondai JLPT setelah minimal <strong>{threshold} jawaban</strong> dan tambahkan materi yang perlu dilatih ke SRS.
+	</LearningPageHeader>
+	<JlptNavigation current="/jlpt/analysis" />
+	<JlptLevelFilter {selectedLevel} {selectLevel} />
 
 	{#if loadError}
 		<div

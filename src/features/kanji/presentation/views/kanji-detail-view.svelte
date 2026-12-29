@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import { activityRepository } from '$dependencies/activity.dependency';
@@ -11,7 +13,6 @@
 	import KanjiStrokeAnimator from '../components/kanji-stroke-animator.svelte';
 	import KanjiWritingPractice from '../components/kanji-writing-practice.svelte';
 	import {
-		ArrowLeft,
 		ArrowUpRight,
 		BookOpen,
 		CircleCheck as CheckCircle2,
@@ -60,12 +61,7 @@
 </script>
 
 <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<Button href={backHref} variant="outline" size="sm" class="gap-1.5">
-			<ArrowLeft class="size-4" />
-			Kembali ke Daftar Kanji
-		</Button>
-	</div>
+	<BackLink href={withPracticeCourse(backHref)} label="Kembali ke Daftar Kanji" />
 
 	<!-- Kanji Overview Hero -->
 	<Card.Root>

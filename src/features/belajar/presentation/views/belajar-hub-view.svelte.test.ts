@@ -4,6 +4,7 @@ import BelajarHubView from './belajar-hub-view.svelte';
 import '../../../../routes/layout.css';
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/belajar') } }));
 
 let mounted: ReturnType<typeof mount> | null = null;
 let target: HTMLDivElement | null = null;

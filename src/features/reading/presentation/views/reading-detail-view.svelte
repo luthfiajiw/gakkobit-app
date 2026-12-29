@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -29,7 +31,6 @@
 		shouldShowTokenFurigana
 	} from '../models/reading-reader.model';
 	import {
-		ArrowLeft,
 		BookBookmark as BookMarked,
 		CircleCheck as CheckCircle2,
 		ChevronDown,
@@ -181,10 +182,7 @@
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<Button href={backHref} variant="outline" size="sm" class="gap-1.5">
-			<ArrowLeft class="size-4" />
-			Kembali ke Daftar Dokkai
-		</Button>
+		<BackLink href={withPracticeCourse(backHref)} label="Kembali ke Daftar Dokkai" />
 		<JapaneseSpeechControls onChange={stopAudio} />
 	</div>
 

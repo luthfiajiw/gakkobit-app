@@ -10,4 +10,4 @@
 	<meta name="description" content="Kursus Gakkobit" />
 </svelte:head>
 
-<CourseView courses={data.courses} errorMessage={data.courseError} />
+<CourseView courses={data.courses} resume={data.resume} errorMessage={data.courseError} />

@@ -12,6 +12,7 @@ const mock = vi.hoisted(() => ({
 }));
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/dokkai/r-1') } }));
 vi.mock('$dependencies/activity.dependency', () => ({
 	activityRepository: { completePractice: mock.completePractice }
 }));

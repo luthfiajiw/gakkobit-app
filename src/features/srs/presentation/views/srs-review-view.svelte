@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { onMount, untrack } from 'svelte';
 	import {
 	getSrsSessionUseCase,
@@ -25,7 +27,7 @@
 	import SrsFlashcard from '../components/srs-flashcard.svelte';
 	import SrsRatingBar from '../components/srs-rating-bar.svelte';
 	import SrsSessionSummary from '../components/srs-session-summary.svelte';
-	import { CircleExclamationPoint as AlertCircle, ArrowLeft, BookOpen, CircleCheck as CheckCircle2, House, RefreshCw } from '@lucide/svelte';
+	import { CircleExclamationPoint as AlertCircle, BookOpen, CircleCheck as CheckCircle2, House, RefreshCw } from '@lucide/svelte';
 
 	interface Props {
 		initialSession: SrsSession;
@@ -225,10 +227,7 @@
 <div class="mx-auto flex max-w-4xl flex-col gap-6 p-4 pb-12 sm:p-6 lg:p-8">
 	<!-- Top Bar -->
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<Button href="/dashboard" variant="outline" size="sm" class="gap-1.5">
-			<ArrowLeft class="size-4" />
-			Dashboard
-		</Button>
+		<PracticeBackLink fallback="/dashboard" />
 
 		{#if !isEmptySession && !isSessionFinished}
 			<div class="flex flex-wrap items-center justify-end gap-3">
@@ -277,7 +276,7 @@
 							<House class="size-4" />
 							Kembali ke Dashboard
 						</Button>
-						<Button href="/kotoba" variant="outline" class="gap-2">
+						<Button href={withPracticeCourse('/kotoba')} variant="outline" class="gap-2">
 							<BookOpen class="size-4" />
 							Pilih Topik Kotoba
 						</Button>
@@ -295,7 +294,7 @@
 							berbasis Spaced Repetition.
 						</p>
 					</div>
-					<Button href="/kotoba" class="gap-2">
+					<Button href={withPracticeCourse('/kotoba')} class="gap-2">
 						<BookOpen class="size-4" />
 						Pilih Topik Kotoba
 					</Button>

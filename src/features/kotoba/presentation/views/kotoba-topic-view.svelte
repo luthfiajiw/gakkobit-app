@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { practiceCourse, withPracticeCourse } from '$lib/navigation/practice-library';
+	import BackLink from '$lib/components/back-link.svelte';
 	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -144,7 +146,7 @@
 			search,
 			sort
 		});
-		void goto(resolve(`/kotoba/${topic.id}/play${query}` as Pathname));
+		void goto(resolve(withPracticeCourse(`/kotoba/${topic.id}/play${query}`) as Pathname));
 	}
 
 	async function handleEnrollTopic(): Promise<void> {
@@ -250,9 +252,13 @@
 </script>
 
 <div class="flex min-w-0 flex-col gap-6 p-4 pb-8 sm:p-6 sm:pb-10">
-	<Button variant="outline" size="icon" type="button" onclick={() => window.history.back()}>
-		<ArrowLeftIcon />
-	</Button>
+	{#if practiceCourse()}
+		<BackLink href={withPracticeCourse(resolve('/kotoba'))} label="Kembali ke daftar Kotoba" />
+	{:else}
+		<Button variant="outline" size="icon" type="button" aria-label="Kembali" onclick={() => window.history.back()}>
+			<ArrowLeftIcon />
+		</Button>
+	{/if}
 
 	<KotobaTopicHeroBanner
 		{topic}

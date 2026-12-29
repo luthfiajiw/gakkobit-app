@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -11,7 +14,6 @@
 	import type { ReadingSummary } from '../../domain/entities/reading.entity';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ArrowRight,
 		BookOpenText,
 		CircleCheck as CheckCircle2,
@@ -70,27 +72,12 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col gap-1.5">
-		<Button
-			variant="outline"
-			size="icon"
-			href={resolve('/belajar')}
-			aria-label="Kembali ke halaman Belajar"
-			class="mb-1"
-		>
-			<ArrowLeft />
-		</Button>
-		<h1
-			class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-		>
-			Dokkai - Membaca
-		</h1>
-		<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-			Latih pemahaman teks bahasa Jepang dengan furigana interaktif, popup arti kata, audio
-			per kalimat maupun seluruh bacaan, terjemahan per paragraf, dan soal pemahaman.
-		</p>
-	</section>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Dokkai - Membaca">
+		Latih pemahaman teks bahasa Jepang dengan furigana interaktif, popup arti kata, audio
+		per kalimat maupun seluruh bacaan, terjemahan per paragraf, dan soal pemahaman.
+	</LearningPageHeader>
 
 	{#if activeLevels.length > 0}
 		<div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
@@ -171,8 +158,8 @@
 	{:else if items.length > 0}
 		<div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
 			{#each items as item (item.id)}
-				<Card.Root class="flex h-full flex-col justify-between">
-					<Card.Content class="flex flex-col gap-3.5 pt-6">
+				<Card.Root>
+					<Card.Content class="flex flex-1 flex-col gap-3">
 						<div class="flex items-start justify-between gap-2">
 							<Badge variant="default" class="text-xs font-bold">{item.level}</Badge>
 							<div class="flex flex-wrap items-center gap-1.5">
@@ -196,7 +183,7 @@
 							</div>
 						</div>
 
-						<h2 class="text-lg font-bold tracking-tight text-foreground">{item.title}</h2>
+						<Card.Title role="heading" aria-level={2}>{item.title}</Card.Title>
 
 						<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
 							<span class="inline-flex items-center gap-1">
@@ -210,8 +197,8 @@
 						</div>
 					</Card.Content>
 
-					<Card.Footer class="flex justify-end border-t border-border/50 py-4">
-						<Button href={resolve('/(protected)/dokkai/[id]', { id: item.id })} class="gap-2">
+					<Card.Footer class="justify-end">
+						<Button href={withPracticeCourse(resolve('/(protected)/dokkai/[id]', { id: item.id }))} class="gap-2">
 							Mulai Membaca
 							<ArrowRight class="size-4" />
 						</Button>

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -16,7 +19,6 @@
 	import {
 		CircleExclamationPoint as AlertCircle,
 		ArrowDownWideNarrow,
-		ArrowLeft,
 		ArrowRight,
 		ChevronDown,
 		ChevronLeft,
@@ -112,35 +114,19 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1.5">
-			<Button
-				variant="outline"
-				size="icon"
-				href={resolve('/belajar')}
-				aria-label="Kembali ke halaman Belajar"
-				class="mb-1"
-			>
-				<ArrowLeft />
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Kotoba - Kosakata">
+		Pelajari kosakata bahasa Jepang berdasarkan level JLPT dan topik pembelajaran lengkap dengan
+		furigana, contoh kalimat, audio, serta review SRS.
+		{#snippet aside()}
+			<Button href={withPracticeCourse(resolve('/review'))} variant="outline" class="gap-2 self-start @2xl:self-auto">
+				<Layers class="size-4" aria-hidden="true" />
+				Buka Review SRS
+				<ArrowRight class="size-4" aria-hidden="true" />
 			</Button>
-			<h1
-				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-			>
-				Kotoba - Kosakata
-			</h1>
-			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-				Pelajari kosakata bahasa Jepang berdasarkan level JLPT dan topik pembelajaran lengkap dengan
-				furigana, contoh kalimat, audio, serta review SRS.
-			</p>
-		</div>
-
-		<Button href={resolve('/review')} variant="outline" class="gap-2 self-start sm:self-auto">
-			<Layers class="size-4" aria-hidden="true" />
-			Buka Review SRS
-			<ArrowRight class="size-4" aria-hidden="true" />
-		</Button>
-	</section>
+		{/snippet}
+	</LearningPageHeader>
 
 	{#if activeLevels.length > 0}
 		<div class="flex flex-col gap-3">

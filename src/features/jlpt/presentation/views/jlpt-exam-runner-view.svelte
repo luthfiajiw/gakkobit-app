@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
 	import { resolve } from '$app/paths';
 	import DOMPurify from 'isomorphic-dompurify';
 	import { toast } from 'svelte-sonner';
@@ -357,10 +358,10 @@
 					</div>
 
 					<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-						<Button variant="outline" href={resolve('/jlpt')}>
-							<ArrowLeft class="mr-1.5 size-4" />
-							{isInterSessionBreak ? 'Istirahat Dulu (Kembali)' : 'Kembali ke Katalog'}
-						</Button>
+						<BackLink
+							href={resolve('/jlpt')}
+							label={isInterSessionBreak ? 'Istirahat Dulu (Kembali)' : 'Kembali ke Katalog'}
+						/>
 						<Button
 							disabled={startingSession}
 							onclick={() => void handleStartSession(nextPendingSession.session_attempt_id)}

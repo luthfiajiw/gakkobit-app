@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import JlptNavigation from '../components/jlpt-navigation.svelte';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import DOMPurify from 'isomorphic-dompurify';
@@ -33,7 +35,6 @@
 		ArrowRight,
 		CircleCheck as CheckCircle2,
 		Clock,
-		Compass,
 		LogOut,
 		Play,
 		Sparkles,
@@ -132,22 +133,13 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="space-y-1.5">
-		<div
-			class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
-		>
-			<Compass class="size-4" aria-hidden="true" />
-			Placement Test Bertingkat (Gratis)
-		</div>
-		<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-			Tes Penempatan Level JLPT
-		</h1>
-		<p class="max-w-2xl text-sm text-muted-foreground">
-			Ukur kemampuan bahasa Jepang Anda secara bertingkat (Kana → N5 → N4 → …) dalam ±15–25 menit.
-			Lulus tahap (≥ 70%) untuk naik level; hasil berupa rekomendasi belajar gratis.
-		</p>
-	</section>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<LearningPageHeader title="Tes Penempatan Level JLPT">
+		Temukan levelmu lewat tes gratis selama 15–25 menit. Mulai dari Kana dan raih minimal 70% di setiap tahap untuk naik level.
+	</LearningPageHeader>
+	{#if attempt?.status !== 'in_progress' && !attempt?.result}
+		<JlptNavigation current="/jlpt/placement" />
+	{/if}
 
 	{#if loadError}
 		<div

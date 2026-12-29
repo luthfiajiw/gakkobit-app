@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -17,7 +20,6 @@
 	import { formatListeningScore } from '../models/listening-player.model';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ArrowRight,
 		CircleCheck as CheckCircle2,
 		ChevronLeft,
@@ -92,27 +94,12 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col gap-1.5">
-		<Button
-			variant="outline"
-			size="icon"
-			href={resolve('/belajar')}
-			aria-label="Kembali ke halaman Belajar"
-			class="mb-1"
-		>
-			<ArrowLeft />
-		</Button>
-		<h1
-			class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-		>
-			Choukai - Menyimak
-		</h1>
-		<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-			Latih kemampuan menyimak bahasa Jepang untuk 6 tipe soal JLPT dalam mode latihan (ulang bebas
-			&amp; kecepatan 0.75x/1x) maupun mode simulasi ujian (putar 1x).
-		</p>
-	</section>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Choukai - Menyimak">
+		Latih kemampuan menyimak bahasa Jepang untuk 6 tipe soal JLPT dalam mode latihan (ulang bebas
+		&amp; kecepatan 0.75x/1x) maupun mode simulasi ujian (putar 1x).
+	</LearningPageHeader>
 
 	{#if activeLevels.length > 0}
 		<div class="flex flex-col gap-3">
@@ -304,7 +291,7 @@
 						</div>
 
 						<Button
-							href={resolve('/(protected)/choukai/[id]', { id: item.id })}
+							href={withPracticeCourse(resolve('/(protected)/choukai/[id]', { id: item.id }))}
 							class="w-full justify-between"
 						>
 							<span>Buka Set Choukai</span>

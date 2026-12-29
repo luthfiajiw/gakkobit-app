@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
@@ -15,7 +16,6 @@
 	} from '../../domain/entities/jlpt.entity';
 	import { formatAttemptDate } from '../models/jlpt-exam.model';
 	import {
-		ArrowLeft,
 		Award,
 		CircleCheck as CheckCircle2,
 		Clock,
@@ -50,18 +50,8 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<div>
-		<Button
-			variant="ghost"
-			size="sm"
-			href={resolve('/jlpt')}
-			class="-ml-2 gap-1.5 text-muted-foreground"
-		>
-			<ArrowLeft class="size-4" />
-			Kembali ke Katalog Simulasi JLPT
-		</Button>
-	</div>
+<div class="mx-auto flex max-w-5xl flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<BackLink href={resolve('/jlpt')} label="Kembali ke Katalog Simulasi JLPT" />
 
 	<Card.Root>
 		<Card.Header class="space-y-3">

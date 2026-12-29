@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from '$app/state';
 import { flushSync, mount, unmount } from 'svelte';
 import type { KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
 import type { PaginationMeta } from '$lib/models/pagination.model';
@@ -87,6 +88,18 @@ afterEach(() => {
 });
 
 describe('KotobaView', () => {
+	it('returns to the same practice library when opened from Latihan Saya', () => {
+		page.url.searchParams.set('practiceCourse', 'course-1');
+		try {
+			renderView();
+			const back = target?.querySelector('a[aria-label="Kembali ke Latihan Saya"]');
+			expect(back?.getAttribute('href')).toBe('/belajar?course=course-1&tab=latihan');
+			expect(target?.querySelector('a[href="/kotoba/topic-1?practiceCourse=course-1"]')).not.toBeNull();
+		} finally {
+			page.url.searchParams.delete('practiceCourse');
+		}
+	});
+
 	it('renders unified module header, SRS link, and topic cards', () => {
 		renderView();
 

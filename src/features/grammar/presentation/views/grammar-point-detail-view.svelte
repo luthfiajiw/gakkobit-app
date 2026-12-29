@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import DOMPurify from 'isomorphic-dompurify';
@@ -17,7 +19,6 @@
 	} from '$features/speaking/presentation/components/pronunciation-practice-dialog.svelte';
 	import { grammarExampleItemKey } from '$features/speaking/domain/entities/speaking.entity';
 	import {
-		ArrowLeft,
 		ArrowUpRight,
 		BookOpen,
 		CircleCheck as CheckCircle2,
@@ -142,15 +143,7 @@
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<Button
-			href={resolve('/(protected)/bunpou/topics/[id]', { id: detail.topic_id })}
-			variant="outline"
-			size="sm"
-			class="gap-1.5"
-		>
-			<ArrowLeft class="size-4" />
-			Kembali ke {detail.topic_title}
-		</Button>
+		<BackLink href={withPracticeCourse(resolve('/(protected)/bunpou/topics/[id]', { id: detail.topic_id }))} label={`Kembali ke ${detail.topic_title}`} />
 		<JapaneseSpeechControls onChange={stopAudio} />
 	</div>
 
@@ -355,7 +348,7 @@
 			<Card.Content class="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-2">
 				{#each detail.related_points as related (related.id)}
 					<a
-						href={resolve('/(protected)/bunpou/points/[id]', { id: related.id })}
+						href={withPracticeCourse(resolve('/(protected)/bunpou/points/[id]', { id: related.id }))}
 						class="flex items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3.5 transition hover:border-primary/40 hover:bg-primary/5"
 					>
 						<div class="min-w-0 space-y-0.5">

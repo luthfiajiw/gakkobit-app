@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import JlptNavigation from '../components/jlpt-navigation.svelte';
 	import { goto, invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
@@ -36,8 +38,6 @@
 	import {
 		Archive,
 		ArchiveArrowUp as ArchiveRestore,
-		ChartColumn as BarChart3,
-		BookBookmark as BookMarked,
 		CircleCheck as CheckCircle2,
 		ChevronLeft,
 		ChevronRight,
@@ -146,54 +146,47 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="space-y-1.5">
-			<div
-				class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary-ink uppercase"
-			>
-				<BookMarked class="size-4" aria-hidden="true" />
-				Persiapan JLPT
-			</div>
-			<h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Bank Soal Salah</h1>
-			<p class="max-w-2xl text-sm text-muted-foreground">
-				Kumpulan soal yang pernah dijawab salah dari Mock JLPT, Choukai, Dokkai, Bunpou ★, dan kuis
-				pelajaran. Jawab benar <strong>2× berturut-turut di hari berbeda</strong>
-				untuk menguasainya.
-			</p>
-		</div>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<LearningPageHeader title="Bank Soal Salah">
+		Latih kembali soal yang salah dari simulasi JLPT, Choukai, Dokkai, Bunpou ★, dan kuis pelajaran.
+		Jawab benar <strong>2 kali berturut-turut pada hari berbeda</strong> untuk menguasainya.
+	</LearningPageHeader>
+	<JlptNavigation current="/jlpt/mistakes" />
 
-		<div class="flex flex-wrap items-center gap-2">
-			<Button variant="outline" href={resolve('/jlpt/analysis')} class="gap-1.5">
-				<BarChart3 class="size-4" />
-				Analisis Kelemahan
-			</Button>
-			<Button href={resolve(reviewHref)} disabled={counts.active === 0} class="gap-1.5">
-				<Play class="size-4" />
-				Mulai Review Kuis ({counts.active})
-			</Button>
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<div
+			class="grid w-full grid-cols-3 gap-1 sm:flex sm:w-auto sm:gap-2"
+			role="group"
+			aria-label="Status bank soal salah"
+		>
+			{#each MISTAKE_STATUSES as st (st)}
+				<Button
+					type="button"
+					size="sm"
+					data-flat
+					aria-pressed={status === st}
+					variant={status === st ? 'default' : 'ghost'}
+					onclick={() => {
+						status = st;
+						applyFilters(1, st);
+					}}
+					class="h-auto min-h-9 flex-col gap-1 rounded-xl px-1 py-1.5 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3"
+				>
+					{MISTAKE_STATUS_LABELS[st]}
+					<Badge variant="secondary" class="px-1.5 py-0 text-[11px]">
+						{getStatusCount(st)}
+					</Badge>
+				</Button>
+			{/each}
 		</div>
-	</section>
-
-	<!-- Status Tabs -->
-	<div class="flex flex-wrap gap-2" role="tablist" aria-label="Status bank soal salah">
-		{#each MISTAKE_STATUSES as st (st)}
-			<Button
-				type="button"
-				size="sm"
-				variant={status === st ? 'default' : 'outline'}
-				onclick={() => {
-					status = st;
-					applyFilters(1, st);
-				}}
-				class="gap-1.5"
-			>
-				{MISTAKE_STATUS_LABELS[st]}
-				<Badge variant="secondary" class="px-1.5 py-0 text-[11px]">
-					{getStatusCount(st)}
-				</Badge>
-			</Button>
-		{/each}
+		<Button
+			href={resolve(reviewHref)}
+			disabled={counts.active === 0}
+			class="w-full gap-1.5 sm:w-auto"
+		>
+			<Play class="size-4" />
+			Mulai Review Kuis ({counts.active})
+		</Button>
 	</div>
 
 	<!-- Filters -->

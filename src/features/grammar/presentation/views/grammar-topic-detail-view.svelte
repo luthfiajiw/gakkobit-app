@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BackLink from '$lib/components/back-link.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
 	import {
@@ -12,7 +14,6 @@
 	import type { GrammarTopicDetail } from '../../domain/entities/grammar.entity';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ArrowRight,
 		BookText,
 		CircleCheck as CheckCircle2,
@@ -69,12 +70,7 @@
 </script>
 
 <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<div>
-		<Button href={backHref} variant="outline" size="sm" class="gap-1.5">
-			<ArrowLeft class="size-4" />
-			Kembali ke Daftar Bunpou
-		</Button>
-	</div>
+	<BackLink href={withPracticeCourse(backHref)} label="Kembali ke Daftar Bunpou" />
 
 	<Card.Root>
 		<Card.Content class="flex flex-col justify-between gap-5 p-6 md:flex-row md:items-center">
@@ -149,7 +145,7 @@
 		{#if topic.points.length > 0}
 			{#each topic.points as point, idx (point.id)}
 				<a
-					href={resolve('/(protected)/bunpou/points/[id]', { id: point.id })}
+					href={withPracticeCourse(resolve('/(protected)/bunpou/points/[id]', { id: point.id }))}
 					class="group block focus-visible:outline-none"
 				>
 					<Card.Root

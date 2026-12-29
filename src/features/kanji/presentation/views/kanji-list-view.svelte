@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import LearningPageHeader from '$lib/components/learning-page-header.svelte';
+	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -17,7 +20,6 @@
 	import KanjiLicenseAttribution from '../components/kanji-license-attribution.svelte';
 	import {
 		CircleExclamationPoint as AlertCircle,
-		ArrowLeft,
 		ArrowRight,
 		BookOpen,
 		CircleCheck as CheckCircle2,
@@ -135,35 +137,19 @@
 	}
 </script>
 
-<div class="mx-auto flex flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-		<div class="flex flex-col gap-1.5">
-			<Button
-				variant="outline"
-				size="icon"
-				href={resolve('/belajar')}
-				aria-label="Kembali ke halaman Belajar"
-				class="mb-1"
-			>
-				<ArrowLeft />
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<PracticeBackLink />
+	<LearningPageHeader title="Kanji">
+		Pelajari arti, bacaan on/kun, animasi urutan goresan, latihan menulis langsung di kanvas,
+		serta daftarkan set kanji ke review SRS harian Anda.
+		{#snippet aside()}
+			<Button href={withPracticeCourse(resolve('/review'))} variant="outline" class="gap-2 self-start @2xl:self-auto">
+				<Layers class="size-4" aria-hidden="true" />
+				Buka Review SRS
+				<ArrowRight class="size-4" aria-hidden="true" />
 			</Button>
-			<h1
-				class="text-2xl leading-snug font-bold tracking-tight text-balance text-foreground sm:text-3xl lg:text-4xl"
-			>
-				Kanji
-			</h1>
-			<p class="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-				Pelajari arti, bacaan on/kun, animasi urutan goresan, latihan menulis langsung di kanvas,
-				serta daftarkan set kanji ke review SRS harian Anda.
-			</p>
-		</div>
-
-		<Button href={resolve('/review')} variant="outline" class="gap-2 self-start sm:self-auto">
-			<Layers class="size-4" aria-hidden="true" />
-			Buka Review SRS
-			<ArrowRight class="size-4" aria-hidden="true" />
-		</Button>
-	</section>
+		{/snippet}
+	</LearningPageHeader>
 
 	<!-- Level Filter + View Switcher -->
 	{#if activeLevels.length > 0}
@@ -292,7 +278,7 @@
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 					{#each items as kanji (kanji.id)}
 						<a
-							href={resolve('/(protected)/kanji/[id]', { id: kanji.id })}
+							href={withPracticeCourse(resolve('/(protected)/kanji/[id]', { id: kanji.id }))}
 							class="block focus-visible:outline-none"
 						>
 							<Card.Root
@@ -458,7 +444,7 @@
 									<div class="flex flex-wrap gap-1.5" aria-label={`Pratinjau kanji ${set.title}`}>
 										{#each set.kanji_preview as preview (preview.id)}
 											<a
-												href={resolve('/(protected)/kanji/[id]', { id: preview.id })}
+												href={withPracticeCourse(resolve('/(protected)/kanji/[id]', { id: preview.id }))}
 												title={`${preview.character} — ${preview.meanings_id.join(', ')}`}
 												class="inline-flex size-9 items-center justify-center rounded-lg border bg-muted/40 text-base font-bold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
 												lang="ja"

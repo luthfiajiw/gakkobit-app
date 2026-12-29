@@ -12,9 +12,9 @@
 	} from '../../domain/entities/jlpt.entity';
 	import JlptNarabekaeDisplay from '../components/jlpt-narabekae-display.svelte';
 	import JlptScoreSummary from '../components/jlpt-score-summary.svelte';
+	import BackLink from '$lib/components/back-link.svelte';
 	import JlptStimulusPanel from '../components/jlpt-stimulus-panel.svelte';
 	import {
-		ArrowLeft,
 		ChartColumn as BarChart3,
 		BookBookmark as BookMarked,
 		CircleCheck as CheckCircle2,
@@ -50,18 +50,10 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<Button
-			variant="ghost"
-			size="sm"
-			href={resolve('/jlpt')}
-			class="-ml-2 gap-1.5 text-muted-foreground"
-		>
-			<ArrowLeft class="size-4" />
-			Kembali ke Katalog Simulasi JLPT
-		</Button>
-		<div class="flex flex-wrap items-center gap-2">
+<div class="mx-auto flex max-w-5xl flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<div class="@container space-y-6">
+		<BackLink href={resolve('/jlpt')} label="Kembali ke Katalog Simulasi JLPT" />
+		<div class="grid gap-3 @2xl:grid-cols-3">
 			<Button variant="outline" size="sm" href={resolve('/jlpt/mistakes')} class="gap-1.5">
 				<BookMarked class="size-3.5" />
 				Bank Soal Salah
