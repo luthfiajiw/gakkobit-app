@@ -14,6 +14,9 @@
 		isPlaying,
 		isLoading = false,
 		onPlay,
+		isExamplePlaying = false,
+		isExampleLoading = false,
+		onPlayExample,
 		onPracticeWord,
 		onPracticeExample
 	}: {
@@ -22,12 +25,17 @@
 		isPlaying: boolean;
 		isLoading?: boolean;
 		onPlay: () => void;
+		isExamplePlaying?: boolean;
+		isExampleLoading?: boolean;
+		onPlayExample?: () => void;
 		onPracticeWord?: () => void;
 		onPracticeExample?: () => void;
 	} = $props();
 
 	const hasSpeechText = $derived(Boolean(resolveJapaneseSpeechText(vocabulary)));
+	const hasExampleText = $derived(Boolean(vocabulary.example.japanese.trim()));
 	const isActive = $derived(isPlaying || isLoading);
+	const isExampleActive = $derived(isExamplePlaying || isExampleLoading);
 </script>
 
 <Card.Root class="h-full gap-0 py-4" aria-labelledby={`word-${vocabulary.id}`}>
@@ -127,19 +135,54 @@
 						{vocabulary.example.indonesian}
 					</p>
 				</div>
-				{#if onPracticeExample && vocabulary.example.japanese.trim()}
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						class="size-8 shrink-0 text-muted-foreground hover:text-primary-ink"
-						aria-label={`Latih pelafalan contoh kalimat ${vocabulary.romaji}`}
-						title="Latih pelafalan contoh kalimat"
-						data-practice-kotoba-example={vocabulary.id}
-						onclick={onPracticeExample}
-					>
-						<MicIcon class="size-4" aria-hidden="true" />
-					</Button>
+				{#if hasExampleText && (onPracticeExample || onPlayExample)}
+					<div class="flex shrink-0 items-center gap-1">
+						{#if onPracticeExample}
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								class="size-8 shrink-0 text-muted-foreground hover:text-primary-ink"
+								aria-label={`Latih pelafalan contoh kalimat ${vocabulary.romaji}`}
+								title="Latih pelafalan contoh kalimat"
+								data-practice-kotoba-example={vocabulary.id}
+								onclick={onPracticeExample}
+							>
+								<MicIcon class="size-4" aria-hidden="true" />
+							</Button>
+						{/if}
+						{#if onPlayExample}
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								class={cn(
+									'size-8 shrink-0 text-muted-foreground hover:text-primary-ink',
+									isExampleActive && 'text-primary-ink'
+								)}
+								aria-label={isExampleLoading
+									? `Memuat pelafalan contoh kalimat ${vocabulary.romaji}`
+									: `${isExamplePlaying ? 'Hentikan' : 'Dengarkan'} contoh kalimat ${vocabulary.romaji}`}
+								title={isExampleLoading
+									? 'Memuat pelafalan contoh kalimat'
+									: isExamplePlaying
+										? 'Hentikan contoh kalimat'
+										: 'Dengarkan contoh kalimat'}
+								aria-pressed={isExampleActive}
+								isLoading={isExampleLoading}
+								data-play-kotoba-example={vocabulary.id}
+								onclick={onPlayExample}
+							>
+								{#if !isExampleLoading}
+									{#if isExamplePlaying}
+										<SquareIcon class="size-3.5 fill-current" aria-hidden="true" />
+									{:else}
+										<Volume2Icon class="size-4" aria-hidden="true" />
+									{/if}
+								{/if}
+							</Button>
+						{/if}
+					</div>
 				{/if}
 			</div>
 		</div>

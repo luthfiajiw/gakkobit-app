@@ -3,6 +3,7 @@ import { page } from '$app/state';
 import { flushSync, mount, unmount } from 'svelte';
 import type { KotobaTopic } from '$features/kotoba/domain/entities/kotoba.entity';
 import type { PaginationMeta } from '$lib/models/pagination.model';
+import { KOTOBA_LIST_SEARCH_STORAGE_KEY } from '../models/kotoba-navigation.model';
 import KotobaView from './kotoba-view.svelte';
 import '../../../../routes/layout.css';
 
@@ -76,6 +77,7 @@ function renderView(overrides: Partial<Parameters<typeof KotobaView>[1]> = {}) {
 
 beforeEach(() => {
 	gotoMock.mockReset();
+	window.sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -189,5 +191,52 @@ describe('KotobaView', () => {
 		expect(target?.querySelector('[role="status"]')?.textContent).toContain(
 			'Topik tidak ditemukan'
 		);
+	});
+
+	it('renders numbered pagination controls and navigates when selecting a page number', () => {
+		renderView({
+			meta: { page: 2, limit: 12, total: 36, total_pages: 3 }
+		});
+
+		const nav = target?.querySelector('[aria-label="Paginasi topik kotoba"]');
+		expect(nav).not.toBeNull();
+		expect(target?.textContent).toContain('Halaman 2 dari 3 (36 topik)');
+
+		const page1 = nav?.querySelector('[data-value="1"]') as HTMLButtonElement | null;
+		const page2 = nav?.querySelector('[data-value="2"]') as HTMLButtonElement | null;
+		const page3 = nav?.querySelector('[data-value="3"]') as HTMLButtonElement | null;
+		expect(page1?.textContent?.trim()).toBe('1');
+		expect(page2?.textContent?.trim()).toBe('2');
+		expect(page2?.getAttribute('aria-current')).toBe('page');
+		expect(page3?.textContent?.trim()).toBe('3');
+
+		page3?.click();
+		expect(gotoMock).toHaveBeenCalledWith('/kotoba?level=N5&page=3', {
+			keepFocus: true,
+			noScroll: true
+		});
+
+		gotoMock.mockReset();
+		page1?.click();
+		expect(gotoMock).toHaveBeenCalledWith('/kotoba?level=N5', {
+			keepFocus: true,
+			noScroll: true
+		});
+	});
+
+	it('persists current list query params in sessionStorage for back navigation', () => {
+		page.url.searchParams.set('page', '2');
+		page.url.searchParams.set('category', 'Dasar');
+		try {
+			renderView({
+				meta: { page: 2, limit: 12, total: 24, total_pages: 2 }
+			});
+			expect(window.sessionStorage.getItem(KOTOBA_LIST_SEARCH_STORAGE_KEY)).toBe(
+				'?level=N5&category=Dasar&page=2'
+			);
+		} finally {
+			page.url.searchParams.delete('page');
+			page.url.searchParams.delete('category');
+		}
 	});
 });

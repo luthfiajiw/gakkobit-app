@@ -9,6 +9,7 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Pagination from '$lib/components/ui/pagination/index.js';
 	import type { PaginationMeta } from '$lib/models/pagination.model';
 	import {
 		kotobaCategories,
@@ -16,13 +17,12 @@
 		type KotobaTopic
 	} from '$features/kotoba/domain/entities/kotoba.entity';
 	import KotobaTopicCard from '../components/kotoba-topic-card.svelte';
+	import { saveKotobaListSearch } from '../models/kotoba-navigation.model';
 	import {
 		CircleExclamationPoint as AlertCircle,
 		ArrowDownWideNarrow,
 		ArrowRight,
 		ChevronDown,
-		ChevronLeft,
-		ChevronRight,
 		Languages,
 		Layers,
 		Search
@@ -53,6 +53,10 @@
 	}: Props = $props();
 
 	let searchInput = $derived(initialSearch);
+
+	$effect(() => {
+		saveKotobaListSearch(page.url.search);
+	});
 
 	const sortOptions: { value: KotobaSort; label: string }[] = [
 		{ value: 'newest', label: 'Terbaru' },
@@ -271,31 +275,47 @@
 		</div>
 
 		{#if meta.total_pages > 1}
-			<div class="flex items-center justify-between gap-3 pt-2">
+			<div class="flex flex-col items-center justify-between gap-3 pt-2 sm:flex-row">
 				<p class="text-xs text-muted-foreground tabular-nums">
 					Halaman {meta.page} dari {meta.total_pages} ({meta.total} topik)
 				</p>
-				<div class="flex items-center gap-2">
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={meta.page <= 1}
-						onclick={() => navigateWithParams({ page: meta.page - 1 })}
+				<div class="flex items-center">
+					<Pagination.Root
+						count={meta.total}
+						perPage={meta.limit}
+						page={meta.page}
+						onPageChange={(nextPage) => navigateWithParams({ page: nextPage })}
+						aria-label="Paginasi topik kotoba"
 					>
-						<ChevronLeft class="size-4" aria-hidden="true" />
-						Sebelumnya
-					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={meta.page >= meta.total_pages}
-						onclick={() => navigateWithParams({ page: meta.page + 1 })}
-					>
-						Berikutnya
-						<ChevronRight class="size-4" aria-hidden="true" />
-					</Button>
+						{#snippet children({ pages })}
+							<Pagination.Content>
+								<Pagination.Item>
+									<Pagination.Previous />
+								</Pagination.Item>
+								{#each pages as p (p.key)}
+									{#if p.type === 'ellipsis'}
+										<Pagination.Item>
+											<Pagination.Ellipsis />
+										</Pagination.Item>
+									{:else}
+										<Pagination.Item>
+											<Pagination.Link
+												size="icon-xs"
+												page={p}
+												class="text-sm"
+												isActive={meta.page === p.value}
+											>
+												{p.value}
+											</Pagination.Link>
+										</Pagination.Item>
+									{/if}
+								{/each}
+								<Pagination.Item>
+									<Pagination.Next />
+								</Pagination.Item>
+							</Pagination.Content>
+						{/snippet}
+					</Pagination.Root>
 				</div>
 			</div>
 		{/if}

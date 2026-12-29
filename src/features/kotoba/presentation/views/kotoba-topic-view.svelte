@@ -2,7 +2,7 @@
 	import { practiceCourse, withPracticeCourse } from '$lib/navigation/practice-library';
 	import BackLink from '$lib/components/back-link.svelte';
 	import { onMount, untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { getKotobaTopicDetailUseCase } from '$dependencies/kotoba.dependency';
@@ -13,8 +13,10 @@
 	import type { SrsTopicEnrollmentStatus } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import JapaneseSpeechControls from '$lib/components/japanese-speech-controls.svelte';
+	import { JapaneseSpeechPlayer } from '$lib/japanese-speech';
 	import { HttpError } from '$lib/http/http-error';
 	import { mediaNeedsRefresh, topicDetail } from '../models/kotoba-api.model';
+	import { resolveKotobaListBackHref } from '../models/kotoba-navigation.model';
 	import { KotobaPlayer } from '../kotoba-player';
 	import {
 		buildKotobaPlaySearch,
@@ -75,12 +77,38 @@
 	let sort = $state<KotobaSortOption>('default');
 	let playingId = $state<string | null>(null);
 	let loadingId = $state<string | null>(null);
+	let playingExampleId = $state<string | null>(null);
+	let loadingExampleId = $state<string | null>(null);
+	let activeExampleId: string | null = null;
+	let isStartingExample = false;
 	let speechMessage = $state('');
 	let player: KotobaPlayer | undefined;
+	let examplePlayer: JapaneseSpeechPlayer | undefined;
 	let disposed = false;
 	let refreshing: Promise<void> | null = null;
 	let practiceOpen = $state(false);
 	let practiceTarget = $state<SpeakingPracticeTarget | null>(null);
+	const currentPracticeCourse = $derived(practiceCourse());
+	let backHref = $state(
+		untrack(() => withPracticeCourse(resolve('/kotoba'), practiceCourse()))
+	);
+	let useSavedBackHref = $state(untrack(() => Boolean(practiceCourse())));
+
+	afterNavigate(({ from }) => {
+		const course = practiceCourse();
+		if (course) {
+			backHref = resolveKotobaListBackHref(resolve('/kotoba'), course);
+			useSavedBackHref = true;
+			return;
+		}
+		if (
+			from?.url.pathname === resolve('/kotoba') ||
+			(topic.id && from?.url.pathname === `/kotoba/${topic.id}/play`)
+		) {
+			backHref = resolveKotobaListBackHref(resolve('/kotoba'), null);
+			useSavedBackHref = true;
+		}
+	});
 
 	function openPracticeWord(word: KotobaVocabulary): void {
 		stopPlayback();
@@ -132,10 +160,42 @@
 
 	function stopPlayback(): void {
 		player?.stop();
+		examplePlayer?.stop();
 	}
 
 	function playVocabulary(words: KotobaVocabulary[]): void {
 		void player?.play(words.map((word) => word.id));
+	}
+
+	function playExample(word: KotobaVocabulary): void {
+		const sentence = word.example.japanese.trim();
+		if (!sentence || !examplePlayer) return;
+		if (playingExampleId === word.id || loadingExampleId === word.id) {
+			stopPlayback();
+			return;
+		}
+		stopPlayback();
+		speechMessage = '';
+		activeExampleId = word.id;
+		isStartingExample = true;
+		let outcomePromise: ReturnType<JapaneseSpeechPlayer['play']>;
+		try {
+			outcomePromise = examplePlayer.play(sentence);
+		} finally {
+			isStartingExample = false;
+		}
+		void outcomePromise.then((outcome) => {
+			if (
+				!disposed &&
+				outcome === 'blocked' &&
+				activeExampleId === null &&
+				playingId === null &&
+				loadingId === null
+			) {
+				speechMessage =
+					'Pemutaran otomatis diblokir oleh browser. Klik tombol dengarkan untuk memutar.';
+			}
+		});
 	}
 
 	function handlePlayAll(): void {
@@ -227,6 +287,10 @@
 
 	onMount(() => {
 		disposed = false;
+		if (currentPracticeCourse) {
+			backHref = resolveKotobaListBackHref(resolve('/kotoba'), currentPracticeCourse);
+			useSavedBackHref = true;
+		}
 		player = new KotobaPlayer(
 			(state) => {
 				playingId = state.playingId;
@@ -235,6 +299,25 @@
 			},
 			(id) => topic.vocabulary.find((word) => word.id === id)
 		);
+
+		examplePlayer = new JapaneseSpeechPlayer({
+			onStateChange: (state) => {
+				if (state === 'loading') {
+					loadingExampleId = activeExampleId;
+					playingExampleId = null;
+				} else if (state === 'playing') {
+					loadingExampleId = null;
+					playingExampleId = activeExampleId;
+				} else {
+					loadingExampleId = null;
+					playingExampleId = null;
+					if (!isStartingExample) activeExampleId = null;
+				}
+			},
+			onError: (message) => {
+				speechMessage = message;
+			}
+		});
 
 		function refreshCover() {
 			void refreshCoverMedia().catch(() => {});
@@ -247,15 +330,22 @@
 			window.clearInterval(timer);
 			window.removeEventListener('focus', refreshCover);
 			player?.destroy();
+			examplePlayer?.destroy();
 		};
 	});
 </script>
 
 <div class="flex min-w-0 flex-col gap-6 p-4 pb-8 sm:p-6 sm:pb-10">
-	{#if practiceCourse()}
-		<BackLink href={withPracticeCourse(resolve('/kotoba'))} label="Kembali ke daftar Kotoba" />
+	{#if useSavedBackHref}
+		<BackLink href={backHref} label="Kembali ke daftar Kotoba" />
 	{:else}
-		<Button variant="outline" size="icon" type="button" aria-label="Kembali" onclick={() => window.history.back()}>
+		<Button
+			variant="outline"
+			size="icon"
+			type="button"
+			aria-label="Kembali"
+			onclick={() => window.history.back()}
+		>
 			<ArrowLeftIcon />
 		</Button>
 	{/if}
@@ -374,6 +464,9 @@
 						playingId === vocabulary.id || loadingId === vocabulary.id
 							? stopPlayback()
 							: playVocabulary([vocabulary])}
+					isExamplePlaying={playingExampleId === vocabulary.id}
+					isExampleLoading={loadingExampleId === vocabulary.id}
+					onPlayExample={() => playExample(vocabulary)}
 					onPracticeWord={() => openPracticeWord(vocabulary)}
 					onPracticeExample={() => openPracticeExample(vocabulary)}
 				/>
