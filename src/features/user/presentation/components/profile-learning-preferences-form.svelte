@@ -6,7 +6,18 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Badge } from '$lib/components/ui/badge/index.js';
 	import * as Select from '$lib/components/ui/select';
-	import { Check, Clock, Compass, Flame, Globe, LoaderCircle, Mail, Sparkles } from '@lucide/svelte';
+	import {
+		Check,
+		Clock,
+		Compass,
+		Flame,
+		Globe,
+		LoaderCircle,
+		Mail,
+		Sparkles,
+		Volume2
+	} from '@lucide/svelte';
+	import { saveSoundEffects, soundEffectsEnabled } from '$lib/sound-effects';
 	import { cn } from '$lib/utils.js';
 	import type {
 		DailyXpGoalOption,
@@ -59,6 +70,18 @@
 	);
 	let isSaving = $state(false);
 	let detectedNotice = $state('');
+	let soundEnabled = $state(true);
+	let soundError = $state(false);
+
+	$effect(() => {
+		soundEnabled = soundEffectsEnabled(profile.id);
+		soundError = false;
+	});
+
+	function toggleSound() {
+		soundError = !saveSoundEffects(profile.id, !soundEnabled);
+		if (!soundError) soundEnabled = !soundEnabled;
+	}
 
 	const timezoneOptions = $derived.by(() => {
 		if (!timezone || PRESET_TIMEZONES.some((tz) => tz.value === timezone)) {
@@ -90,6 +113,29 @@
 	}
 </script>
 
+{#snippet preferenceSwitch(id: string, label: string, checked: boolean, toggle: () => void)}
+	<button
+		{id}
+		type="button"
+		role="switch"
+		aria-checked={checked}
+		aria-label={label}
+		disabled={isSaving}
+		onclick={toggle}
+		class={cn(
+			'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+			checked ? 'bg-primary' : 'bg-muted-foreground/30'
+		)}
+	>
+		<span
+			class={cn(
+				'pointer-events-none block size-5 rounded-full bg-background shadow-sm transition-transform',
+				checked ? 'translate-x-5' : 'translate-x-0'
+			)}
+		></span>
+	</button>
+{/snippet}
+
 <Card.Root class="p-6">
 	<Card.Header class="px-0 pt-0">
 		<Card.Title class="text-lg font-bold">Preferensi Belajar</Card.Title>
@@ -100,6 +146,24 @@
 	</Card.Header>
 
 	<Card.Content class="px-0">
+		<div class="mb-6 flex items-start justify-between gap-4 border-b pb-6">
+			<div class="space-y-1">
+				<h3 class="flex items-center gap-2 text-sm font-semibold">
+					<Volume2 class="size-4 text-primary-ink" aria-hidden="true" />
+					Efek Suara
+				</h3>
+				<p class="text-xs leading-relaxed text-muted-foreground">
+					Putar suara saat mendapat XP, mencapai target harian, atau naik level. Pilihan langsung
+					tersimpan di browser ini.
+				</p>
+				{#if soundError}
+					<p class="text-xs text-destructive" role="alert">
+						Browser tidak dapat menyimpan pilihan suara.
+					</p>
+				{/if}
+			</div>
+			{@render preferenceSwitch('sound_effects', 'Efek Suara', soundEnabled, toggleSound)}
+		</div>
 		<form
 			method="POST"
 			action="?/updatePreferences"
@@ -221,7 +285,12 @@
 					</div>
 
 					<div class="flex flex-col gap-2.5 sm:flex-row">
-						<Select.Root type="single" name="timezone" items={timezoneOptions} bind:value={timezone}>
+						<Select.Root
+							type="single"
+							name="timezone"
+							items={timezoneOptions}
+							bind:value={timezone}
+						>
 							<Select.Trigger id="timezone" class="w-full min-w-0 flex-1">
 								<span class="flex min-w-0 items-center gap-2">
 									<Globe class="size-4 text-muted-foreground" aria-hidden="true" />
@@ -276,26 +345,12 @@
 							name="email_reminder_enabled"
 							value={emailReminderEnabled ? 'true' : 'false'}
 						/>
-						<button
-							id="email_reminder_enabled"
-							type="button"
-							role="switch"
-							aria-checked={emailReminderEnabled}
-							aria-label="Aktifkan pengingat email harian"
-							disabled={isSaving}
-							onclick={() => (emailReminderEnabled = !emailReminderEnabled)}
-							class={cn(
-								'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-								emailReminderEnabled ? 'bg-primary' : 'bg-muted-foreground/30'
-							)}
-						>
-							<span
-								class={cn(
-									'pointer-events-none block size-5 rounded-full bg-background shadow-sm ring-0 transition-transform',
-									emailReminderEnabled ? 'translate-x-5' : 'translate-x-0'
-								)}
-							></span>
-						</button>
+						{@render preferenceSwitch(
+							'email_reminder_enabled',
+							'Aktifkan pengingat email harian',
+							emailReminderEnabled,
+							() => (emailReminderEnabled = !emailReminderEnabled)
+						)}
 					</div>
 
 					<Field.Field class={cn('transition-opacity', !emailReminderEnabled && 'opacity-60')}>

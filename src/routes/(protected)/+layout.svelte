@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
-	import LevelUp from '$features/activity/presentation/components/activity-level-up.svelte';
+	import ActivityRewards from '$features/activity/presentation/components/activity-rewards.svelte';
 	import { onMount } from 'svelte';
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
@@ -129,11 +129,14 @@
 	}
 </script>
 
-{#if data.user && !isAdminRoute && data.celebrate}
-	{#key data.user.id}<LevelUp
+{#if data.user && !isAdminRoute}
+	{#key data.user.id}
+		<ActivityRewards
 			user={data.user.id}
+			celebrate={data.celebrate}
 			paused={isAssessmentRoute || page.url.pathname.includes('/jlpt/')}
-		/>{/key}
+		/>
+	{/key}
 {/if}
 
 <Toaster position="top-right" />

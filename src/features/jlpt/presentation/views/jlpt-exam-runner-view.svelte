@@ -206,8 +206,8 @@
 					{
 						xp_awarded: res.xp_awarded,
 						today_xp: res.today_xp ?? res.xp_awarded,
-						daily_xp_goal: res.daily_xp_goal ?? 50,
-						current_streak: res.current_streak ?? 1
+						daily_xp_goal: res.daily_xp_goal ?? 0,
+						current_streak: res.current_streak ?? 0
 					},
 					'Simulasi JLPT selesai'
 				);

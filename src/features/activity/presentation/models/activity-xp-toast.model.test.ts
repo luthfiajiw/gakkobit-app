@@ -1,161 +1,32 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
+import { beforeAward, combineXp, levelFrame, type XpAward } from './activity-xp-toast.model';
 
-const mockToastSuccess = vi.hoisted(() => vi.fn());
+const award: XpAward = {
+	label: 'Review SRS',
+	compact: true,
+	xp_awarded: 5,
+	today_xp: 15,
+	daily_xp_goal: 20,
+	current_streak: 3
+};
 
-vi.mock('svelte-sonner', () => ({
-	toast: {
-		success: mockToastSuccess
-	}
-}));
+it('adds gains, not daily totals, and remembers a goal crossed within a combo', () => {
+	const first = combineXp(undefined, award);
+	expect(first.goalJustMet).toBe(false);
+	const second = combineXp(first, { ...award, xp_awarded: 10, today_xp: 25 });
+	expect(second).toMatchObject({ count: 2, xp_awarded: 15, today_xp: 25, goalJustMet: true });
+	const later = { ...award, today_xp: 30 };
+	expect(combineXp(second, later).goalJustMet).toBe(true);
+	expect(combineXp(undefined, later).goalJustMet).toBe(false);
+	expect(combineXp(undefined, { ...award, daily_xp_goal: 0 }).goalJustMet).toBe(false);
+});
 
-import {
-	XP_TOAST_DURATION_MS,
-	buildXpToastContent,
-	showXpToast
-} from './activity-xp-toast.model';
-
-describe('activity-xp-toast.model', () => {
-	beforeEach(() => {
-		mockToastSuccess.mockReset();
-	});
-
-	it('returns null and does not trigger toast when activity is missing or xp_awarded <= 0', () => {
-		expect(buildXpToastContent(undefined)).toBeNull();
-		expect(buildXpToastContent(null)).toBeNull();
-		expect(
-			buildXpToastContent({
-				xp_awarded: 0,
-				today_xp: 20,
-				daily_xp_goal: 50,
-				current_streak: 2
-			})
-		).toBeNull();
-		expect(
-			buildXpToastContent({
-				xp_awarded: -5,
-				today_xp: 20,
-				daily_xp_goal: 50,
-				current_streak: 2
-			})
-		).toBeNull();
-
-		expect(showXpToast(undefined)).toBe(false);
-		expect(showXpToast(null)).toBe(false);
-		expect(
-			showXpToast({
-				xp_awarded: 0,
-				today_xp: 20,
-				daily_xp_goal: 50,
-				current_streak: 2
-			})
-		).toBe(false);
-		expect(mockToastSuccess).not.toHaveBeenCalled();
-	});
-
-	it('formats normal progress below the daily goal', () => {
-		expect(
-			buildXpToastContent({
-				xp_awarded: 10,
-				today_xp: 30,
-				daily_xp_goal: 50,
-				current_streak: 3
-			})
-		).toEqual({
-			title: '+10 XP · Materi selesai',
-			description: 'Hari ini 30/50 XP',
-			goalJustMet: false
-		});
-
-		expect(
-			buildXpToastContent(
-				{
-					xp_awarded: 10,
-					today_xp: 30,
-					daily_xp_goal: 0,
-					current_streak: 1
-				},
-				'Latihan'
-			)
-		).toEqual({
-			title: '+10 XP · Latihan',
-			description: 'Hari ini 30 XP',
-			goalJustMet: false
-		});
-	});
-
-	it('celebrates when the daily goal is just met or crossed', () => {
-		expect(
-			buildXpToastContent({
-				xp_awarded: 10,
-				today_xp: 20,
-				daily_xp_goal: 20,
-				current_streak: 4
-			})
-		).toEqual({
-			title: '+10 XP · Materi selesai',
-			description: 'Target harian tercapai! 🔥 Streak 4 hari',
-			goalJustMet: true
-		});
-
-		expect(
-			buildXpToastContent({
-				xp_awarded: 20,
-				today_xp: 25,
-				daily_xp_goal: 20,
-				current_streak: 4
-			})
-		).toEqual({
-			title: '+20 XP · Materi selesai',
-			description: 'Target harian tercapai! 🔥 Streak 4 hari',
-			goalJustMet: true
-		});
-
-		expect(
-			buildXpToastContent({
-				xp_awarded: 10,
-				today_xp: 20,
-				daily_xp_goal: 20,
-				current_streak: 0
-			})
-		).toEqual({
-			title: '+10 XP · Materi selesai',
-			description: 'Target harian tercapai!',
-			goalJustMet: true
-		});
-	});
-
-	it('uses normal progress format when the daily goal was already met previously', () => {
-		expect(
-			buildXpToastContent({
-				xp_awarded: 10,
-				today_xp: 40,
-				daily_xp_goal: 20,
-				current_streak: 4
-			})
-		).toEqual({
-			title: '+10 XP · Materi selesai',
-			description: 'Hari ini 40/20 XP',
-			goalJustMet: false
-		});
-	});
-
-	it('calls toast.success with title, description, and 3000ms duration', () => {
-		const shown = showXpToast(
-			{
-				xp_awarded: 20,
-				today_xp: 20,
-				daily_xp_goal: 20,
-				current_streak: 5
-			},
-			'Materi selesai'
-		);
-
-		expect(shown).toBe(true);
-		expect(mockToastSuccess).toHaveBeenCalledTimes(1);
-		expect(mockToastSuccess).toHaveBeenCalledWith('+20 XP · Materi selesai', {
-			description: 'Target harian tercapai! 🔥 Streak 5 hari',
-			duration: XP_TOAST_DURATION_MS
-		});
-		expect(XP_TOAST_DURATION_MS).toBe(3000);
-	});
+it('shows full bars before rolling over, including a reward ending exactly at a boundary', () => {
+	const to = { level: 5, current_xp: 0, required_xp: 150 };
+	const from = beforeAward(to, 150);
+	expect(from).toEqual({ level: 3, current_xp: 75, required_xp: 100 });
+	expect(levelFrame(from, to, 0.3)).toEqual({ ...from, current_xp: 100 });
+	expect(levelFrame(from, to, 1 / 3)).toEqual({ level: 4, current_xp: 0, required_xp: 125 });
+	expect(levelFrame(from, to, 0.65)).toEqual({ level: 4, current_xp: 125, required_xp: 125 });
+	expect(levelFrame(from, to, 1)).toEqual(to);
 });

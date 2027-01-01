@@ -4,7 +4,7 @@
 	import type { Pathname } from '$app/types';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { QuestionSet } from '$features/question/domain/entities/question.entity';
 	import { getAssessmentContext } from '$features/question/presentation/contexts/assessment-context.svelte';
@@ -106,6 +106,11 @@
 	let questionSetAttemptError = $state<string | null>(null);
 	let lessonRequestId = 0;
 	let lastRequestedLessonKey: string | null = null;
+	let disposed = false;
+	onDestroy(() => {
+		disposed = true;
+	});
+
 	const activeLessonId = $derived(getInitialLessonId());
 	const activeLesson = $derived(
 		moduleLessons
@@ -178,6 +183,7 @@
 
 		try {
 			const response = await startQuestionSetAttemptUseCase.exec(questionSet.id);
+			if (disposed) return;
 
 			if (!response.success || !('data' in response)) {
 				throw new Error(response.message);
@@ -195,6 +201,7 @@
 
 			await goto(resolve(href as Pathname));
 		} catch (error) {
+			if (disposed) return;
 			assessment.clearAttemptResponse();
 			questionSetAttemptError =
 				error instanceof Error ? error.message : 'Gagal memulai pengerjaan soal.';
@@ -329,6 +336,7 @@
 			if (!response.success) return;
 
 			showXpToast(response.data?.activity, 'Materi selesai');
+			if (disposed) return;
 
 			const shouldNavigate = activeLessonId === currentLessonId;
 			updateLessonStatus(currentLessonId, 'completed');
@@ -346,6 +354,7 @@
 	}
 	async function loadLessonDetail(lessonId: string): Promise<void> {
 		const requestId = ++lessonRequestId;
+		const isCurrent = () => !disposed && requestId === lessonRequestId;
 		const requestedCourseId = courseId;
 		const isLessonCompleted = moduleLessons
 			.flatMap(({ lessons }) => lessons)
@@ -356,7 +365,7 @@
 
 		try {
 			const response = await getLessonDetailUseCase.exec(lessonId);
-			if (requestId !== lessonRequestId) return;
+			if (!isCurrent()) return;
 
 			if (!response.success || !('data' in response)) {
 				throw new Error(response.message);
@@ -366,7 +375,7 @@
 				const progressResponse = await updateLessonProgressUseCase.exec(lessonId, {
 					status: 'in_progress'
 				});
-				if (requestId !== lessonRequestId) return;
+				if (!isCurrent()) return;
 
 				if (!progressResponse.success) {
 					throw new Error(progressResponse.message);
@@ -385,10 +394,10 @@
 				onLessonOpened?.(lessonId);
 			}
 		} catch (error) {
-			if (requestId !== lessonRequestId) return;
+			if (!isCurrent()) return;
 			lessonDetailError = error instanceof Error ? error.message : 'Gagal mengambil detail materi.';
 		} finally {
-			if (requestId === lessonRequestId) isLessonLoading = false;
+			if (isCurrent()) isLessonLoading = false;
 		}
 	}
 

@@ -1,65 +1,78 @@
-import { toast } from 'svelte-sonner';
-import type { ActivityAwardSummary } from '../../domain/entities/activity.entity';
+import type { AccountLevel, ActivityAwardSummary } from '../../domain/entities/activity.entity';
 
-export interface XpToastContent {
-	title: string;
-	description: string;
+export interface XpAward extends ActivityAwardSummary {
+	label: string;
+	compact: boolean;
+}
+
+export interface XpCombo extends XpAward {
+	count: number;
 	goalJustMet: boolean;
 }
 
-export const XP_TOAST_DURATION_MS = 3000;
-
-/**
- * Formats title and description for an XP award toast, distinguishing when the daily goal was just met.
- */
-export function buildXpToastContent(
+export function showXpToast(
 	activity: ActivityAwardSummary | null | undefined,
-	label = 'Materi selesai'
-): XpToastContent | null {
-	if (!activity || activity.xp_awarded <= 0) return null;
+	label = 'Materi selesai',
+	mode: 'full' | 'srs' = 'full'
+): boolean {
+	if (!activity || activity.xp_awarded <= 0 || typeof window === 'undefined') return false;
+	const { xp_awarded, today_xp, daily_xp_goal, current_streak } = activity;
+	window.dispatchEvent(
+		new CustomEvent<XpAward>('activity:xp', {
+			detail: {
+				xp_awarded,
+				today_xp,
+				daily_xp_goal,
+				current_streak,
+				label,
+				compact: mode === 'srs'
+			}
+		})
+	);
+	return true;
+}
 
-	const title = `+${activity.xp_awarded} XP · ${label}`;
-	const goalJustMet =
-		activity.daily_xp_goal > 0 &&
-		activity.today_xp >= activity.daily_xp_goal &&
-		activity.today_xp - activity.xp_awarded < activity.daily_xp_goal;
-
-	if (goalJustMet) {
-		const streakSuffix =
-			activity.current_streak > 0 ? ` 🔥 Streak ${activity.current_streak} hari` : '';
-		return {
-			title,
-			description: `Target harian tercapai!${streakSuffix}`,
-			goalJustMet: true
-		};
-	}
-
-	const description =
-		activity.daily_xp_goal > 0
-			? `Hari ini ${activity.today_xp}/${activity.daily_xp_goal} XP`
-			: `Hari ini ${activity.today_xp} XP`;
-
+export function combineXp(previous: XpCombo | undefined, award: XpAward): XpCombo {
+	const { today_xp, daily_xp_goal, xp_awarded } = award;
 	return {
-		title,
-		description,
-		goalJustMet: false
+		...award,
+		count: (previous?.count ?? 0) + 1,
+		xp_awarded: (previous?.xp_awarded ?? 0) + xp_awarded,
+		goalJustMet:
+			previous?.goalJustMet ||
+			(daily_xp_goal > 0 && today_xp >= daily_xp_goal && today_xp - xp_awarded < daily_xp_goal)
 	};
 }
 
-/**
- * Displays a brief success toast when XP was awarded for an activity.
- */
-export function showXpToast(
-	activity: ActivityAwardSummary | null | undefined,
-	label = 'Materi selesai'
-): boolean {
-	const content = buildXpToastContent(activity, label);
-	if (!content) return false;
-	if (typeof window !== 'undefined') window.dispatchEvent(new Event('activity:xp'));
+export type LevelProgress = Pick<AccountLevel, 'level' | 'current_xp' | 'required_xp'>;
 
-	toast.success(content.title, {
-		description: content.description,
-		duration: XP_TOAST_DURATION_MS
-	});
-	return true;
+// Only intermediate animation frames use the level curve (+25 per level).
+// The final position and the level-up notification always come from the server.
+export function beforeAward(target: LevelProgress, gained: number): LevelProgress {
+	let { level, current_xp, required_xp } = target;
+	current_xp -= gained;
+	while (current_xp < 0 && level > 1) {
+		level--;
+		required_xp -= 25;
+		current_xp += required_xp;
+	}
+	return { level, current_xp: Math.max(0, current_xp), required_xp };
+}
+
+export function levelFrame(
+	from: LevelProgress,
+	to: LevelProgress,
+	fraction: number
+): LevelProgress {
+	if (fraction >= 1 || from.level > to.level) return to;
+	const jumps = to.level - from.level;
+	const step = fraction * (jumps + 1);
+	const index = Math.floor(step);
+	const last = index === jumps;
+	const required_xp = last ? to.required_xp : from.required_xp + index * 25;
+	const start = index === 0 ? from.current_xp : 0;
+	const end = last ? to.current_xp : required_xp;
+	// Hold a full bar momentarily before popping the badge and starting at zero.
+	const fill = Math.min(1, (step - index) / (last ? 1 : 0.78));
+	return { level: from.level + index, current_xp: start + (end - start) * fill, required_xp };
 }

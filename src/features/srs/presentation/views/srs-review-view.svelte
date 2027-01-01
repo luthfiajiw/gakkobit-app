@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PracticeBackLink from '$features/belajar/presentation/components/practice-back-link.svelte';
+	import { showXpToast } from '$features/activity/presentation/models/activity-xp-toast.model';
 	import { withPracticeCourse } from '$lib/navigation/practice-library';
 	import { onMount, untrack } from 'svelte';
 	import {
@@ -126,7 +127,7 @@
 
 			const decrementDue = shouldDecrementDueCount(sessionState, card, result);
 			sessionState = applyReviewResult(sessionState, card, result);
-			if (result.xp_awarded > 0) window.dispatchEvent(new Event('activity:xp'));
+			showXpToast(result, 'Review SRS', 'srs');
 			if (decrementDue) {
 				srsSummaryContext?.decrementDue(1);
 			}

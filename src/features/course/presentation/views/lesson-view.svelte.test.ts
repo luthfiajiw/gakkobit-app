@@ -12,16 +12,11 @@ const mock = vi.hoisted(() => ({
 	getLessonDetail: vi.fn(),
 	updateProgress: vi.fn(),
 	goto: vi.fn(),
-	toastSuccess: vi.fn()
-}));
-
-vi.mock('svelte-sonner', () => ({
-	toast: {
-		success: mock.toastSuccess
-	}
+	award: vi.fn()
 }));
 
 vi.mock('$dependencies/course.dependency', () => ({
+	getLessonSpeechTokenUseCase: { exec: vi.fn() },
 	getLessonDetailUseCase: { exec: mock.getLessonDetail },
 	updateLessonProgressUseCase: { exec: mock.updateProgress }
 }));
@@ -154,6 +149,7 @@ function progress(
 }
 
 beforeEach(() => {
+	window.addEventListener('activity:xp', mock.award);
 	mock.getLessonDetail.mockImplementation(async (id: string) => ({
 		success: true,
 		message: 'ok',
@@ -162,6 +158,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	window.removeEventListener('activity:xp', mock.award);
 	if (component) void unmount(component);
 	component = undefined;
 	document.body.innerHTML = '';
@@ -169,6 +166,35 @@ afterEach(() => {
 });
 
 describe('LessonView module progress synchronization', () => {
+	it('does not start progress for a lesson whose detail arrives after leaving the view', async () => {
+		const detail = Promise.withResolvers<{ success: boolean; data: Lesson }>();
+		mock.getLessonDetail.mockReturnValueOnce(detail.promise);
+		render([moduleLesson('m1', 'unlocked', [lesson('l1', 'unlocked')])], 'l1');
+		flushSync();
+		expect(mock.getLessonDetail).toHaveBeenCalledWith('l1');
+		await unmount(component!);
+		component = undefined;
+
+		detail.resolve({ success: true, data: lesson('l1', 'unlocked') });
+		await detail.promise;
+		expect(mock.updateProgress).not.toHaveBeenCalled();
+	});
+
+	it('does not overwrite the selected module when progress resolves after unmount', async () => {
+		const pending = Promise.withResolvers<{ success: boolean; data: { module_status: Status } }>();
+		mock.updateProgress.mockReturnValueOnce(pending.promise);
+		const learning = render([moduleLesson('m1', 'unlocked', [lesson('l1', 'unlocked')])], 'l1');
+		await vi.waitFor(() =>
+			expect(mock.updateProgress).toHaveBeenCalledWith('l1', { status: 'in_progress' })
+		);
+		await unmount(component!);
+		component = undefined;
+
+		pending.resolve({ success: true, data: { module_status: 'in_progress' } });
+		await pending.promise;
+		expect(learning.select).not.toHaveBeenCalled();
+	});
+
 	it('syncs module_status from opening an uncompleted lesson into the course learning context', async () => {
 		mock.updateProgress.mockResolvedValue(progress('m1', 'in_progress', 'in_progress'));
 		const learning = render(
@@ -318,10 +344,12 @@ describe('LessonView module progress synchronization', () => {
 		await click('Materi l2');
 
 		await vi.waitFor(() => expect(learning.selectLesson).toHaveBeenCalledWith('l2'));
-		expect(mock.toastSuccess).toHaveBeenCalledTimes(1);
-		expect(mock.toastSuccess).toHaveBeenCalledWith('+10 XP · Materi selesai', {
-			description: 'Hari ini 30/50 XP',
-			duration: 3000
+		expect(mock.award).toHaveBeenCalledTimes(1);
+		expect(mock.award.mock.calls[0][0].detail).toMatchObject({
+			xp_awarded: 10,
+			today_xp: 30,
+			daily_xp_goal: 50,
+			label: 'Materi selesai'
 		});
 	});
 
@@ -344,7 +372,7 @@ describe('LessonView module progress synchronization', () => {
 		await click('Materi l2');
 
 		await vi.waitFor(() => expect(learning.selectLesson).toHaveBeenCalledWith('l2'));
-		expect(mock.toastSuccess).not.toHaveBeenCalled();
+		expect(mock.award).not.toHaveBeenCalled();
 
 		vi.clearAllMocks();
 		mock.getLessonDetail.mockImplementation(async (id: string) => ({
@@ -367,6 +395,6 @@ describe('LessonView module progress synchronization', () => {
 		await click('Materi l2');
 
 		await vi.waitFor(() => expect(learningNoActivity.selectLesson).toHaveBeenCalledWith('l2'));
-		expect(mock.toastSuccess).not.toHaveBeenCalled();
+		expect(mock.award).not.toHaveBeenCalled();
 	});
 });

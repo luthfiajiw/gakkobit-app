@@ -7,8 +7,7 @@ import '../../../../routes/layout.css';
 
 const mock = vi.hoisted(() => ({
 	completePractice: vi.fn(),
-	checkReadingAnswers: vi.fn(),
-	toastSuccess: vi.fn()
+	checkReadingAnswers: vi.fn()
 }));
 
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
@@ -18,9 +17,6 @@ vi.mock('$dependencies/activity.dependency', () => ({
 }));
 vi.mock('$dependencies/jlpt.dependency', () => ({
 	checkJlptReadingAnswersUseCase: { exec: mock.checkReadingAnswers }
-}));
-vi.mock('svelte-sonner', () => ({
-	toast: { success: mock.toastSuccess }
 }));
 
 const sampleDetail: ReadingDetail = {

@@ -5,7 +5,7 @@ import ProfileLearningPreferencesForm from './profile-learning-preferences-form.
 
 vi.mock('$app/forms', () => ({ enhance: () => undefined }));
 
-it('submits a chosen timezone and preserves midnight when the reminder is disabled', async () => {
+function mountPreferences() {
 	const target = document.createElement('div');
 	document.body.append(target);
 	const app = mount(ProfileLearningPreferencesForm, {
@@ -28,6 +28,32 @@ it('submits a chosen timezone and preserves midnight when the reminder is disabl
 			}
 		}
 	});
+	return { app, target };
+}
+
+it('remembers muted celebrations on return and allows enabling sound again', async () => {
+	const key = 'sound-effects:user';
+	localStorage.removeItem(key);
+	let view = mountPreferences();
+	const sound = page.getByRole('switch', { name: 'Efek Suara' });
+	try {
+		await expect.element(sound).toBeChecked();
+		await sound.click();
+		await unmount(view.app);
+		view.target.remove();
+		view = mountPreferences();
+		await expect.element(sound).not.toBeChecked();
+		await sound.click();
+		await expect.element(sound).toBeChecked();
+	} finally {
+		await unmount(view.app);
+		view.target.remove();
+		localStorage.removeItem(key);
+	}
+});
+
+it('submits a chosen timezone and preserves midnight when the reminder is disabled', async () => {
+	const { app, target } = mountPreferences();
 
 	try {
 		const timezone = page.getByRole('combobox', { name: /zona waktu/i });
