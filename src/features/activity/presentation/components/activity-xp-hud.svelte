@@ -189,8 +189,8 @@
 
 <style>
 	.hud {
-		--mint: #62ffc1;
-		--gold: #ffda75;
+		--xp: color-mix(in oklab, var(--palette-clay) 48%, var(--dusk-100));
+		--hud-border: color-mix(in oklab, var(--palette-clay) 65%, transparent);
 		--intro: 0.3s;
 		position: fixed;
 		z-index: 100;
@@ -202,15 +202,21 @@
 		align-items: center;
 		gap: 15px;
 		padding: 14px 18px 14px 14px;
-		border: 1px solid #56eeb468;
+		border: 1px solid var(--hud-border);
 		border-radius: 20px;
-		color: #f7fffc;
-		background: radial-gradient(ellipse at 100% 0%, #0c755c54, transparent 65%), #0b1d20f5;
+		color: var(--dusk-50);
+		background:
+			radial-gradient(
+				ellipse at 100% 0%,
+				color-mix(in oklab, var(--palette-ember) 48%, transparent),
+				transparent 70%
+			),
+			color-mix(in oklab, var(--palette-plum) 96%, transparent);
 		backdrop-filter: blur(6px);
 		box-shadow:
-			inset 0 1px #ffffff14,
-			0 10px 28px #00171340,
-			0 2px 6px #06221624;
+			inset 0 1px color-mix(in oklab, var(--palette-lilac) 12%, transparent),
+			0 10px 28px color-mix(in oklab, var(--palette-plum) 25%, transparent),
+			0 2px 6px color-mix(in oklab, var(--palette-plum) 15%, transparent);
 		font-variant-numeric: tabular-nums;
 		line-height: 1.25;
 	}
@@ -221,8 +227,12 @@
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		background: conic-gradient(#ffe9ae, #ffbb39 var(--daily), #354544 var(--daily));
-		color: var(--gold);
+		background: conic-gradient(
+			var(--dusk-300),
+			var(--palette-mist) var(--daily),
+			var(--dusk-700) var(--daily)
+		);
+		color: var(--palette-mist);
 	}
 	.badge::before,
 	.level,
@@ -234,8 +244,8 @@
 		width: calc(100% - 8px);
 		aspect-ratio: 1;
 		border-radius: 50%;
-		background: linear-gradient(#203834, #10201f);
-		border: 2px solid #0c201f;
+		background: linear-gradient(var(--dusk-700), var(--dusk-900));
+		border: 2px solid var(--palette-plum);
 	}
 	.level {
 		position: relative;
@@ -243,14 +253,14 @@
 		font-size: 23px;
 		font-weight: 850;
 		line-height: 1;
-		color: white;
+		color: var(--dusk-50);
 	}
 	small {
 		display: block;
 		margin-bottom: 2px;
 		font-size: 10px;
 		letter-spacing: 0.1em;
-		color: var(--gold);
+		color: var(--palette-mist);
 	}
 	.stats {
 		flex: 1;
@@ -276,14 +286,14 @@
 	}
 	strong {
 		margin-left: auto;
-		color: var(--mint);
+		color: var(--xp);
 		font-size: 19px;
 		font-weight: 850;
 		letter-spacing: -0.04em;
 	}
 	.combo {
-		background: #4affbd20;
-		color: var(--mint);
+		background: color-mix(in oklab, var(--palette-clay) 20%, transparent);
+		color: var(--dusk-200);
 		font-size: 10px;
 		padding: 3px 6px;
 		border-radius: 7px;
@@ -293,17 +303,17 @@
 		height: 10px;
 		margin: 9px 0;
 		border-radius: 9px;
-		background: #294240;
-		box-shadow: inset 0 1px 2px #00181199;
+		background: var(--dusk-700);
+		box-shadow: inset 0 1px 2px var(--palette-plum);
 	}
 	.fill {
 		position: relative;
 		height: 100%;
 		border-radius: inherit;
-		background: linear-gradient(90deg, #09b981, #6bffba);
+		background: linear-gradient(90deg, var(--palette-clay), var(--xp));
 		box-shadow:
-			inset 0 1px #aaffdb80,
-			0 0 10px #1efa9b44;
+			inset 0 1px color-mix(in oklab, var(--dusk-100) 45%, transparent),
+			0 0 10px color-mix(in oklab, var(--palette-clay) 40%, transparent);
 	}
 	.tip {
 		position: absolute;
@@ -311,22 +321,22 @@
 		top: 0;
 		height: 100%;
 		width: min(100%, 6px);
-		background: #dbfff1;
+		background: var(--dusk-100);
 		border-radius: inherit;
-		box-shadow: 0 0 10px var(--mint);
+		box-shadow: 0 0 10px var(--xp);
 	}
 	.meta {
 		justify-content: space-between;
 		font-size: 12px;
 		font-weight: 550;
-		color: #c1d7d1;
+		color: var(--palette-lilac);
 	}
 	.daily,
 	.celebrating .label {
-		color: var(--gold);
+		color: var(--palette-mist);
 	}
 	.celebrating {
-		border-color: #ffdb7996;
+		border-color: var(--palette-mist);
 	}
 	.celebrating .label {
 		white-space: normal;
@@ -338,12 +348,12 @@
 		left: 50%;
 		translate: -50%;
 		padding-inline: 10px;
-		border: 1px solid #56eeb468;
+		border: 1px solid var(--hud-border);
 		border-radius: 12px;
-		background: #133932;
+		background: var(--palette-ember);
 	}
 	.celebrating .badge {
-		box-shadow: 0 0 18px #ffbc3890;
+		box-shadow: 0 0 18px color-mix(in oklab, var(--palette-mist) 60%, transparent);
 	}
 	.compact {
 		--intro: 0.1s;
@@ -434,8 +444,8 @@
 			width: 5px;
 			height: 5px;
 			border-radius: 50%;
-			background: var(--mint);
-			box-shadow: 0 0 7px var(--mint);
+			background: var(--xp);
+			box-shadow: 0 0 7px var(--xp);
 			animation: absorb 0.26s calc(var(--wait) + var(--i) * 0.02s) both;
 		}
 		.full {
@@ -447,7 +457,7 @@
 			position: absolute;
 			width: 12px;
 			height: 12px;
-			background: white;
+			background: var(--dusk-50);
 			clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
 			opacity: 0;
 		}
@@ -471,14 +481,14 @@
 			width: 5px;
 			height: 9px;
 			border-radius: 2px;
-			background: var(--gold);
+			background: var(--palette-mist);
 			animation: burst 1s var(--delay) both;
 		}
 		.confetti i:nth-child(3n) {
-			background: var(--mint);
+			background: var(--xp);
 		}
 		.confetti i:nth-child(3n + 1) {
-			background: #ff9172;
+			background: var(--palette-lilac);
 		}
 	}
 	@keyframes enter {
@@ -522,7 +532,7 @@
 	}
 	@keyframes glow {
 		35% {
-			box-shadow: 0 0 20px #52ffb7b0;
+			box-shadow: 0 0 20px color-mix(in oklab, var(--palette-clay) 70%, transparent);
 			filter: brightness(1.4);
 		}
 	}
