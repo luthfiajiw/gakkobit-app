@@ -25,10 +25,6 @@
 			/>
 		</g>
 		<path id="gecko-star" d="M0-12Q1-2 9 0Q1 2 0 12Q-1 2-9 0Q-1-2 0-12" />
-		<path
-			id="gecko-arm"
-			d="M133 198Q90 200 64 162L50 159A5 5 0 1 1 53 150L61 152L53 141A5 5 0 1 1 62 136L68 147L69 136A5 5 0 1 1 78 137L78 152Q94 173 133 173Z"
-		/>
 		<g id="gecko-eye">
 			<ellipse rx="13" ry="17" fill="#502710" />
 			<ellipse cy="-3" rx="11" ry="13" fill="#321b19" />
@@ -66,8 +62,6 @@
 				/>
 				<path d="M220 204l9 7m-23 3 6 10" stroke="#d57916" stroke-width="6" />
 			</g>
-			<g class="wave"><use href="#gecko-arm" /></g>
-			<g transform="translate(320) scale(-1 1)"><use href="#gecko-arm" class="wave" /></g>
 			<path d="M130 151Q91 233 159 235Q229 233 190 151Z" />
 			<ellipse cx="160" cy="200" rx="29" ry="31" fill="url(#gecko-cream)" stroke="none" />
 			<path
@@ -113,15 +107,24 @@
 					<path class="smile" d="M100 113Q114 91 128 112M192 112Q206 91 220 113" stroke-width="7" />
 					<path d="M151 123l2 2m14 0 2-2M122 135C132 146 146 142 160 142S188 146 198 135" />
 				</g>
-				<g transform="rotate(12 160 64)" fill="url(#gecko-metal)" stroke-width="2.5">
-					<path d="M135 70L123 36L148 49L160 23L173 49L197 36L186 70Z" />
-					<circle cx="123" cy="36" r="4" />
-					<circle cx="160" cy="23" r="5" />
-					<circle cx="197" cy="36" r="4" />
-					<rect x="132" y="65" width="57" height="10" rx="5" />
-					<path d="M160 44L167 53L160 62L153 53Z" fill="#ff764a" />
-					<use href="#gecko-star" x="186" y="61" fill="white" stroke="none" />
-				</g>
+			</g>
+			<g class="hand-on-hip">
+				<path
+					d="M190 172Q196 166 204 168C219 171 234 181 225 192L207 203L198 189L208 184L198 182"
+				/>
+				<path
+					d="M212 198Q208 208 202 205Q198 211 192 206C184 207 183 199 188 192L187 193C181 196 178 189 185 184Q195 177 204 186L209 190"
+				/>
+				<path d="M192 206l1-6m9 5 1-5" stroke-width="2.5" />
+				<path d="M207 174l6 3" stroke="#fff7aa" />
+			</g>
+			<g class="thumbs-up">
+				<path d="M125 179Q115 173 95 169L77 185C84 208 115 212 126 195" />
+				<path
+					d="M59 180C53 176 52 158 58 151C65 143 68 138 69 126C70 116 82 117 84 128Q86 136 82 146L96 146C106 146 107 157 100 160C107 164 104 172 98 173C103 179 98 186 91 186L76 186Q66 186 59 180Z"
+				/>
+				<path d="M100 160H89M98 173H88" stroke-width="3" />
+				<path d="M76 126l-1 6m-9 22q-5 4-5 10" stroke="#fff7aa" fill="none" />
 			</g>
 		</g>
 	</g>
@@ -160,8 +163,8 @@
 			transform-origin: 188px 218px;
 			animation: sway 2s 1.2s ease-in-out infinite alternate;
 		}
-		.wave {
-			transform-origin: 76px 157px;
+		.thumbs-up {
+			transform-origin: 123px 187px;
 			animation: sway 0.85s 1.2s ease-in-out infinite alternate;
 		}
 	}
