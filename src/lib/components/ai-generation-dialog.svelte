@@ -17,6 +17,7 @@
 		triggerLabel = 'Buat dengan AI',
 		description = 'Periksa bahasa Jepang, level, dan jawaban sebelum menggunakan hasil. Materi sumber diproses oleh penyedia AI; jangan masukkan data pribadi siswa.',
 		feature,
+		aiJobId,
 		disabled = false,
 		single = false,
 		fields,
@@ -33,6 +34,7 @@
 		triggerLabel?: string;
 		description?: string;
 		feature?: GenerationFeature;
+		aiJobId?: string | null;
 		disabled?: boolean;
 		single?: boolean;
 		fields: Snippet;
@@ -84,7 +86,7 @@
 	onDestroy(() => controller?.abort());
 	onMount(() => {
 		const query = new URL(window.location.href).searchParams;
-		const id = query.get('ai_job');
+		const id = aiJobId === undefined ? query.get('ai_job') : aiJobId;
 		if (feature && id) {
 			open = true;
 			void loadJob(id, feature);

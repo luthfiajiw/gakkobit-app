@@ -1,19 +1,26 @@
 import { renderComponent } from '@tanstack/svelte-table';
-import StatusBadge from '$lib/components/content-status-badge.svelte';
 import { DataTableColumnHeader, type DataTableColumnDef } from '$lib/components/data-table';
 import type { QuestionAdminRecord } from '$features/question/domain/entities/question-admin.entity';
 import QuestionAdminSetsCells from './question-admin-sets-cells.svelte';
 
-export function createQuestionAdminSetsColumns(
-	onDelete: (set: QuestionAdminRecord) => void
-): DataTableColumnDef<QuestionAdminRecord>[] {
+export function createQuestionAdminSetsColumns({
+	onEdit,
+	onDelete,
+	onHistory,
+	readOnly
+}: {
+	onEdit: (set: QuestionAdminRecord) => void;
+	onDelete: (set: QuestionAdminRecord) => void;
+	onHistory: (set: QuestionAdminRecord) => void;
+	readOnly: boolean;
+}): DataTableColumnDef<QuestionAdminRecord>[] {
 	return [
 		{
 			accessorKey: 'title',
 			header: ({ column }) =>
 				renderComponent(DataTableColumnHeader, { column, title: 'Question Set' }),
 			cell: ({ row }) =>
-				renderComponent(QuestionAdminSetsCells, { cell: 'title', row: row.original })
+				renderComponent(QuestionAdminSetsCells, { cell: 'title', row: row.original, onEdit })
 		},
 		{
 			accessorKey: 'skill',
@@ -24,7 +31,8 @@ export function createQuestionAdminSetsColumns(
 		{
 			id: 'status',
 			header: 'Status',
-			cell: ({ row }) => renderComponent(StatusBadge, { item: row.original, class: 'text-sm' }),
+			cell: ({ row }) =>
+				renderComponent(QuestionAdminSetsCells, { cell: 'status', row: row.original }),
 			enableSorting: false
 		},
 		{
@@ -40,7 +48,10 @@ export function createQuestionAdminSetsColumns(
 				renderComponent(QuestionAdminSetsCells, {
 					cell: 'actions',
 					row: row.original,
-					onDelete
+					onEdit,
+					onDelete,
+					onHistory,
+					readOnly
 				}),
 			enableSorting: false
 		}

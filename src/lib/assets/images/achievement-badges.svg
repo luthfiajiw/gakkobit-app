@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gold" x1=".2" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff3a7"/><stop offset=".48" stop-color="#ffce52"/><stop offset="1" stop-color="#ec872a"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".3" y1="0" x2=".55" y2="1">
+      <stop stop-color="#ff9471"/><stop offset=".48" stop-color="#f45442"/><stop offset="1" stop-color="#b32838"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".35" y2="1">
+      <stop stop-color="#a7e7f6"/><stop offset=".5" stop-color="#60b1e2"/><stop offset="1" stop-color="#3a67b7"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".35" y2="1">
+      <stop stop-color="#bff4c7"/><stop offset=".48" stop-color="#6ad0b3"/><stop offset="1" stop-color="#238c8d"/>
+    </linearGradient>
+    <linearGradient id="petals" x2=".4" y2="1">
+      <stop stop-color="#fff1e6"/><stop offset=".55" stop-color="#ffb6c6"/><stop offset="1" stop-color="#ed638c"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".3" y2="1">
+      <stop stop-color="#7184a1"/><stop offset="1" stop-color="#293551"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fffef5"/><stop offset="1" stop-color="#ffe6b5"/>
+    </linearGradient>
+    <path id="twinkle" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9Z" fill="#ffce52" stroke="#ce762b" stroke-width="1.6"/>
+    <path id="star" d="M0-17 5-6 17-5 8 4 11 16 0 10-11 16-8 4-17-5-5-6Z" fill="url(#gold)"/>
+    <path id="petal" d="M0 1C-10-3-12-16-4-18L0-14 4-18C12-16 10-3 0 1Z"/>
+    <g id="bloom" fill="url(#petals)" stroke="none">
+      <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle r="4.5" fill="#ffcc4c"/>
+    </g>
+    <g id="daruma">
+      <path fill="url(#red)" d="M50 9C25 9 16 25 12 52 7 80 23 91 50 91s43-11 38-39C84 25 75 9 50 9Z"/>
+      <path fill="url(#paper)" d="M50 20C28 20 21 30 21 42c0 10 9 16 29 16s29-6 29-16c0-12-7-22-29-22Z"/>
+      <path d="M29 32q6-4 14 0m14 0q8-4 14 0M31 49q8-5 14-2m10 0q6-3 14 2"/>
+      <path stroke-width="6" d="M36 39v1m28-1v1"/>
+      <path stroke="#ffd264" stroke-width="4" d="m22 64 4 10m4-10 3 12m45-12-4 10m-4-10-3 12"/>
+      <path stroke="#ffb69c" d="M22 23q4-6 11-7"/>
+      <use href="#star" transform="translate(50 73) scale(.72)"/>
+      <use href="#twinkle" x="86" y="16"/>
+    </g>
+    <g id="coins">
+      <rect x="9" y="62" width="48" height="22" rx="8" fill="#e58a2e"/>
+      <path d="M10 73h46m-37 2v6m9-6v6" stroke-width="2.5"/>
+      <ellipse cx="33" cy="63" rx="24" ry="8" fill="url(#gold)"/>
+      <circle cx="57" cy="47" r="35" fill="#dd7728"/>
+      <circle cx="55" cy="43" r="34" fill="url(#gold)"/>
+      <circle cx="55" cy="43" r="25" fill="#ee952c" stroke="#fff0a0"/>
+      <path d="M38 37l9 13m0-13-9 13m19 0V35h7a5 5 0 0 1 0 10h-7" stroke="#813826" stroke-width="4.5"/>
+      <path stroke="#fffada" stroke-width="4" d="M30 30q4-10 16-14"/>
+      <use href="#twinkle" x="14" y="29"/><use href="#twinkle" x="84" y="82"/>
+    </g>
+    <g id="torii">
+      <circle cx="50" cy="53" r="37" fill="#d8f2f4" stroke="none"/>
+      <circle cx="62" cy="65" r="15" fill="#ff9574" stroke="none"/>
+      <path fill="url(#blue)" stroke="none" d="M9 80 41 51l5 1 33 28Z"/>
+      <path fill="#fffaf1" stroke="none" d="m27 64 14-13 5 1 14 12-11-4 1 6-7-6-9 7 3-7Z"/>
+      <path d="M11 85h78m-57 7h37" stroke="#5198a2"/>
+      <path fill="url(#red)" d="M23 23h11l-3 61H19Zm54 0H66l3 61h12Z"/>
+      <path fill="#36435b" d="M18 73h14v11H18zm50 0h14v11H68Z"/>
+      <path fill="#f45338" d="M12 37h76v9H12Zm0-19q38 11 76 0l-3 10q-35 9-70 0Z"/>
+      <path fill="url(#ink)" d="M5 9q45 13 90 0l-4 11q-41 13-82 0Z"/>
+      <rect x="43" y="24" width="14" height="19" rx="2" fill="url(#gold)"/>
+      <path d="M50 30v7" stroke="#ab462b"/>
+      <use href="#bloom" transform="translate(84 65) scale(.58)"/>
+      <use href="#bloom" transform="translate(12 59) scale(.42)"/>
+    </g>
+    <g id="fox">
+      <path fill="url(#red)" d="M13 49Q4 23 12 8q19 4 29 18h18Q69 12 88 8q8 15-1 41Z"/>
+      <path fill="#853345" stroke="none" d="m17 36-1-19 17 13Zm66 0 1-19-17 13Z"/>
+      <path fill="url(#paper)" d="M9 51Q17 23 50 23t41 28Q84 71 66 80L54 91q-4 3-8 0L34 80Q16 71 9 51Z"/>
+      <path fill="#ed4c42" stroke="none" d="M14 49q11-19 24-16L27 47l-4-6Zm72 0Q75 30 62 33l11 14 4-6ZM43 36l7-9 7 9-7 12Z"/>
+      <path fill="#4b2c35" d="M22 50q11-1 19 10-12 0-19-10Zm56 0Q67 49 59 60q12 0 19-10Z"/>
+      <path d="M46 72h8l-4 4Z" fill="#543443"/>
+      <path stroke="#e74a42" d="M23 61l10 4m-3 5 7 2m40-11-10 4m3 5-7 2"/>
+      <path stroke="#e79c28" d="M50 52v5"/>
+    </g>
+    <g id="brush">
+      <path d="M14 70Q6 43 25 21q19-17 45-4M25 81q21 15 45 2 13-7 17-20" stroke="#ef674d" stroke-width="9"/>
+      <path fill="url(#ink)" d="M24 66q6-17 22-15l7 8Q49 81 9 89q10-8 15-23Z"/>
+      <path stroke="#b0cae0" d="M31 66q3-6 10-9"/>
+      <path fill="url(#gold)" d="m41 49 38-40q7-6 12 0t-1 12L54 61Z"/>
+      <path stroke="#fff5c5" d="m58 36 25-25"/>
+      <path fill="url(#red)" d="m36 53 12-13 13 13-11 14Z"/>
+      <path d="m43 47 12 12" stroke="#ffcd51"/>
+      <use href="#twinkle" x="32" y="32"/>
+      <circle cx="86" cy="44" r="4" fill="#45334a" stroke="none"/>
+    </g>
+    <g id="scroll">
+      <g transform="rotate(10 50 50)">
+        <path fill="url(#paper)" d="M18 18h59v53q0 12-11 12H18Z"/>
+        <path fill="url(#red)" d="M14 12h61q9 0 9 13H14Z"/>
+        <ellipse cx="14" cy="18.5" rx="5" ry="6.5" fill="url(#gold)"/>
+        <path fill="url(#red)" d="M17 83q-7-2-7-12h52q-1 10 7 12Z"/>
+        <path d="M30 37h33M30 47h23M30 57h13" stroke="#866454"/>
+      </g>
+      <path fill="#d83e3b" d="m62 69-3 24 11-7 10 6-2-21Z"/>
+      <circle cx="70" cy="63" r="18" fill="url(#gold)"/>
+      <path d="m62 63 5 5 11-12" stroke-width="4.5"/>
+      <use href="#twinkle" x="12" y="43"/>
+    </g>
+    <g id="cherry">
+      <path fill="url(#jade)" d="M49 83Q23 96 9 68q29-9 40 15Zm2 0q26 13 40-15-29-9-40 15Z"/>
+      <path stroke="#276756" d="m24 76 21 6m31-6-20 6"/>
+      <g transform="translate(50 47) scale(2.16)" stroke-width="1.5" fill="url(#petals)">
+        <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+        <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      </g>
+      <circle cx="50" cy="47" r="16" fill="url(#gold)"/>
+      <path stroke-width="4" d="m42 47 6 6 10-12"/>
+      <use href="#twinkle" x="80" y="14"/>
+    </g>
+    <g id="headphones">
+      <path fill="url(#ink)" d="M10 58V47a40 40 0 0 1 80 0v11H79V47a29 29 0 0 0-58 0v11Z"/>
+      <path d="M19 32q6-16 27-20" stroke="#b0cae0"/>
+      <rect x="6" y="45" width="24" height="34" rx="11" fill="url(#blue)"/>
+      <rect x="70" y="45" width="24" height="34" rx="11" fill="url(#blue)"/>
+      <rect x="20" y="41" width="12" height="42" rx="6" fill="url(#ink)"/>
+      <rect x="68" y="41" width="12" height="42" rx="6" fill="url(#ink)"/>
+      <path stroke="#24a798" stroke-width="5" d="M40 55v12m10-23v33m10-27v19"/>
+      <use href="#twinkle" x="50" y="31"/>
+    </g>
+    <g id="book">
+      <path fill="url(#jade)" d="M6 24h88v58q-27-6-44 5-17-11-44-5Z"/>
+      <path fill="url(#paper)" d="M12 14q22-2 38 8 16-10 38-8v58q-24-2-38 8-14-10-38-8Z"/>
+      <path d="M50 22v56M21 48l19 4m-19 6 19 4m20-21 18-4m-18 14 18-4m-18 14 18-4" stroke="#997358" stroke-width="3"/>
+      <path fill="url(#red)" d="M61 18v18l7-5 7 3V15Z"/>
+      <use href="#bloom" transform="translate(31 33) scale(.64)"/>
+      <use href="#twinkle" x="88" y="13"/>
+    </g>
+    <g id="microphone">
+      <path d="M50 72v13m-16 3h32M22 45a28 28 0 0 0 56 0" stroke-width="6"/>
+      <rect x="31" y="8" width="38" height="54" rx="19" fill="url(#red)"/>
+      <path d="M34 28h9m-9 9h9m14-9h9m-9 9h9"/>
+      <path d="M40 19q5-6 12-6" stroke="#ffd6bc"/>
+      <path d="M35 47h30" stroke="#ffcd51"/>
+      <use href="#twinkle" x="83" y="25"/><use href="#twinkle" transform="translate(16 34) scale(.7)"/>
+    </g>
+    <g id="pencil">
+      <rect x="12" y="14" width="62" height="74" rx="8" fill="url(#jade)"/>
+      <rect x="19" y="21" width="48" height="60" rx="4" fill="url(#paper)"/>
+      <rect x="30" y="8" width="27" height="18" rx="5" fill="url(#gold)"/>
+      <path d="m26 40 4 4 7-9m-11 21 4 4 7-9" stroke="#25856f" stroke-width="3.5"/>
+      <path d="M44 41h12M44 57h9M27 71h18" stroke="#a78569"/>
+      <path fill="url(#gold)" d="m47 82 6-19 29-34q4-4 10 1t2 10L64 75Z"/>
+      <path fill="#fff0cc" d="m47 82 6-19 11 12Z"/>
+      <path d="m77 35 11 11"/>
+      <use href="#twinkle" x="86" y="13"/>
+    </g>
+    <g id="target">
+      <circle cx="45" cy="55" r="38" fill="url(#red)"/>
+      <circle cx="45" cy="55" r="28" fill="#fff9e5"/>
+      <circle cx="45" cy="55" r="17" fill="url(#red)"/>
+      <circle cx="45" cy="55" r="6" fill="url(#gold)" stroke="none"/>
+      <path d="M45 55 83 17" stroke-width="6"/>
+      <path d="M67 33V20L82 5v13h13L80 33Z" fill="url(#jade)"/>
+      <path d="M66 34 83 17"/>
+      <use href="#twinkle" x="14" y="14"/>
+    </g>
+    <g id="sprout">
+      <path fill="url(#jade)" d="M48 51Q12 51 10 17q36-3 38 34Zm3-9Q53 8 90 9 89 43 51 42Z"/>
+      <path d="M50 72V44L74 23M49 53 25 31" stroke="#295846" stroke-width="4"/>
+      <path fill="url(#gold)" d="M12 76q2-12 16-11 4-10 16-9 11-8 21 4 13-2 17 12 12 0 9 14H8q-2-7 4-10Z"/>
+      <path d="M25 76q4-6 11-5m21-3q7-2 11 4" stroke="#bd692b"/>
+      <use href="#twinkle" x="47" y="14"/><use href="#twinkle" transform="translate(84 51) scale(.75)"/>
+    </g>
+    <g id="cards">
+      <rect x="14" y="12" width="55" height="68" rx="7" fill="url(#blue)" transform="rotate(-13 41 46)"/>
+      <g transform="rotate(10 60 55)">
+        <rect x="31" y="20" width="55" height="68" rx="7" fill="url(#paper)"/>
+        <path d="M43 31h15M60 77h14" stroke="#c69462"/>
+        <circle cx="59" cy="54" r="17" fill="url(#jade)"/>
+        <path d="m51 53 6 6 10-11" stroke-width="4"/>
+      </g>
+      <use href="#twinkle" x="81" y="13"/>
+    </g>
+    <g id="perfect">
+      <path fill="url(#paper)" d="M14 80 23 7l52 6 12 15-9 60Z"/>
+      <path fill="#e7ad68" d="m75 13-2 14 14 1Z"/>
+      <path d="m27 67 40 5m-41 4 24 3" stroke="#cf9c75"/>
+      <g transform="rotate(7 50 45)" stroke="#ce3738" stroke-width="4">
+        <ellipse cx="49" cy="44" rx="27" ry="19"/>
+        <path d="m29 40 5-4v16m7-11a4 5 0 0 1 8 0v6a4 5 0 0 1-8 0Zm15 0a4 5 0 0 1 8 0v6a4 5 0 0 1-8 0Z"/>
+      </g>
+      <use href="#bloom" transform="translate(74 76) scale(.92)"/>
+      <use href="#twinkle" x="11" y="22"/>
+    </g>
+    <g id="graduate">
+      <path fill="url(#ink)" d="M20 41v26q30 21 60 0V41Z"/>
+      <path d="M22 61q26 16 56 0" stroke="#ffcd55"/>
+      <path fill="url(#ink)" d="M4 35 50 12l46 23-46 22Z"/>
+      <path d="M17 34 49 18" stroke="#b9d5e4"/>
+      <path d="M50 35 84 48v21" stroke="#f8b33d" stroke-width="4"/>
+      <ellipse cx="50" cy="35" rx="7" ry="4" fill="url(#gold)"/>
+      <path fill="url(#gold)" d="M77 87q1-19 7-19t7 19Z"/>
+      <circle cx="84" cy="67" r="5" fill="url(#red)"/>
+      <use href="#twinkle" x="13" y="15"/>
+    </g>
+    <g id="flag">
+      <path d="M22 13v74" stroke-width="7"/>
+      <path fill="url(#red)" d="M25 18C47 4 66 35 90 17v43C68 77 49 48 25 61Z"/>
+      <path d="M31 22q8-4 19 1" stroke="#ffc6a3"/>
+      <use href="#star" transform="translate(56 40) scale(.82)"/>
+      <circle cx="22" cy="11" r="6" fill="url(#gold)"/>
+      <path fill="url(#jade)" d="M7 90q3-16 17-10 10-11 22 2 10-1 12 8Z"/>
+      <use href="#twinkle" x="75" y="80"/>
+    </g>
+    <g id="medal">
+      <path fill="url(#red)" d="M10 8h27l27 40H37Zm80 0H63L36 48h27Z"/>
+      <path stroke="#ffdb78" d="m23 10 17 26m37-26L60 36"/>
+      <rect x="35" y="33" width="30" height="13" rx="5" fill="url(#gold)"/>
+      <circle cx="50" cy="64" r="29" fill="url(#gold)"/>
+      <circle cx="50" cy="64" r="21" fill="#ffec9f" stroke="#da8b2c"/>
+      <use href="#star" transform="translate(50 63) scale(.91)"/>
+      <use href="#twinkle" x="13" y="51"/><use href="#twinkle" x="87" y="67"/>
+    </g>
+    <g id="kabuto">
+      <path fill="url(#ink)" d="M17 57Q18 17 50 17t33 40Z"/>
+      <path fill="url(#red)" d="m18 52-9 18h5L6 84l26-4 8-25m42-3 9 18h-5l8 14-26-4-8-25"/>
+      <path fill="url(#ink)" d="M25 54h50l-7 26-18 12-18-12Z"/>
+      <path fill="#ffcf52" stroke="none" d="m31 60 14 6-4 4-8-2Zm38 0-14 6 4 4 8-2Z"/>
+      <path d="M44 80h12" stroke="#db7660"/>
+      <path fill="url(#gold)" d="M50 50Q17 43 10 9q18 20 36 21l4 9 4-9Q72 29 90 9 83 43 50 50Z"/>
+      <path fill="url(#red)" d="M15 48q35-9 70 0l4 10q-39-8-78 0Z"/>
+      <circle cx="50" cy="46" r="10" fill="url(#gold)"/>
+      <use href="#bloom" transform="translate(50 46) scale(.4)"/>
+    </g>
+    <g id="crest">
+      <path fill="url(#red)" d="m31 65-9 28 14-5 7 7 9-22 8 22 7-7 13 5-11-31Z"/>
+      <path fill="url(#gold)" d="M50 5Q69 17 86 15v29q0 24-36 40Q14 68 14 44V15Q31 17 50 5Z"/>
+      <path fill="currentColor" stroke-width="2.5" d="M50 14q14 8 28 8v22q0 19-28 32-28-13-28-32V22q14 0 28-8Z"/>
+      <path d="M27 28q18-3 23-8" opacity=".5" stroke="#fff"/>
+      <path d="M34 55V35l13 20V35" stroke-width="5" stroke="#fff9e4"/>
+      <use href="#twinkle" x="86" y="14"/>
+    </g>
+    <g id="n5" color="#208978"><use href="#crest"/><path stroke="#fff9e4" stroke-width="5" d="M65 35H55v9h6a5.5 5.5 0 0 1 0 11h-7"/></g>
+    <g id="n4" color="#2d7cb0"><use href="#crest"/><path stroke="#fff9e4" stroke-width="5" d="M63 55V35L53 49h14"/></g>
+    <g id="n3" color="#7954ad"><use href="#crest"/><path stroke="#fff9e4" stroke-width="5" d="M54 35h6a5 5 0 0 1 0 10h-3 3a5 5 0 0 1 0 10h-6"/></g>
+    <g id="n2" color="#bd4051"><use href="#crest"/><path stroke="#fff9e4" stroke-width="5" d="M54 40a5.5 5.5 0 0 1 11 0q0 3-4 7l-7 8h12"/></g>
+    <g id="n1" color="#303752"><use href="#crest"/><path stroke="#fff9e4" stroke-width="5" d="m55 40 6-5v20m-5 0h10"/></g>
+  </defs>
+</svg>

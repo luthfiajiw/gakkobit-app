@@ -2,15 +2,17 @@
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { learningPathRepository } from '$dependencies/belajar.dependency';
 	import type { PathNode } from '$features/belajar/domain/entities/belajar-path.entity';
-	import { labels, pathActivities } from '$features/belajar/presentation/models/belajar-path.model';
+	import { pathActivities } from '$features/belajar/presentation/models/belajar-path.model';
 	import type { AttemptResult } from '$features/question/domain/entities/question.entity';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { cn } from '$lib/utils.js';
 	import { CircleExclamationPoint as CircleAlertIcon, TrophyIcon } from '@lucide/svelte';
+	import UnlockDialog from './question-unlock-dialog.svelte';
 
 	interface Props {
 		result: AttemptResult;
@@ -23,7 +25,8 @@
 	let { result, assessmentLabel, backHref, courseId, lockedPractice = [] }: Props = $props();
 	let correctAnswerCount = $derived(result.answers.filter((answer) => answer.is_correct).length);
 	let unlocked = $state<PathNode[]>([]);
-	let dialog: HTMLDialogElement;
+	let ready = $state(false);
+
 	$effect(() => {
 		if (
 			!courseId ||
@@ -32,6 +35,7 @@
 		)
 			return;
 		const ids = new Set(lockedPractice.map((practice) => practice.id));
+		const timer = window.setTimeout(() => (ready = true), 1500);
 		let current = true;
 		void learningPathRepository
 			.path(courseId)
@@ -44,10 +48,8 @@
 			.catch(() => null);
 		return () => {
 			current = false;
+			clearTimeout(timer);
 		};
-	});
-	$effect(() => {
-		if (unlocked.length && !dialog.open) dialog.showModal();
 	});
 </script>
 
@@ -110,38 +112,14 @@
 		<Button type="button" onclick={() => goto(resolve(backHref as Pathname))} class="mt-6">
 			Kembali ke materi
 		</Button>
-		{#if unlocked.length}<Button class="mt-3" variant="outline" onclick={() => dialog.showModal()}>
-				Lihat latihan yang terbuka
-			</Button>{/if}
+		{#if ready && courseId && unlocked.length}
+			<UnlockDialog
+				{courseId}
+				{unlocked}
+				moduleCompleted={result.module_status === 'completed'}
+				user={page.data.user.id}
+				celebrate={page.data.celebrate}
+			/>
+		{/if}
 	</div>
 </Card.Root>
-
-<dialog
-	bind:this={dialog}
-	aria-labelledby="assessment-unlocks-title"
-	class="m-auto max-h-[90vh] w-[min(92vw,26rem)] space-y-3 rounded-2xl border bg-background p-5 text-foreground backdrop:bg-black/45"
->
-	<h3 id="assessment-unlocks-title" class="font-bold">
-		{result.module_status === 'completed' ? 'Modul selesai!' : 'Materi selesai!'}
-		{unlocked.length} latihan baru terbuka
-	</h3>
-	<ul class="grid gap-2">
-		{#each unlocked as node (node.id)}
-			<li>
-				<Button
-					class="h-auto w-full justify-start whitespace-normal"
-					variant="outline"
-					href={resolve(`/belajar?course=${courseId}&latihan=${node.id}` as Pathname)}
-				>
-					{labels[node.type]} · {node.title}
-				</Button>
-			</li>
-		{/each}
-	</ul>
-	<div class="flex flex-wrap gap-2">
-		<Button variant="outline" href={resolve(`/belajar?course=${courseId}` as Pathname)}>
-			Buka Jalur Belajar
-		</Button>
-		<Button onclick={() => dialog.close()}>Kembali ke hasil</Button>
-	</div>
-</dialog>

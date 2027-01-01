@@ -57,6 +57,29 @@ describe('question administrative workflows', () => {
 		expect(repo.getAdminTemplates).not.toHaveBeenCalled();
 		expect(repo.getAdminTemplate).toHaveBeenCalledExactlyOnceWith('kana');
 	});
+	it.each([
+		{ snapshot: true, historical: false },
+		{ snapshot: false, historical: true }
+	])('uses recorded kana for read-only sets ($snapshot, $historical)', async ({ snapshot, historical }) => {
+		const repo = fixture();
+		repo.getAdminContent.mockResolvedValue({
+			data: {
+				id: 'set',
+				is_historical: historical,
+				skill: 'writing',
+				questions: [{ stroke_template_id: 'published-kana' }]
+			},
+			draft: { skill: 'writing', questions: [{ stroke_template_id: 'draft-kana' }] }
+		});
+		repo.getAdminTemplate.mockImplementation(async (id) => ({ id }));
+		const data = await new GetQuestionAdminEditorUseCase(repo, { getTitle: vi.fn() }).exec(
+			'set',
+			null,
+			{ snapshot }
+		);
+		expect(data.templates).toEqual([{ id: 'published-kana' }]);
+		expect(repo.getAdminTemplate).toHaveBeenCalledExactlyOnceWith('published-kana');
+	});
 	it('creates drafts and rejects missing payloads', async () => {
 		const repo = fixture();
 		const usecase = new ManageQuestionAdminContentUseCase(repo);

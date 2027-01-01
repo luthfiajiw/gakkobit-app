@@ -1,3 +1,4 @@
+import type { PaginationQueryOptions } from '$lib/models/pagination.model';
 import type { QuestionKanaTemplateMetadata } from './question-kana-template.entity';
 export type QuestionAdminRecord = {
 	id: string;
@@ -14,8 +15,21 @@ export type QuestionAdminRecord = {
 	kind?: string;
 	skill?: string | null;
 	version?: number;
+	lineage_id?: string;
+	has_draft?: boolean;
+	has_attempts?: boolean;
+	is_historical?: boolean;
 	module_count?: number;
 	lesson_count?: number;
+};
+
+export type QuestionAdminListQueryOptions = PaginationQueryOptions & {
+	skill?: string;
+	kind?: string;
+	status?: string;
+	lesson_id?: string;
+	module_id?: string;
+	lineage_id?: string;
 };
 export type QuestionAdminContentRecord = Record<string, unknown>;
 export type QuestionAdminContentDetail = {

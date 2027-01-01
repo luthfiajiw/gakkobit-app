@@ -1,6 +1,6 @@
 // Browser regression test with an isolated API fixture; never connects to the real database.
 import assert from 'node:assert/strict';
-import { createCipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { testCourseReorder } from './admin-course-reorder.mjs';
-import {createAdminPracticeFixture,testAdminPractice} from './learning-path.mjs';
+import { createAdminPracticeFixture, testAdminPractice } from './learning-path.mjs';
 import {
 	closeLessonEditor,
 	lessonHTMLValue,
@@ -19,6 +19,7 @@ import {
 import { createKanaTemplateFixture, testKanaTemplates } from './admin-kana-templates.mjs';
 import { testKotoba, createKotobaFixture } from './admin-kotoba.mjs';
 import { createAIFixture, testAIGeneration } from './admin-ai-generation.mjs';
+import { testQuestionSets } from './admin-question-sets.mjs';
 
 const course = {
 	id: '11111111-1111-4111-8111-111111111111',
@@ -80,6 +81,7 @@ const lessons = ['Baris A (あ)', 'Baris KA (か)'].map((title, index) => ({
 const adminPractice = createAdminPracticeFixture(course, modules[0]);
 const set = {
 	id: '44444444-4444-4444-8444-444444444444',
+	lineage_id: '44444444-4444-4444-8444-444444444444',
 	title: 'Membaca Hiragana',
 	kind: 'practice',
 	skill: 'reading',
@@ -89,6 +91,31 @@ const set = {
 	version: 1,
 	is_published: false,
 	questions: []
+};
+const otherPractice = {
+	...set,
+	id: '52345678-1234-4234-8234-123456789001',
+	lineage_id: '52345678-1234-4234-8234-123456789001',
+	title: 'Latihan lesson lain',
+	lesson_id: lessons[1].id
+};
+const exam = {
+	...set,
+	id: '52345678-1234-4234-8234-123456789002',
+	lineage_id: '52345678-1234-4234-8234-123456789002',
+	title: 'Ujian Membaca Hiragana',
+	kind: 'final_exam',
+	module_id: modules[0].id,
+	lesson_id: null,
+	is_published: true,
+	has_attempts: true
+};
+const archivedSet = {
+	...set,
+	id: '52345678-1234-4234-8234-123456789003',
+	lineage_id: '52345678-1234-4234-8234-123456789003',
+	title: 'Latihan arsip',
+	archived_at: '2026-08-01T00:00:00Z'
 };
 const secret = randomBytes(32).toString('hex');
 const port = Number(process.env.ADMIN_SMOKE_PORT ?? 4179);
@@ -122,7 +149,10 @@ let failNextMutation = false;
 const kanaFixture = createKanaTemplateFixture();
 const kotobaFixture = createKotobaFixture(mutations);
 const aiFixture = createAIFixture();
-const contentCollections = { courses: [course], modules, lessons, 'question-sets': [set] };
+const questionSets = [set, otherPractice, exam, archivedSet];
+const contentCollections = { courses: [course], modules, lessons, 'question-sets': questionSets };
+const isHistorical = (set) =>
+	questionSets.some((next) => next.lineage_id === set.lineage_id && next.version > set.version);
 function paginate(items, url) {
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
 	const limit = Math.max(1, Number(url.searchParams.get('limit')) || 10);
@@ -148,7 +178,11 @@ const api = createServer(async (request, response) => {
 	if (request.headers.cookie) transportViolations.push('App cookie reached upstream');
 	backendRequests.push(url.pathname + url.search);
 	allBackendRequests.push(url.pathname + url.search);
-	if (process.argv.includes('--learning-path-only') && await adminPractice.handle(request, response, url)) return;
+	if (
+		process.argv.includes('--learning-path-only') &&
+		(await adminPractice.handle(request, response, url))
+	)
+		return;
 	await new Promise((resolve) => setTimeout(resolve, 150));
 	if (await aiFixture(request, response, url)) return;
 	if (/^\/api\/v1\/(admin\/)?kotoba\//.test(url.pathname)) {
@@ -164,6 +198,7 @@ const api = createServer(async (request, response) => {
 	);
 	const collection = contentRoute && contentCollections[contentRoute[1]];
 	const resource = collection?.find((item) => item.id === contentRoute[2]);
+	const questionSetRoute = contentRoute?.[1] === 'question-sets';
 	const preview = request.method === 'POST' && url.pathname === '/api/v1/admin/lessons/preview';
 	const reorder =
 		request.method === 'POST' &&
@@ -256,6 +291,57 @@ const api = createServer(async (request, response) => {
 			response.writeHead(204);
 			response.end();
 			return;
+		} else if (questionSetRoute) {
+			const action = contentRoute[3];
+			const { method } = request;
+			if (action === 'publish') {
+				const saved = drafts.get(resource.id);
+				if (resource.is_published && saved) {
+					resource.is_published = false;
+					result.id = randomUUID();
+					questionSets.push({
+						...resource,
+						...saved,
+						id: result.id,
+						version: resource.version + 1,
+						is_published: true,
+						has_attempts: false
+					});
+				} else {
+					Object.assign(resource, saved, { is_published: true });
+					result.id = resource.id;
+				}
+				drafts.delete(resource.id);
+			} else if (action === 'restore') {
+				resource.archived_at = null;
+			} else if (method === 'DELETE') {
+				if (questionSets.some((s) => s.lineage_id === resource.lineage_id && s.has_attempts)) {
+					response.writeHead(409, { 'Content-Type': 'application/json' });
+					response.end(
+						JSON.stringify({ error: 'Question set sudah memiliki riwayat attempt siswa.' })
+					);
+					return;
+				}
+				questionSets.splice(questionSets.indexOf(resource), 1);
+				drafts.delete(resource.id);
+			} else if (method === 'PATCH') {
+				if (!resource.is_published) {
+					resource.lesson_id = payload.lesson_id;
+					resource.module_id = payload.module_id;
+				}
+				drafts.set(resource.id, payload);
+			} else {
+				result.id = randomUUID();
+				questionSets.push({
+					...payload,
+					id: result.id,
+					lineage_id: result.id,
+					version: 1,
+					is_published: false,
+					questions: []
+				});
+				drafts.set(result.id, payload);
+			}
 		} else if (contentRoute[3] === 'publish') {
 			Object.assign(resource, drafts.get(resource.id) ?? {}, { is_published: true });
 			drafts.delete(resource.id);
@@ -302,7 +388,7 @@ const api = createServer(async (request, response) => {
 					delete summary.content;
 					return summary;
 				}),
-			question_sets: [set]
+			question_sets: questionSets
 		};
 	else if (url.pathname === '/api/v1/admin/levels') {
 		let levels = [...levelsList];
@@ -324,7 +410,10 @@ const api = createServer(async (request, response) => {
 	} else if (url.pathname === `/api/v1/admin/levels/${fixtureLevel.id}`) data = fixtureLevel;
 	else if (contentRoute && !contentRoute[3]) {
 		if (contentRoute[2]) {
-			data = resource;
+			data =
+				questionSetRoute && resource
+					? { ...resource, is_historical: isHistorical(resource) }
+					: resource;
 		} else {
 			let items = collection ? [...collection] : [];
 			if (contentRoute[1] === 'courses') {
@@ -348,7 +437,33 @@ const api = createServer(async (request, response) => {
 						(c) => c.title?.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q)
 					);
 				}
-			} else if (contentRoute[1] === 'question-sets') {
+			} else if (questionSetRoute) {
+				const lessonId = url.searchParams.get('lesson_id');
+				const moduleId = url.searchParams.get('module_id');
+				const lineage = url.searchParams.get('lineage_id');
+				if (lessonId) items = items.filter((q) => q.lesson_id === lessonId);
+				if (moduleId) items = items.filter((q) => q.module_id === moduleId);
+				if (lineage) {
+					items = items
+						.filter((q) => q.lineage_id === lineage && isHistorical(q))
+						.sort((a, b) => b.version - a.version);
+				} else if (lessonId || moduleId) {
+					items = items
+						.filter((q) => !isHistorical(q))
+						.map((q) => {
+							const draft = drafts.get(q.id);
+							const effective =
+								!q.is_published && draft
+									? {
+											title: draft.title,
+											skill: draft.skill,
+											order_index: draft.order_index
+										}
+									: {};
+							return { ...q, ...effective, has_draft: Boolean(draft) };
+						})
+						.sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+				}
 				const kind = url.searchParams.get('kind');
 				if (kind && kind !== 'all') {
 					items = items.filter((q) => q.kind === kind);
@@ -366,8 +481,8 @@ const api = createServer(async (request, response) => {
 				}
 				const search = url.searchParams.get('search');
 				if (search) {
-					const q = search.toLowerCase();
-					items = items.filter((q) => q.title?.toLowerCase().includes(q));
+					const query = search.toLowerCase();
+					items = items.filter((set) => set.title?.toLowerCase().includes(query));
 				}
 			} else {
 				const search = url.searchParams.get('search')?.toLowerCase();
@@ -559,8 +674,8 @@ smoke: try {
 		}
 	]);
 	page = await context.newPage();
-	page.setDefaultTimeout(60000);
-	page.on('pageerror', (error) => errors.push(error.message));
+	page.setDefaultTimeout(Number(process.env.ADMIN_SMOKE_STEP_TIMEOUT ?? 60000));
+	page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
 	page.on('request', (request) => {
 		const url = new URL(request.url());
 		if (url.port === String(apiPort) && url.pathname.startsWith('/api/'))
@@ -590,10 +705,48 @@ smoke: try {
 		break smoke;
 	}
 	await mkdir(screenshotDir, { recursive: true });
+	const runKanaTemplates = () =>
+		testKanaTemplates({
+			page,
+			origin,
+			screenshotDir,
+			fixture: kanaFixture,
+			navigate: clickAdminNavigation,
+			lessonID: lessons[0].id
+		});
+	if (process.argv.includes('--kana-only')) {
+		await runKanaTemplates();
+		assert.deepEqual(errors, []);
+		assert.deepEqual(transportViolations, []);
+		break smoke;
+	}
+	const runQuestionSets = () =>
+		testQuestionSets({
+			page,
+			origin,
+			screenshotDir,
+			lessons,
+			modules,
+			set,
+			otherPractice,
+			exam,
+			archivedSet,
+			mutations,
+			allBackendRequests,
+			failMutation: () => {
+				failNextMutation = true;
+			}
+		});
+	if (process.argv.includes('--question-sets-only')) {
+		await runQuestionSets();
+		assert.deepEqual(errors, []);
+		assert.deepEqual(transportViolations, []);
+		break smoke;
+	}
 	const courseRequests = backendRequests;
 	backendRequests = [];
 	const mutationsBeforeAI = mutations.length;
-	await testAIGeneration(page, origin);
+	await testAIGeneration(page, origin, lessons[0], modules[0]);
 	assert.equal(
 		mutations.length,
 		mutationsBeforeAI,
@@ -697,16 +850,7 @@ smoke: try {
 	await page.getByRole('heading', { name: 'Edit Kursus', exact: true }).waitFor();
 	assert.equal(await page.title(), 'Edit Kursus | Admin - Gakkobit');
 	assert.equal(await page.getByLabel('Judul', { exact: true }).inputValue(), course.title);
-	await clickAdminNavigation('Question Sets');
-	await page.getByRole('heading', { name: 'Question Sets', exact: true }).waitFor();
-	assert.equal(await page.title(), 'Question Sets | Admin - Gakkobit');
-	await page
-		.getByRole('button', { name: /Aksi question set/i })
-		.first()
-		.click();
-	await page.getByRole('menuitem', { name: /Edit question set/i }).click();
-	await page.getByRole('heading', { name: 'Edit Question Set' }).waitFor();
-	assert.equal(await page.getByLabel('Judul set').inputValue(), set.title);
+	await runQuestionSets();
 	await page.goto(`${origin}/admin/content/course/new`, { waitUntil: 'networkidle' });
 	await page.getByLabel('Judul', { exact: true }).fill('Kursus baru');
 	await page.waitForFunction(
@@ -833,7 +977,9 @@ smoke: try {
 	await page.waitForLoadState('networkidle');
 	assert.deepEqual(modules[0].module_prerequisites, [modules[2].id]);
 	assert.equal(modules[0].is_entry, false);
-	await page.getByRole('button', { name: 'Kosongkan pilihan Prasyarat module', exact: true }).click();
+	await page
+		.getByRole('button', { name: 'Kosongkan pilihan Prasyarat module', exact: true })
+		.click();
 	await page.getByRole('button', { name: 'Simpan Draft', exact: true }).click();
 	await page.getByRole('status').filter({ hasText: 'Draft berhasil disimpan.' }).waitFor();
 	await page.waitForLoadState('networkidle');
@@ -864,25 +1010,6 @@ smoke: try {
 				/\/admin\/(catalog|lessons|modules)(?:[/?]|$)/.test(path) &&
 				path !== '/api/v1/admin/lessons/preview'
 		);
-	backendRequests = [];
-	await page.goto(`${origin}/admin/content/question_set/new`, { waitUntil: 'networkidle' });
-	const questionLesson = page.getByRole('combobox', { name: 'Lesson', exact: true });
-	await questionLesson.click();
-	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
-	await questionLesson.fill('baris-0');
-	await page.getByRole('option', { name: lessons[0].title, exact: true }).waitFor();
-	assert.deepEqual(courseReferenceRequests(), ['/api/v1/admin/lessons?page=1&limit=20&search=baris-0']);
-	await questionLesson.fill('');
-	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
-	assert.equal(await page.getByRole('option', { name: lessons[0].title, exact: true }).count(), 0);
-	await questionLesson.fill('Baris A');
-	await page.getByRole('option', { name: lessons[0].title, exact: true }).click();
-	await page.getByText(lessons[0].title, { exact: true }).waitFor();
-	assert.equal(
-		JSON.parse(await page.locator('#question-set-form input[name="payload"]').inputValue())
-			.lesson_id,
-		lessons[0].id
-	);
 
 	backendRequests = [];
 	await page.goto(`${origin}/admin/content/lesson/new`, { waitUntil: 'networkidle' });
@@ -891,20 +1018,27 @@ smoke: try {
 	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
 	await lessonModule.fill('Hiragana');
 	await page.getByRole('option', { name: 'Hiragana', exact: true }).click();
-	assert.deepEqual(courseReferenceRequests(), ['/api/v1/admin/modules?page=1&limit=20&search=Hiragana']);
+	assert.deepEqual(courseReferenceRequests(), [
+		'/api/v1/admin/modules?page=1&limit=20&search=Hiragana'
+	]);
 	assert.equal(
 		JSON.parse(await page.locator('#course-content-form input[name="payload"]').inputValue())
 			.module_id,
 		modules[0].id
 	);
-	const newLessonPrerequisite = page.getByRole('combobox', { name: 'Prasyarat lesson', exact: true });
+	const newLessonPrerequisite = page.getByRole('combobox', {
+		name: 'Prasyarat lesson',
+		exact: true
+	});
 	await newLessonPrerequisite.fill('Baris A');
 	await page.getByRole('option', { name: lessons[0].title, exact: true }).click();
 	const lessonPayload = page.locator('#course-content-form input[name="payload"]');
 	assert.deepEqual(JSON.parse(await lessonPayload.inputValue()).lesson_prerequisites, [
 		lessons[0].id
 	]);
-	await page.getByRole('button', { name: 'Kosongkan pilihan Prasyarat lesson', exact: true }).click();
+	await page
+		.getByRole('button', { name: 'Kosongkan pilihan Prasyarat lesson', exact: true })
+		.click();
 	assert.deepEqual(JSON.parse(await lessonPayload.inputValue()).lesson_prerequisites, []);
 
 	// Existing lesson prerequisite is cleared when entry content is saved and published.
@@ -1002,7 +1136,9 @@ smoke: try {
 		'Mobile layout must not overflow horizontally'
 	);
 	assert.equal(
-		await page.locator('[data-admin-shell]').evaluate((element) => getComputedStyle(element).paddingLeft),
+		await page
+			.locator('[data-admin-shell]')
+			.evaluate((element) => getComputedStyle(element).paddingLeft),
 		'16px'
 	);
 	assert.equal(
@@ -1051,14 +1187,7 @@ smoke: try {
 	});
 	assert.deepEqual(errors, [], 'Admin navigation must not produce browser errors');
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	await testKanaTemplates({
-		page,
-		origin,
-		fixture: kanaFixture,
-		navigate: clickAdminNavigation,
-		screenshotDir,
-		lessonID: lessons[0].id
-	});
+	await runKanaTemplates();
 	assert.deepEqual(errors, [], 'Kana templates must not produce browser errors');
 	await page.goto(`${origin}/admin/levels`, { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: `Aksi level ${fixtureLevel.code}`, exact: true }).click();
@@ -1085,20 +1214,6 @@ smoke: try {
 	await page
 		.getByRole('status')
 		.filter({ hasText: `Kursus “${course.title}” berhasil dihapus.` })
-		.waitFor();
-	await page.waitForLoadState('networkidle');
-	await page.goto(`${origin}/admin/question-sets`, { waitUntil: 'networkidle' });
-	await page.getByRole('button', { name: `Aksi question set ${set.title}`, exact: true }).click();
-	await page
-		.getByRole('menuitem', { name: `Hapus question set ${set.title}`, exact: true })
-		.click();
-	await page
-		.getByRole('dialog')
-		.getByRole('button', { name: 'Hapus Question Set', exact: true })
-		.click();
-	await page
-		.getByRole('status')
-		.filter({ hasText: `Question set “${set.title}” berhasil dihapus.` })
 		.waitFor();
 	await page.waitForLoadState('networkidle');
 	await page.goto(`${origin}/admin/users`, { waitUntil: 'networkidle' });
@@ -1159,9 +1274,11 @@ smoke: try {
 	);
 } catch (error) {
 	console.error('Browser errors:', errors);
+	console.error(error);
+	console.error('Recent upstream requests:', allBackendRequests.slice(-12));
 	await mkdir(screenshotDir, { recursive: true });
 	await page
-		?.screenshot({ path: join(screenshotDir, 'failure.png'), fullPage: true })
+		?.screenshot({ path: join(screenshotDir, 'failure.png'), fullPage: true, timeout: 5000 })
 		.catch(() => {});
 	console.error(serverLog.slice(-4000));
 	throw error;

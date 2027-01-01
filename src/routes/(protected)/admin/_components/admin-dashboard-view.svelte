@@ -3,7 +3,7 @@
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { BookOpen, Layers, FileText, ClipboardCheck, ArrowUpRight, Plus } from '@lucide/svelte';
+	import { BookOpen, Layers, FileText, ArrowUpRight, Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import type { CourseAdminDashboardData } from '$features/course/presentation/models/course-admin-view.model';
@@ -29,13 +29,6 @@
 			href: '/admin/courses',
 			icon: FileText,
 			color: 'bg-clay text-dusk-950'
-		},
-		{
-			key: 'question_sets',
-			label: 'Question Sets',
-			href: '/admin/question-sets',
-			icon: ClipboardCheck,
-			color: 'bg-dusk-400 text-dusk-950'
 		}
 	] as const;
 </script>
@@ -54,7 +47,7 @@
 			<Button variant="secondary" href={resolve('/admin/ai')}>Ruang Kerja AI</Button>
 		{/snippet}
 	</ManagementPageHeader>
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 		{#each cards as card (card.key)}
 			<button
 				type="button"

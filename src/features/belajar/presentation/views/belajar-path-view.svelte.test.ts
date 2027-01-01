@@ -183,6 +183,7 @@ it.each([
 		);
 
 		const header = scrollport.querySelector<HTMLElement>('.path-header')!;
+		const practiceLink = header.querySelector('a')!;
 		const levelCard = scrollport
 			.querySelector('aside [aria-label="Progres level akun"]')!
 			.closest('[data-slot="card"]')!;
@@ -205,9 +206,10 @@ it.each([
 				motion === 'no-preference'
 			);
 		}
-		const initialHeaderTop = top(header);
+		const initialLinkTop = top(practiceLink);
+		if (width === 1200) expect(initialLinkTop).toBeCloseTo(top(levelCard), 0);
 		await scrollTo(12);
-		await expect.poll(() => top(header)).toBeCloseTo(initialHeaderTop - 12, 0);
+		await expect.poll(() => top(practiceLink)).toBeCloseTo(initialLinkTop - 12, 0);
 
 		await scrollTo(scrollport.scrollTop + top(firstUnit) + 64);
 		await expect.poll(() => bottom(header)).toBeCloseTo(0, 0);
@@ -227,7 +229,8 @@ it.each([
 		expect(bottom(first)).toBeLessThan(0);
 
 		await scrollTo(scrollport.scrollTop - 20);
-		await expect.poll(() => top(header)).toBeCloseTo(0, 0);
+		await expect.poll(() => top(practiceLink)).toBeCloseTo(gutter, 0);
+		if (width === 1200) expect(top(practiceLink)).toBeCloseTo(top(levelCard), 0);
 		await expect.poll(() => top(second) - bottom(header)).toBeCloseTo(gutter, 0);
 
 		await page.getByRole('combobox', { name: 'Pilih kursus' }).click();

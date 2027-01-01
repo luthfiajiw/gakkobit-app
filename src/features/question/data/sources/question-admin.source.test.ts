@@ -101,14 +101,12 @@ describe('admin question-set resource contract', () => {
 					: Response.json(operation.response)
 			);
 			await expect(operation.run(source)).resolves.toEqual(operation.expected);
-			expect(fetch).toHaveBeenCalledExactlyOnceWith(
-				`/api/v1/admin/${resource}${operation.suffix}`,
-				expect.objectContaining({
-					headers: expect.objectContaining({ Accept: 'application/json' })
-				})
-			);
-			expect(fetch.mock.calls[0][1]?.method ?? 'GET').toBe(operation.method);
-			expect(fetch.mock.calls[0][1]?.body).toBe(
+			expect(fetch).toHaveBeenCalledTimes(1);
+			const [[path, init]] = fetch.mock.calls;
+			expect(path).toBe(`/api/v1/admin/${resource}${operation.suffix}`);
+			expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
+			expect(init?.method ?? 'GET').toBe(operation.method);
+			expect(init?.body).toBe(
 				operation.body === undefined ? undefined : JSON.stringify(operation.body)
 			);
 		}
@@ -146,20 +144,24 @@ describe('question administrative transport', () => {
 			expect.objectContaining({ method: 'POST', body: JSON.stringify(input) })
 		);
 	});
-	it('forwards kind filter option in query parameters', async () => {
+	it.each([
+		[{ kind: 'practice', lesson_id: 'lesson' }, 'kind=practice&lesson_id=lesson'],
+		[
+			{ kind: 'final_exam', module_id: 'module', lineage_id: 'lineage' },
+			'kind=final_exam&module_id=module&lineage_id=lineage'
+		]
+	])('scopes question sets using %o', async (options, query) => {
 		const { source, fetch } = sourceWith(
 			Response.json({
 				data: [{ id: contentId, title: 'Live' }],
 				meta: { page: 1, limit: 10, total: 1, total_pages: 1 }
 			})
 		);
-		await source.getAdminContentList({ kind: 'practice' });
-		expect(fetch).toHaveBeenCalledWith(
-			'/api/v1/admin/question-sets?kind=practice',
-			expect.objectContaining({
-				headers: expect.objectContaining({ Accept: 'application/json' })
-			})
-		);
+		await source.getAdminContentList(options);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		const [[path, init]] = fetch.mock.calls;
+		expect(path).toBe(`/api/v1/admin/question-sets?${query}`);
+		expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
 	});
 
 	it('encodes template id and sends DELETE for admin template deletion', async () => {

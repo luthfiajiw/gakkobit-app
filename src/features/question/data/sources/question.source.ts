@@ -6,6 +6,7 @@ import type {
 } from '$lib/models/pagination.model';
 import { defaultPaginationMeta } from '$lib/models/pagination.model';
 import type {
+	QuestionAdminListQueryOptions,
 	QuestionAdminRecord,
 	QuestionAdminContentRecord,
 	QuestionAdminContentDetail,
@@ -125,7 +126,7 @@ export class QuestionSource {
 	}
 
 	async getAdminContentList(
-		options?: PaginationQueryOptions & { skill?: string; kind?: string; status?: string }
+		options?: QuestionAdminListQueryOptions
 	): Promise<PaginatedResult<QuestionAdminRecord>> {
 		const searchParams = new URLSearchParams();
 		if (options?.page) searchParams.set('page', String(options.page));
@@ -134,6 +135,9 @@ export class QuestionSource {
 		if (options?.skill) searchParams.set('skill', options.skill);
 		if (options?.kind && options.kind !== 'all') searchParams.set('kind', options.kind);
 		if (options?.status) searchParams.set('status', options.status);
+		if (options?.lesson_id) searchParams.set('lesson_id', options.lesson_id);
+		if (options?.module_id) searchParams.set('module_id', options.module_id);
+		if (options?.lineage_id) searchParams.set('lineage_id', options.lineage_id);
 		const qs = searchParams.toString();
 		const path = `${this.contentPath()}${qs ? `?${qs}` : ''}`;
 		const res = await this.adminRequest<

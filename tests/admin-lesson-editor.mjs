@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 
 export async function lessonHTMLValue(page) {
-	return JSON.parse(await page.locator('input[name="payload"]').inputValue()).content.content;
+	return JSON.parse(await page.locator('#course-content-form input[name="payload"]').inputValue())
+		.content.content;
 }
 
 export async function waitForLessonHTML(page, content) {
 	await page.waitForFunction(
 		(expected) =>
-			JSON.parse(document.querySelector('input[name="payload"]').value).content.content ===
-			expected,
+			JSON.parse(document.querySelector('#course-content-form input[name="payload"]').value).content
+				.content === expected,
 		content,
 		{ timeout: 10000 }
 	);
@@ -29,7 +30,7 @@ export async function closeLessonEditor(page) {
 }
 
 export async function testLessonEditor(page) {
-	assert.equal(await page.getByRole('tablist').count(), 0, 'Page has no editor tabs');
+	assert.equal(await page.getByRole('tablist', { name: 'Editor Lesson' }).count(), 1);
 	assert.equal(await page.getByRole('textbox', { name: 'Kode HTML', exact: true }).count(), 0);
 	await page
 		.frameLocator('iframe[title="Preview konten lesson"]')

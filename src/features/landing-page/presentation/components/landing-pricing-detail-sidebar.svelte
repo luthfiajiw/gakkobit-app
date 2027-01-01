@@ -15,7 +15,7 @@
 </script>
 
 <aside
-	class="landing-ticket-stub flex min-w-0 flex-col justify-center gap-5 px-6 py-7 sm:p-9 lg:p-10"
+	class="landing-ticket-stub landing-hero-content flex min-w-0 flex-col justify-center gap-5 px-6 py-7 sm:p-9 lg:p-10"
 >
 	<div>
 		<p class="flex items-center gap-2 text-sm font-bold text-primary">

@@ -1,3 +1,4 @@
+import { getCourseAdminContentListUseCase } from '$dependencies/course.dependency';
 import type { QuestionAdminEditorData } from '../../domain/entities/question-admin.entity';
 export type QuestionAdminFormOption = {
 	label: string;
@@ -55,4 +56,19 @@ export function initialQuestionAdminContent(
 			? (source.questions as QuestionAdminFormQuestion[])
 			: []
 	};
+}
+
+export async function searchQuestionSetParents(
+	parent: 'lesson' | 'module',
+	search: string,
+	excludeId?: string
+) {
+	const { items } = await getCourseAdminContentListUseCase.exec(parent, {
+		page: 1,
+		limit: 20,
+		search
+	});
+	return items
+		.filter((item) => item.id !== excludeId && !item.archived_at)
+		.map(({ id, title, slug }) => ({ value: id, label: slug ? `${title} · ${slug}` : title }));
 }

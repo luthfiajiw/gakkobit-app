@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="128" viewBox="0 0 160 128">
+  <defs>
+    <linearGradient id="paper" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fffef5"/><stop offset="1" stop-color="#ffe6b5"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff3a7"/><stop offset=".46" stop-color="#ffce52"/><stop offset="1" stop-color="#ec872a"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".3" y1="0" x2=".55" y2="1">
+      <stop stop-color="#ff9471"/><stop offset=".48" stop-color="#f45442"/><stop offset="1" stop-color="#b32838"/>
+    </linearGradient>
+    <path id="petal" d="M0 1C-6-2-6-11-3-12L0-9 3-12C6-11 6-2 0 1Z"/>
+    <path id="spark" d="M0-11Q1-2 9 0 1 2 0 11-1 2-9 0-1-2 0-11Z"/>
+  </defs>
+  <ellipse cx="83" cy="118" rx="53" ry="5" fill="#bd7031" opacity=".19"/>
+  <g stroke="#572c29" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-6 78 62)">
+      <rect x="19" y="24" width="117" height="84" rx="9" fill="#d77a26"/>
+      <rect x="19" y="19" width="117" height="84" rx="9" fill="url(#gold)"/>
+      <path fill="url(#paper)" stroke="#b86529" stroke-width="2.5" d="M36 27h83q0 9 9 9v50q-9 0-9 9H36q0-9-9-9V36q9 0 9-9Z"/>
+      <path stroke="#8f302b" stroke-width="6" d="M45 44h49"/>
+      <path stroke="#cf9c75" stroke-width="5" d="M45 58h36M45 70h26"/>
+      <path fill="none" stroke="#a33935" stroke-width="3" d="M46 85q10-15 10-5t10 0q3 5 12 0"/>
+    </g>
+    <path fill="url(#red)" d="M99 79h29l7 36-21-10-20 11Z"/>
+    <path stroke="#ffcd60" stroke-width="3" d="m105 92-2 15m20-15 3 15"/>
+    <circle cx="114" cy="73" r="25" fill="#d77a26"/>
+    <circle cx="114" cy="70" r="25" fill="url(#gold)"/>
+    <path stroke="#fffbe0" stroke-width="3" fill="none" d="M95 63q4-10 14-12"/>
+    <circle cx="114" cy="70" r="17" fill="url(#red)" stroke="#8f302b" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(114 70)" fill="#fff5d8">
+    <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+    <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    <circle r="3.2" fill="#ffbd36"/>
+  </g>
+  <g fill="#ffbf32" stroke="#db7d1f" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#spark" x="17" y="24"/><use href="#spark" transform="translate(145 36) scale(.8)"/>
+    <use href="#spark" transform="translate(26 98) scale(.9)"/>
+  </g>
+  <path fill="#eb6654" d="m5 66 7-3 3 7-7 3Zm139 26 5-7 7 5-5 7Z"/>
+  <path stroke="#ec9e21" stroke-linecap="round" stroke-width="4" d="m51 8 3 5m89 96 5 5"/>
+</svg>

@@ -301,7 +301,11 @@ export function createAIFixture() {
 			}
 		};
 		if (url.searchParams.get('background') === '1') {
-			const feature = path.includes('/readings/') ? 'reading' : 'kotoba';
+			const feature = path.includes('/question-sets/')
+				? 'question'
+				: path.includes('/readings/')
+					? 'reading'
+					: 'kotoba';
 			const job = {
 				id: crypto.randomUUID(),
 				feature,
@@ -326,7 +330,7 @@ export function createAIFixture() {
 	};
 }
 
-export async function testAIGeneration(page, origin) {
+export async function testAIGeneration(page, origin, lesson, module) {
 	const open = async (path, title) => {
 		await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
 		const heading = page.getByRole('heading', { name: title, exact: true });
@@ -363,7 +367,10 @@ export async function testAIGeneration(page, origin) {
 		await dialog.waitFor({ state: 'hidden' });
 	};
 
-	let dialog = await open('/admin/content/question_set/new', 'Buat Question Set');
+	let dialog = await open(
+		`/admin/content/lesson/${lesson.id}?tab=questions&set=new`,
+		'Buat Question Set'
+	);
 	await dialog.getByRole('textbox', { name: 'Topik', exact: true }).fill('Sekolah');
 	await dialog.getByRole('button', { name: 'Buat draf' }).click();
 	await dialog.getByRole('alert').filter({ hasText: 'Kuota AI habis.' }).waitFor();
@@ -376,7 +383,10 @@ export async function testAIGeneration(page, origin) {
 	await dialog.getByRole('button', { name: 'Buat ulang item 1' }).click();
 	await dialog.getByText('Baca kata ini.').waitFor();
 	await apply(dialog);
-	assert.equal(await page.getByLabel('Instruksi', { exact: true }).inputValue(), 'Baca kata ini.');
+	await page
+		.getByRole('article', { name: 'Soal 1', exact: true })
+		.getByText('Baca kata ini.', { exact: true })
+		.waitFor();
 
 	dialog = await open('/admin/kotoba/new', 'Buat Topik Kotoba');
 	await dialog.getByRole('combobox', { name: 'Mode', exact: true }).click();
@@ -427,7 +437,10 @@ export async function testAIGeneration(page, origin) {
 	await dialog.getByRole('button', { name: 'Buat draf' }).click();
 	await dialog.getByText('学校 (がっこう) — Sekolah').waitFor();
 	await apply(dialog);
-	assert.equal(await page.getByLabel(/^Arti Bahasa Indonesia/).inputValue(), 'Belajar, Mempelajari');
+	assert.equal(
+		await page.getByLabel(/^Arti Bahasa Indonesia/).inputValue(),
+		'Belajar, Mempelajari'
+	);
 	assert.equal(await page.getByLabel('Kata (Kanji)').inputValue(), '学校');
 
 	dialog = await open('/admin/jlpt/questions/new?usage=placement&level=N5', 'Tambah Soal JLPT');
@@ -468,8 +481,38 @@ export async function testAIGeneration(page, origin) {
 		(text) => [...document.querySelectorAll('textarea')].some((area) => area.value === text),
 		baseReading
 	);
+	await page.getByLabel('Question Sets', { exact: true }).check();
 	await page.getByRole('button', { name: 'Masukkan ke antrean' }).click();
-	await page.getByText('2 dari 2 pekerjaan masuk antrean.').waitFor();
+	await page.getByText('3 dari 3 pekerjaan masuk antrean.').waitFor();
+	await page.getByRole('button', { name: 'Pratinjau di editor' }).click();
+	const targetDialog = page.getByRole('dialog', { name: 'Pilih tujuan question set' });
+	await targetDialog.getByLabel('Jenis question set').click();
+	await page.getByRole('option', { name: 'Ujian module', exact: true }).click();
+	await targetDialog.getByRole('combobox', { name: 'Module tujuan' }).fill(module.title);
+	await page.getByRole('option', { name: `${module.title} · ${module.slug}`, exact: true }).click();
+	await targetDialog.getByRole('button', { name: 'Buka editor' }).click();
+	await page.waitForURL(
+		(url) =>
+			url.pathname.endsWith(`/module/${module.id}`) && url.searchParams.get('tab') === 'questions'
+	);
+	dialog = page.getByRole('dialog');
+	await dialog.getByText(question.prompt_text).waitFor();
+	await apply(dialog);
+	await page
+		.getByRole('article', { name: 'Soal 1', exact: true })
+		.getByText(question.prompt_text, { exact: true })
+		.waitFor();
+	const payload = JSON.parse(
+		await page.locator('#question-set-form input[name="payload"]').inputValue()
+	);
+	assert.equal(payload.kind, 'final_exam');
+	assert.equal(payload.module_id, module.id);
+	assert.equal(payload.lesson_id, null);
+	await page.waitForURL((url) => !url.searchParams.has('ai_job') && !url.searchParams.has('set'));
+	await page.getByRole('tab', { name: 'Detail Module' }).click();
+	await page.getByRole('tab', { name: 'Ujian Akhir' }).click();
+	assert.equal(await page.getByRole('dialog').count(), 0);
+	await page.goto(`${origin}/admin/ai`, { waitUntil: 'networkidle' });
 	const readingJob = page
 		.getByRole('link', { name: 'Pratinjau di editor' })
 		.and(page.locator('a[href*="/admin/dokkai/new?ai_job="]'));

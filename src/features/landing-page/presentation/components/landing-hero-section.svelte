@@ -55,7 +55,9 @@
 		{/each}
 	</div>
 
-	<div class="relative z-10 mx-auto flex w-full flex-col items-center px-4 pt-12 sm:pt-10 lg:pt-12">
+	<div
+		class="landing-hero-content relative z-10 mx-auto flex w-full flex-col items-center px-4 pt-12 sm:pt-10 lg:pt-12"
+	>
 		<h1 class="font-extrabold tracking-[-0.045em]">
 			Belajar <span class="block min-[35rem]:inline">bahasa Jepang,</span>
 			<br class="hidden min-[35rem]:inline" />

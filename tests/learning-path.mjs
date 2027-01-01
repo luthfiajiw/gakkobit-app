@@ -249,6 +249,7 @@ export function createAdminPracticeFixture(course, module) {
 
 export async function testAdminPractice(page, origin, module, fixture) {
 	await page.goto(`${origin}/admin/content/module/${module.id}`, { waitUntil: 'networkidle' });
+	await page.getByRole('tab', { name: 'Latihan pendukung', exact: true }).click();
 	const editor = page.getByRole('region', { name: 'Latihan pendukung' });
 	await editor.getByText('Belum ada latihan pendukung').waitFor();
 	assert.equal(await editor.getAttribute('data-slot'), 'card');
@@ -282,6 +283,7 @@ export async function testAdminPractice(page, origin, module, fixture) {
 	await page.getByRole('option', { name: 'Semua jenis latihan' }).click();
 	await page.waitForURL((url) => url.searchParams.get('kind') === '');
 	await page.getByRole('button', { name: new RegExp(`Modul: ${module.title}`) }).click();
+	await page.waitForURL((url) => url.searchParams.get('tab') === 'activities');
 	await editor.getByText(/Kotoba · 1 item · 0 menit/).waitFor();
 	await editor.getByRole('button', { name: 'Edit Sapaan perkenalan' }).click();
 	await editor.getByLabel('Judul latihan').fill('Perubahan yang dibatalkan');

@@ -3,21 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
 	import { tick, onMount } from 'svelte';
-	import {
-		BookOpen,
-		BookText,
-		BookOpenText,
-		Headphones,
-		Mic,
-		Languages,
-		PenTool,
-		Trophy,
-		Lock,
-		Check,
-		ArrowDown,
-		Flame,
-		Layers
-	} from '@lucide/svelte';
+	import { BookOpen, Trophy, Lock, Check, ArrowDown, Flame, Layers } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Progress } from '$lib/components/ui/progress';
@@ -30,6 +16,7 @@
 	import Level from '$features/activity/presentation/components/activity-level-progress.svelte';
 	import type { LearningPath, PathNode } from '../../domain/entities/belajar-path.entity';
 	import { labels, offset, pathActivities, prerequisiteQuery } from '../models/belajar-path.model';
+	import { practiceVisuals } from '../models/belajar-practice-visuals.model';
 	import Landscape from '../components/belajar-landscape.svelte';
 	let {
 		path,
@@ -50,22 +37,6 @@
 	const courseOptions = $derived(
 		path.courses.map(({ id, level, title }) => ({ value: id, label: `${level.code} · ${title}` }))
 	);
-	const icons = {
-		kotoba: Languages,
-		kanji: PenTool,
-		grammar: BookText,
-		reading: BookOpenText,
-		listening: Headphones,
-		speaking: Mic
-	};
-	const colors = {
-		kotoba: '#3069bb',
-		kanji: '#c35419',
-		grammar: '#8052ba',
-		reading: '#238363',
-		listening: '#147b92',
-		speaking: '#bb4374'
-	};
 	const map = (id: string) => `/belajar?course=${id}` as Pathname;
 	let selected = $state<PathNode>();
 	let dialog: HTMLDialogElement;
@@ -222,7 +193,8 @@
 							{@const active = node.id === path.recommended_activity_id}
 							{@const locked = node.status === 'locked'}
 							{@const done = node.status === 'completed'}
-							{@const Icon = locked ? Lock : done ? Check : icons[node.type]}
+							{@const visual = practiceVisuals[node.type]}
+							{@const Icon = locked ? Lock : done ? Check : visual.icon}
 							<li class="step">
 								{#if i % 4 === 1}
 									<div class="art" class:left={offset(i) > 0}>
@@ -262,7 +234,7 @@
 										class="disc-shell"
 										class:active
 										class:pulse={celebrate && active}
-										style:--tone={colors[node.type]}
+										style:--tone={visual.color}
 									>
 										<span class="disc" class:locked class:done class:skipped={node.skipped}>
 											<Icon class="size-7 py-1 sm:size-8" strokeWidth={2.6} />
@@ -428,6 +400,9 @@
 	.path-header {
 		display: flow-root;
 		top: calc(var(--path-header-offset) - var(--path-header-height));
+		/* Keep the sticky gutter opaque without adding space to the initial layout. */
+		padding-top: var(--path-sticky-gap);
+		margin-top: calc(-1 * var(--path-sticky-gap));
 		z-index: 20;
 	}
 	.banner {
@@ -444,6 +419,13 @@
 		border-radius: 1.25rem;
 		box-shadow: 4px 4px 0 color-mix(in srgb, var(--tone), black 30%);
 		background-size: 40px 20px;
+	}
+	.banner::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 100%;
+		height: var(--path-sticky-gap);
+		background: var(--app-background);
 	}
 	.module {
 		content-visibility: auto;

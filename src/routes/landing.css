@@ -179,6 +179,41 @@
 		will-change: opacity, transform;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		.landing-enter,
+		.landing-hero-content > *,
+		.landing-reveal[data-reveal] {
+			--reveal-distance: 24px;
+			--reveal-duration: 1.2s;
+			--reveal-easing: cubic-bezier(0.25, 0.7, 0.3, 1);
+		}
+
+		/* Set the initial position without fading out during hydration. */
+		.landing-reveal:not([data-reveal-state='visible']) {
+			transition: none;
+		}
+
+		.landing-enter,
+		.landing-hero-content > * {
+			animation: landing-enter var(--reveal-duration) var(--reveal-easing) backwards;
+		}
+
+		.landing-hero-content > :nth-child(2) {
+			animation-delay: 200ms;
+		}
+
+		.landing-hero-content > :nth-child(n + 3) {
+			animation-delay: 400ms;
+		}
+
+		@keyframes landing-enter {
+			from {
+				opacity: 0;
+				transform: translateY(var(--reveal-distance));
+			}
+		}
+	}
+
 	/* DIRECTION: UP (default) */
 	[data-reveal][data-reveal-direction='up'][data-reveal-state='hidden-bottom'],
 	[data-reveal]:not([data-reveal-direction])[data-reveal-state='hidden-bottom'] {

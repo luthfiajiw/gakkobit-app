@@ -1,11 +1,15 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
+	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import map from '$lib/assets/images/landing-map.svg';
 
 	let { points }: { points: string[] } = $props();
 </script>
 
-<section class="rounded-3xl bg-(--landing-sky)/55 p-6 sm:p-8">
+<section
+	class="landing-reveal rounded-3xl bg-(--landing-sky)/55 p-6 sm:p-8"
+	use:viewportReveal={{ once: true, delay: 200 }}
+>
 	<div class="flex items-center justify-between gap-3">
 		<h2 class="text-2xl font-extrabold tracking-tight">Bekal belajar</h2>
 		<img src={map} width="80" height="72" alt="" loading="lazy" />

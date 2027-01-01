@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { Award, Share2, Star } from '@lucide/svelte';
+	import { LockKeyhole, Star } from '@lucide/svelte';
+	import award from '$lib/assets/images/achievement-award.svg';
+	import IllustratedPageHeader from '$lib/components/illustrated-page-header.svelte';
+	import AchievementArt from '../components/achievement-art.svelte';
+	import AchievementShare from '../components/achievement-share.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Progress } from '$lib/components/ui/progress';
 	import { updateAchievementShowcaseUseCase } from '$dependencies/achievement.dependency';
@@ -12,6 +16,7 @@
 	let busy = $state(false);
 	let message = $state('');
 	const names = ['Bronze', 'Silver', 'Gold', 'Diamond'];
+	const showcaseSlots = [0, 1, 2];
 	const categories = ['semua', 'belajar', 'konsistensi', 'liga', 'jlpt'];
 	const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 
@@ -27,29 +32,61 @@
 			busy = false;
 		}
 	}
-
-	async function share(item: Achievement) {
-		const title = item.name + (item.targets.length > 1 ? ' · ' + names[item.awards.length - 1] : '');
-		const text = 'Saya meraih ' + title + ' di Gakkobit. ' + item.description + '.';
-		try {
-			if (navigator.share) await navigator.share({ title, text });
-			else {
-				await navigator.clipboard.writeText(text);
-				message = 'Teks pencapaian disalin.';
-			}
-		} catch (cause) {
-			if (!(cause instanceof DOMException && cause.name === 'AbortError')) message = 'Pencapaian gagal dibagikan.';
-		}
-	}
 </script>
 
 <svelte:head><title>Pencapaian · Gakkobit</title></svelte:head>
 
-<div class="mx-auto max-w-6xl space-y-5 p-4 sm:p-8">
-	<header class="rounded-2xl border bg-card p-6">
-		<h1 class="flex items-center gap-2 text-2xl font-bold"><Award class="size-6 text-amber-600" /> Pencapaian</h1>
-		{#if items}<p class="mt-2 text-sm text-muted-foreground">{items.reduce((total, item) => total + item.awards.length, 0)} penghargaan diraih</p>{/if}
-	</header>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<IllustratedPageHeader title="Pencapaian" image={award}>
+		{#snippet description()}
+			{#if items}
+				<strong class="font-bold text-primary-ink">
+					{items.reduce((total, item) => total + item.awards.length, 0)}
+				</strong>
+				penghargaan diraih
+			{/if}
+		{/snippet}
+		{#snippet aside()}
+			{#if items}
+				<div
+					class="flex items-center justify-between gap-2 border-t border-amber-900/15 pt-4 @2xl:gap-5 @2xl:border-0 @2xl:pt-0 dark:border-amber-100/15"
+				>
+					<div class="@2xl:text-right">
+						<h2 class="text-sm font-bold @2xl:text-base">Unggulan profil</h2>
+						<p class="mt-0.5 text-xs text-muted-foreground @2xl:text-sm" aria-live="polite">
+							{featured.length} dari {showcaseSlots.length} dipilih
+						</p>
+					</div>
+					<div class="flex gap-1.5 @3xl:gap-3">
+						{#each showcaseSlots as slot (slot)}
+							{@const badge = featured[slot] && items.find((item) => item.code === featured[slot])}
+							{#if badge}
+								<div
+									class="grid size-10 place-items-center rounded-full border border-amber-300 bg-card shadow-sm @2xl:size-12 @3xl:size-16 dark:border-amber-700"
+									role="img"
+									aria-label={badge.name}
+									title={badge.name}
+								>
+									<AchievementArt
+										code={badge.code}
+										icon={badge.icon}
+										class="size-8 object-contain @2xl:size-10 @3xl:size-12"
+									/>
+								</div>
+							{:else}
+								<div
+									class="grid size-10 place-items-center rounded-full border-2 border-dashed border-amber-700/30 bg-amber-50/60 @2xl:size-12 @3xl:size-16 dark:border-amber-300/30 dark:bg-amber-950/30"
+									aria-hidden="true"
+								>
+									<Star class="size-4 text-amber-700/45 @2xl:size-6 dark:text-amber-300/45" />
+								</div>
+							{/if}
+						{/each}
+					</div>
+				</div>
+			{/if}
+		{/snippet}
+	</IllustratedPageHeader>
 	{#if !items}
 		<p>Pencapaian belum dapat dimuat.</p>
 	{:else}
@@ -62,14 +99,32 @@
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 			{#each items.filter((item) => filter === 'semua' || item.category === filter) as item (item.code)}
 				{@const latest = item.awards.at(-1)}
+				{@const tier = latest && item.targets.length > 1 ? names[latest.tier - 1] : undefined}
 				{@const target = item.targets[item.awards.length]}
 				<article class="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5">
 					<div class="flex items-start gap-3">
-						<span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted text-2xl" class:grayscale={!latest}>{item.icon}</span>
-						<div><h2 class="font-semibold">{item.name}</h2><p class="text-sm text-muted-foreground">{item.description}</p></div>
+						<div class="relative size-16 shrink-0 sm:size-18">
+							<AchievementArt
+								code={item.code}
+								icon={item.icon}
+								class={latest ? 'size-full object-contain' : 'size-full object-contain saturate-50'}
+							/>
+							{#if !latest}
+								<span
+									class="absolute right-0 bottom-0 grid size-6 place-items-center rounded-full border bg-card text-muted-foreground shadow-sm"
+								>
+									<LockKeyhole class="size-3.5" aria-hidden="true" />
+									<span class="sr-only">Belum diraih</span>
+								</span>
+							{/if}
+						</div>
+						<div class="min-w-0 wrap-anywhere">
+							<h2 class="font-semibold">{item.name}</h2>
+							<p class="text-sm text-muted-foreground">{item.description}</p>
+						</div>
 					</div>
 					{#if latest}
-						<p class="text-sm">{item.targets.length > 1 ? names[latest.tier - 1] + ' · ' : ''}{date.format(new Date(latest.earned_at))}</p>
+						<p class="text-sm">{tier ? tier + ' · ' : ''}{date.format(new Date(latest.earned_at))}</p>
 					{/if}
 					{#if item.available && target}
 						<div class="space-y-1 text-sm">
@@ -86,8 +141,15 @@
 					{/if}
 					{#if latest}
 						<div class="mt-auto flex flex-wrap gap-2">
-							<Button variant="outline" size="sm" disabled={busy || (!featured.includes(item.code) && featured.length >= 3)} onclick={() => toggle(item.code)}><Star class="size-4" /> {featured.includes(item.code) ? 'Lepas unggulan' : 'Jadikan unggulan'}</Button>
-							<Button variant="ghost" size="sm" onclick={() => share(item)}><Share2 class="size-4" /> Bagikan</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={busy || (!featured.includes(item.code) && featured.length >= showcaseSlots.length)}
+								onclick={() => toggle(item.code)}
+							>
+								<Star class="size-4" /> {featured.includes(item.code) ? 'Lepas unggulan' : 'Jadikan unggulan'}
+							</Button>
+							<AchievementShare {item} {tier} />
 						</div>
 					{/if}
 				</article>

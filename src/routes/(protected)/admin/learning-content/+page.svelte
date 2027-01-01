@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import type { Pathname } from '$app/types';
 	import * as Select from '$lib/components/ui/select';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
@@ -119,7 +120,8 @@
 				<li>
 					<button
 						class="flex w-full flex-wrap justify-between gap-2 py-3 text-left hover:underline"
-						onclick={() => goto(resolve(`/admin/content/${lesson.kind}/${lesson.id}`))}
+						onclick={() =>
+							goto(resolve(`/admin/content/${lesson.kind}/${lesson.id}?tab=activities` as Pathname))}
 					>
 						<span>
 							{lesson.level} · {lesson.course} / {lesson.kind === 'lesson' ? 'Pelajaran' : 'Modul'}: {lesson.title}

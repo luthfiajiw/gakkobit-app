@@ -35,13 +35,15 @@
 		<div class="mx-auto max-w-7xl px-5 pt-5 sm:px-10 sm:pt-7">
 			<a
 				href={`${resolve('/')}#harga` as ResolvedPathname}
-				class="mb-5 inline-flex items-center gap-2 py-1 text-sm font-bold text-primary hover:underline"
+				class="landing-enter mb-5 inline-flex items-center gap-2 py-1 text-sm font-bold text-primary hover:underline"
 			>
 				<ArrowLeft class="size-4" aria-hidden="true" /> Semua paket
 			</a>
 			<section class="landing-ticket md:grid-cols-[minmax(0,1.8fr)_minmax(19rem,1fr)]">
-				<LandingPricingDetailHeroSection {detail} />
-				<LandingPricingDetailSidebar {detail} user={data.user} />
+				{#key detail.id}
+					<LandingPricingDetailHeroSection {detail} />
+					<LandingPricingDetailSidebar {detail} user={data.user} />
+				{/key}
 			</section>
 		</div>
 		<div

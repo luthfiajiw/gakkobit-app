@@ -2,7 +2,6 @@
 	import DashboardView from '$features/dashboard/presentation/views/dashboard-view.svelte';
 	import JlptPlacementOnboardingBanner from '$features/jlpt/presentation/components/jlpt-placement-onboarding-banner.svelte';
 	import type { PageProps } from './$types';
-	import AchievementNotice from '$features/achievement/presentation/components/achievement-notice.svelte';
 
 	let { data }: PageProps = $props();
 </script>
@@ -13,7 +12,6 @@
 </svelte:head>
 
 <JlptPlacementOnboardingBanner status={data.placementStatus} />
-<AchievementNotice />
 
 <DashboardView
 	pathHint={data.pathHint}

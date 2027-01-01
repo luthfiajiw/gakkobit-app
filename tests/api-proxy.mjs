@@ -412,9 +412,21 @@ try {
 			{ question_id: question.id, selected_option_id: question.options[0].id, stroke_input: null }
 		]
 	});
-	const unlockedPractice = page.getByRole('dialog', { name: /1 latihan baru terbuka/ });
-	await unlockedPractice.getByRole('link', { name: /Kotoba.*Salam sehari-hari/ }).waitFor();
+	const unlockedPractice = page.getByRole('dialog', { name: /membuka 1 latihan baru/ });
+	assert.equal(await unlockedPractice.isVisible(), false, 'Show the score before celebrating');
+	const practice = unlockedPractice.getByRole('link', { name: /Kotoba.*Salam sehari-hari/i });
+	await practice.waitFor();
+	assert.equal(
+		await practice.evaluate((link) => link.href),
+		`${origin}/belajar?course=${course.id}&latihan=77777777-7777-4777-8777-777777777777`
+	);
+	await page.keyboard.press('Escape');
+	const reopen = page.getByRole('button', { name: 'Lihat latihan yang terbuka' });
+	await reopen.click();
 	await unlockedPractice.getByRole('button', { name: 'Kembali ke hasil' }).click();
+	await reopen.evaluate((button) => {
+		if (document.activeElement !== button) throw new Error('Focus did not return to unlocks');
+	});
 	await page.getByRole('button', { name: 'Kembali ke materi', exact: true }).last().click();
 	await page.getByRole('button', { name: 'Lihat soal', exact: true }).click();
 	await page.getByRole('button', { name: 'Jawaban fixture', exact: true }).waitFor();

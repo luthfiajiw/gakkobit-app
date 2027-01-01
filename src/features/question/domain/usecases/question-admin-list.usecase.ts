@@ -1,12 +1,15 @@
 import type { QuestionAdminRepository } from '../repositories/question-admin.repository';
-import type { PaginatedResult, PaginationQueryOptions } from '$lib/models/pagination.model';
+import type { PaginatedResult } from '$lib/models/pagination.model';
 import { defaultPaginationMeta } from '$lib/models/pagination.model';
-import type { QuestionAdminRecord } from '../entities/question-admin.entity';
+import type {
+	QuestionAdminListQueryOptions,
+	QuestionAdminRecord
+} from '../entities/question-admin.entity';
 
 export class GetQuestionAdminSetsUseCase {
 	constructor(private readonly repository: QuestionAdminRepository) {}
 	async exec(
-		options?: PaginationQueryOptions & { skill?: string; kind?: string; status?: string }
+		options?: QuestionAdminListQueryOptions
 	): Promise<PaginatedResult<QuestionAdminRecord>> {
 		const res = await this.repository.getAdminContentList(options);
 		if (Array.isArray(res)) {

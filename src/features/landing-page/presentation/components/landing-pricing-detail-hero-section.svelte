@@ -9,7 +9,7 @@
 
 <div class="relative flex min-w-0 flex-col justify-between overflow-hidden bg-(--landing-sky)">
 	<img src={blossom} alt="" class="pointer-events-none absolute top-0 right-0 w-[24%]" />
-	<div class="relative px-6 pt-6 pb-2 sm:px-10 sm:pt-9 lg:px-12">
+	<div class="landing-hero-content relative px-6 pt-6 pb-2 sm:px-10 sm:pt-9 lg:px-12">
 		<p class="flex items-center gap-2 pr-[16%] text-sm font-bold text-primary">
 			<TrainFront class="size-5 shrink-0" aria-hidden="true" />
 			Paket {detail.code}{detail.tag ? ` · ${detail.tag}` : ''}

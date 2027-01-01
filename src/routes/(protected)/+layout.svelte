@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '@fontsource-variable/noto-sans-jp';
+	import '@fontsource/kaisei-tokumin';
 	import { DEFAULT_AVATAR_URL } from '$lib/constants/assets';
 	import ActivityRewards from '$features/activity/presentation/components/activity-rewards.svelte';
 	import { onMount } from 'svelte';

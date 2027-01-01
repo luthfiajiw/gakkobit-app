@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import lantern from '$lib/assets/images/landing-lantern.svg';
 
 	let { free }: { free: boolean } = $props();
 </script>
 
-<section class="border-t border-foreground/15">
+<section class="landing-reveal border-t border-foreground/15" use:viewportReveal={{ once: true }}>
 	<div
 		class="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-10 sm:py-16 md:grid-cols-[1fr_2fr] md:gap-12"
 	>

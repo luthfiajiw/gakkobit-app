@@ -5,6 +5,7 @@
 		ActivityXpSummary,
 		LearningProgress
 	} from '$features/activity/domain/entities/activity.entity';
+	import AchievementNotice from '$features/achievement/presentation/components/achievement-notice.svelte';
 	import type { SrsStats, SrsSummary } from '$features/srs/domain/entities/srs.entity';
 	import { tryGetSrsSummaryContext } from '$features/srs/presentation/contexts/srs-summary-context.svelte';
 	import taiko from '$lib/assets/images/taiko.webp';
@@ -131,6 +132,7 @@
 		</div>
 
 		<aside class="contents flex-col gap-6 lg:col-span-4 lg:flex">
+			<AchievementNotice />
 			{#if xpSummary}
 				<DashboardTotalXpCard summary={xpSummary} />
 			{/if}

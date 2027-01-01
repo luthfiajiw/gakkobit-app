@@ -44,6 +44,14 @@ function playCue(duration: number, schedule: (tone: Tone) => void) {
 	};
 }
 
+export function playPracticeUnlock() {
+	return playCue(920, (tone) => {
+		tone(0.34, 730, 0.055, 0.05, 230);
+		tone(0.4, 980, 0.16, 0.045, 1480);
+		tone(0.5, 1960, 0.38, 0.025);
+	});
+}
+
 export function playMagicalVictory() {
 	return playCue(2000, (tone) => {
 		tone(0.05, 1320, 0.28, 0.032);

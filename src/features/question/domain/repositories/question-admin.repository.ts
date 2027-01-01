@@ -1,4 +1,5 @@
 import type {
+	QuestionAdminListQueryOptions,
 	QuestionAdminRecord,
 	QuestionAdminContentRecord,
 	QuestionAdminContentDetail,
@@ -13,7 +14,7 @@ import type {
 import type { PaginatedResult, PaginationQueryOptions } from '$lib/models/pagination.model';
 export interface QuestionAdminRepository {
 	getAdminContentList(
-		options?: PaginationQueryOptions & { skill?: string; kind?: string; status?: string }
+		options?: QuestionAdminListQueryOptions
 	): Promise<PaginatedResult<QuestionAdminRecord> | QuestionAdminRecord[]>;
 	getAdminContent(id: string): Promise<QuestionAdminContentDetail>;
 	saveAdminContent(

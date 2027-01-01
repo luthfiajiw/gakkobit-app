@@ -283,21 +283,34 @@ export async function testKanaTemplates({
 	);
 	await page.screenshot({ path: join(screenshotDir, 'kana-template-mobile.png'), fullPage: true });
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	await page.goto(`${origin}/admin/content/question_set/new?parent=${lessonID}`, {
+	await page.goto(`${origin}/admin/content/lesson/${lessonID}?tab=questions`, {
 		waitUntil: 'networkidle'
 	});
+	await page.getByRole('button', { name: 'Buat Question Set', exact: true }).click();
 	await page
 		.getByRole('combobox', { name: /^Skill/ })
 		.or(page.getByRole('button', { name: /^Skill/ }))
 		.click();
 	await page.getByRole('option', { name: 'Writing', exact: true }).click();
 	await page.getByRole('button', { name: 'Tambah Soal', exact: true }).click();
-	const templateSelect = page.getByRole('combobox', { name: 'Template kana', exact: true });
+	const questionDialog = page.getByRole('dialog', { name: 'Tambah Soal', exact: true });
+	const templateSelect = questionDialog.getByRole('combobox', {
+		name: 'Template kana',
+		exact: true
+	});
 	await templateSelect.click();
 	await page.getByText('Ketik untuk mencari.', { exact: true }).waitFor();
 	await templateSelect.fill('カ');
 	await page.getByRole('option', { name: /katakana カ · ka \(test\)/ }).click();
-	const payload = JSON.parse(await page.locator('input[name="payload"]').inputValue());
+	await questionDialog.getByRole('button', { name: 'Simpan Soal', exact: true }).click();
+	await questionDialog.waitFor({ state: 'hidden' });
+	await page
+		.getByRole('article', { name: 'Soal 1', exact: true })
+		.getByText(/katakana カ · ka \(test\)/)
+		.waitFor();
+	const payload = JSON.parse(
+		await page.locator('#question-set-form input[name="payload"]').inputValue()
+	);
 	assert.equal(
 		payload.questions[0].stroke_template_id,
 		created.id,
@@ -316,12 +329,7 @@ export async function testKanaTemplates({
 		.getByRole('status')
 		.filter({ hasText: 'Template “あ” (stroke-data-v1) berhasil dihapus.' })
 		.waitFor();
-	await page.waitForLoadState('networkidle');
-	assert.equal(
-		await page
-			.getByRole('button', { name: 'Aksi template あ stroke-data-v1', exact: true })
-			.count(),
-		0,
-		'Deleted kana template must disappear from table'
-	);
+	await page
+		.getByRole('button', { name: 'Aksi template あ stroke-data-v1', exact: true })
+		.waitFor({ state: 'detached' });
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Trophy, ChevronUp, ChevronDown } from '@lucide/svelte';
+	import { ChevronUp, ChevronDown } from '@lucide/svelte';
+	import podium from '$lib/assets/images/league-podium.svg';
+	import IllustratedPageHeader from '$lib/components/illustrated-page-header.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		getCurrentLeagueBoardUseCase,
@@ -77,15 +79,18 @@
 <svelte:head><title>Liga belajar · Gakkobit</title></svelte:head>
 
 <div class="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-	<header class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-6">
-		<div>
-			<h1 class="flex items-center gap-2 text-2xl font-bold"><Trophy class="size-6 text-amber-600" /> Liga belajar</h1>
-			<p class="mt-2 text-sm text-muted-foreground">Kompetisi mingguan berakhir setiap Senin pukul 04.00 WIB.</p>
-		</div>
-		{#if board?.enabled}
-			<Button variant="outline" disabled={busy} onclick={() => participate(false)}>Keluar dari liga</Button>
-		{/if}
-	</header>
+	<IllustratedPageHeader title="Liga belajar" image={podium}>
+		{#snippet description()}
+			Kompetisi mingguan berakhir setiap Senin pukul 04.00 WIB.
+		{/snippet}
+		{#snippet aside()}
+			{#if board?.enabled}
+				<Button variant="outline" disabled={busy} onclick={() => participate(false)}>
+					Berhenti ikut
+				</Button>
+			{/if}
+		{/snippet}
+	</IllustratedPageHeader>
 	<p aria-live="polite" class="text-sm">{message}</p>
 	{#if latest && latest.next_tier !== latest.tier}
 		<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4">

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
-	import { FileCheck as FileCheck2, Download, ExternalLink, Share2 } from '@lucide/svelte';
+	import { Download, ExternalLink, Share2 } from '@lucide/svelte';
+	import certificate from '$lib/assets/images/course-certificate.svg';
+	import IllustratedPageHeader from '$lib/components/illustrated-page-header.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		getCertificatesUseCase,
@@ -82,11 +84,12 @@
 
 <svelte:head><title>Sertifikat · Gakkobit</title></svelte:head>
 
-<div class="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
-	<header class="rounded-2xl border bg-card p-6">
-		<h1 class="flex items-center gap-2 text-2xl font-bold"><FileCheck2 class="size-6 text-amber-600" /> Sertifikat kursus</h1>
-		<p class="mt-2 text-sm text-muted-foreground">Buat PDF setelah menyelesaikan seluruh modul wajib kursus.</p>
-	</header>
+<div class="mx-auto flex flex-col gap-6 p-4 pb-6 sm:p-6 sm:pb-8">
+	<IllustratedPageHeader title="Sertifikat kursus" image={certificate}>
+		{#snippet description()}
+			Selesaikan semua modul wajib untuk membuat sertifikat PDF.
+		{/snippet}
+	</IllustratedPageHeader>
 	{#if course && !current}
 		{#if eligibility?.eligible && eligibility.status === 'available'}
 			<form class="space-y-4 rounded-xl border bg-card p-5" onsubmit={(event) => {

@@ -3,8 +3,6 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.ico';
 	import '@fontsource-variable/inter/opsz.css';
-	import '@fontsource-variable/noto-sans-jp';
-	import '@fontsource/kaisei-tokumin';
 
 	let { children } = $props();
 </script>

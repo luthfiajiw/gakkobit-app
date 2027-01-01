@@ -16,12 +16,14 @@
 		title,
 		questions,
 		apply,
-		disabled
+		disabled,
+		aiJobId
 	}: {
 		title: string;
 		questions: QuestionAdminFormQuestion[];
 		apply: (questions: QuestionAdminFormQuestion[]) => void;
 		disabled: boolean;
+		aiJobId?: string;
 	} = $props();
 	const id = $props.id();
 	const sourceItems = [
@@ -203,6 +205,7 @@
 
 <AIGenerationDialog
 	feature="question"
+	aiJobId={aiJobId ?? null}
 	title="Buat soal dengan AI"
 	{disabled}
 	{fields}

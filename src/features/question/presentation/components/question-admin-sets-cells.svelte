@@ -1,38 +1,38 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { EllipsisVertical as MoreVertical, Pencil, Trash as Trash2 } from '@lucide/svelte';
+	import { EllipsisVertical as MoreVertical, Eye, History, Pencil, Trash as Trash2 } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
+	import StatusBadge from '$lib/components/content-status-badge.svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import type { QuestionAdminRecord } from '$features/question/domain/entities/question-admin.entity';
 
 	type Props =
 		| { cell: 'actions-header' }
-		| { cell: 'title' | 'skill' | 'version'; row: QuestionAdminRecord }
+		| { cell: 'skill' | 'status' | 'version'; row: QuestionAdminRecord }
+		| { cell: 'title'; row: QuestionAdminRecord; onEdit: (set: QuestionAdminRecord) => void }
 		| {
 				cell: 'actions';
 				row: QuestionAdminRecord;
+				onEdit: (set: QuestionAdminRecord) => void;
 				onDelete: (set: QuestionAdminRecord) => void;
+				onHistory: (set: QuestionAdminRecord) => void;
+				readOnly: boolean;
 		  };
 
-	let props: Props = $props();
+	let { ...props }: Props = $props();
 </script>
 
 {#if props.cell === 'actions-header'}
 	<div class="text-right text-sm">Aksi</div>
 {:else if props.cell === 'title'}
+	{@const { row, onEdit } = props}
 	<button
 		type="button"
 		class="group flex w-full items-center gap-3 text-left transition-colors"
-		onclick={() => goto(resolve(`/admin/content/question_set/${props.row.id}` as Pathname))}
+		onclick={() => onEdit(row)}
 	>
 		<div class="min-w-0 flex-1">
 			<span class="block truncate text-sm font-semibold text-foreground group-hover:text-primary-ink">
-				{props.row.title}
-			</span>
-			<span class="block text-sm text-muted-foreground">
-				{props.row.kind === 'final_exam' ? 'Ujian module' : 'Latihan lesson'}
+				{row.title}
 			</span>
 		</div>
 	</button>
@@ -44,11 +44,24 @@
 				? 'Reading'
 				: 'Gabungan'}
 	</span>
+{:else if props.cell === 'status'}
+	{#if props.row.is_historical}
+		<span class="text-sm text-muted-foreground">Versi lama</span>
+	{:else}
+		<div class="flex flex-col items-start gap-1">
+			<StatusBadge item={props.row} />
+			{#if props.row.is_published && props.row.has_draft}
+				<span class="text-xs text-muted-foreground">Ada perubahan draft</span>
+			{/if}
+		</div>
+	{/if}
 {:else if props.cell === 'version'}
 	<span class="text-sm text-muted-foreground">
 		v{props.row.version ?? 1}
 	</span>
 {:else if props.cell === 'actions'}
+	{@const { row, onEdit, onDelete, onHistory, readOnly } = props}
+	{@const viewOnly = readOnly || row.is_historical || Boolean(row.archived_at)}
 	<div class="flex items-center justify-end">
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
@@ -63,27 +76,31 @@
 					</Button>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-40">
-				<DropdownMenu.Group>
+			<DropdownMenu.Content align="end" class="w-44">
+				<DropdownMenu.Item
+					aria-label={`${viewOnly ? 'Lihat' : 'Edit'} question set ${row.title}`}
+					onclick={() => onEdit(row)}
+				>
+					{#if viewOnly}<Eye /> Lihat{:else}<Pencil /> Edit{/if}
+				</DropdownMenu.Item>
+				{#if (row.version ?? 1) > 1 && row.lineage_id}
 					<DropdownMenu.Item
-						aria-label={`Edit question set ${props.row.title}`}
-						onclick={() => goto(resolve(`/admin/content/question_set/${props.row.id}` as Pathname))}
+						aria-label={`Riwayat versi ${row.title}`}
+						onclick={() => onHistory(row)}
 					>
-						<Pencil />
-						Edit
+						<History /> Riwayat versi
 					</DropdownMenu.Item>
-				</DropdownMenu.Group>
-				<DropdownMenu.Separator />
-				<DropdownMenu.Group>
+				{/if}
+				{#if !readOnly && !row.is_historical}
+					<DropdownMenu.Separator />
 					<DropdownMenu.Item
 						variant="destructive"
-						aria-label={`Hapus question set ${props.row.title}`}
-						onclick={() => props.onDelete(props.row)}
+						aria-label={`Hapus question set ${row.title}`}
+						onclick={() => onDelete(row)}
 					>
-						<Trash2 />
-						Hapus
+						<Trash2 /> Hapus
 					</DropdownMenu.Item>
-				</DropdownMenu.Group>
+				{/if}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	</div>

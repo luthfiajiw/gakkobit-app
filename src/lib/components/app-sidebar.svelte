@@ -22,7 +22,6 @@
 		BookText,
 		Languages,
 		Layers,
-		ClipboardCheck,
 		FileText,
 		ChartColumn,
 		Users,
@@ -56,7 +55,6 @@
 		{ name: 'Choukai', url: '/admin/choukai', icon: Headphones },
 		{ name: 'Bank Soal JLPT', url: '/admin/jlpt/questions', icon: Award },
 		{ name: 'Paket Mock JLPT', url: '/admin/jlpt/packages', icon: Package },
-		{ name: 'Question Sets', url: '/admin/question-sets', icon: ClipboardCheck },
 		{ name: 'Template Kana', url: '/admin/kana-templates', icon: FileText },
 		{ name: 'Pengguna', url: '/admin/users', icon: Users },
 		{ name: 'Moderasi Liga', url: '/admin/leagues', icon: ChartColumn },
@@ -136,8 +134,6 @@
 		const currentPath = page.url.pathname;
 		if (mode === 'admin') {
 			if (url === '/admin') return currentPath === url;
-			if (url === '/admin/question-sets')
-				return currentPath.startsWith(url) || currentPath.startsWith('/admin/content/question_set');
 			if (url === '/admin/jlpt/questions')
 				return (
 					currentPath.startsWith('/admin/jlpt/questions') ||

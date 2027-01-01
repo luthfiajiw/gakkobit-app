@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="128" viewBox="0 0 160 128">
+  <defs>
+    <linearGradient id="gold" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff3a7"/><stop offset=".46" stop-color="#ffce52"/><stop offset="1" stop-color="#ec872a"/>
+    </linearGradient>
+    <linearGradient id="red" x1=".3" y1="0" x2=".55" y2="1">
+      <stop stop-color="#ff9471"/><stop offset=".48" stop-color="#f45442"/><stop offset="1" stop-color="#b32838"/>
+    </linearGradient>
+    <path id="petal" d="M0 2C-9-3-9-16-4-18L0-14 4-18C9-16 9-3 0 2Z"/>
+    <path id="spark" d="M0-11Q1-2 9 0 1 2 0 11-1 2-9 0-1-2 0-11Z"/>
+  </defs>
+  <ellipse cx="80" cy="120" rx="37" ry="5" fill="#bd7031" opacity=".2"/>
+  <g stroke="#572c29" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#red)" d="M60 69h40l8 48-28-15-28 15Z"/>
+    <path fill="#a52c30" stroke="none" d="m59 83 3-12h36l3 12 2 9q-23 11-46 0Z"/>
+    <path fill="none" stroke="#ffcd60" stroke-width="3" d="m65 84-4 25m34-25 4 25"/>
+    <circle cx="80" cy="50" r="41" fill="#d77a26"/>
+    <circle cx="80" cy="46" r="41" fill="url(#gold)"/>
+    <path fill="none" stroke="#fffbe0" d="M47 39a34 34 0 0 1 26-26m8-1h3"/>
+    <circle cx="80" cy="46" r="29" fill="#ffed98" stroke="#d47a24" stroke-width="3"/>
+    <circle cx="80" cy="46" r="25" fill="url(#red)" stroke="#8f302b" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(80 46)" fill="#fff5d8">
+    <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+    <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    <circle r="4.5" fill="#ffbd36"/>
+  </g>
+  <g fill="#ffbf32" stroke="#db7d1f" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#spark" x="23" y="39"/><use href="#spark" transform="translate(36 88) scale(.65)"/>
+    <use href="#spark" transform="translate(128 16) scale(.78)"/><use href="#spark" x="135" y="76"/>
+  </g>
+  <path fill="#eb6654" d="m13 66 8-3 3 7-8 3Zm126-23 5-7 7 5-5 7Z"/>
+  <path fill="none" stroke="#ec9e21" stroke-linecap="round" stroke-width="4" d="m32 14 4 5m84 78 5 6"/>
+</svg>

@@ -1,6 +1,7 @@
 import type { QuestionAdminRepository } from '../../domain/repositories/question-admin.repository';
 import type { PaginatedResult, PaginationQueryOptions } from '$lib/models/pagination.model';
 import type {
+	QuestionAdminListQueryOptions,
 	QuestionAdminRecord,
 	QuestionAdminContentRecord,
 	QuestionAdminContentDetail,
@@ -48,7 +49,7 @@ export class QuestionRepositoryImpl implements QuestionRepository, QuestionAdmin
 		return this.questionSource.abandonAttempt(questionSetId, attemptId, options);
 	}
 	getAdminContentList(
-		options?: PaginationQueryOptions & { skill?: string; kind?: string; status?: string }
+		options?: QuestionAdminListQueryOptions
 	): Promise<PaginatedResult<QuestionAdminRecord>> {
 		return this.questionSource.getAdminContentList(options);
 	}

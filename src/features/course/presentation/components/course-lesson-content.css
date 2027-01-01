@@ -1,7 +1,51 @@
 .course-lesson-html {
 	color: var(--foreground, var(--palette-plum));
-	font:
-		16px/1.65 var(--font-sans, system-ui, sans-serif);
+	font: 16px/1.65 var(--font-sans, system-ui, sans-serif);
+	container-type: inline-size;
+	overflow-wrap: anywhere;
+}
+
+/* Section spacing is owned by the layout, not by each authored block's margin. */
+.course-lesson-html > section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: 1rem;
+	padding: clamp(1rem, 4cqi, 1.75rem) !important;
+	margin-block: 0 !important;
+}
+
+.course-lesson-html > section + section {
+	margin-block-start: 1.5rem !important;
+}
+
+.course-lesson-html > section > * {
+	margin-block: 0 !important;
+}
+
+/* Older comparison panels sometimes have a border but no inline padding. */
+.course-lesson-html
+	div[style*='background-color'][style*='border-radius'][style*='border:']:has(> p + div) {
+	padding: 1rem;
+}
+
+/* Authored cards use a 45% basis; formula rows use calc() and operators. */
+.course-lesson-html
+	div[style*='flex-wrap']:has(> div[style*='1 1 45%']):not(:has(> :not(div[style*='1 1 45%']))) {
+	display: grid !important;
+	grid-template-columns: repeat(
+		auto-fit,
+		minmax(min(100%, max(12.5rem, calc((100% - 1rem) / 2))), 1fr)
+	);
+	gap: 1rem !important;
+
+	& > div {
+		min-inline-size: 0 !important;
+		padding: clamp(1rem, 4cqi, 1.25rem) !important;
+	}
+
+	& > div > :last-child {
+		margin-block-end: 0 !important;
+	}
 }
 
 .course-lesson-html h1,
@@ -77,4 +121,130 @@
 .course-lesson-html th {
 	border: 1px solid var(--border, var(--dusk-300));
 	padding: 8px;
+}
+
+.course-lesson-html .radical-positions,
+.course-lesson-html .radical-cards {
+	display: grid;
+	gap: 1rem;
+}
+
+.course-lesson-html .radical-positions {
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(100%, max(8.5rem, calc((100% - 3rem) / 4))), 1fr)
+	);
+}
+
+.course-lesson-html .radical-cards {
+	grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+
+.course-lesson-html .radical-card,
+.course-lesson-html .radical-position-tile {
+	display: grid;
+	justify-items: center;
+	gap: 0.25rem;
+	min-inline-size: 0;
+	padding: 0.75rem;
+	text-align: center;
+	color: var(--palette-plum, #2a0e16);
+}
+
+.course-lesson-html .radical-card,
+.course-lesson-html .radical-positions .radical-position-tile {
+	align-content: start;
+	padding: 1rem;
+	border: 1px solid #eddcd4;
+	border-radius: 0.75rem;
+	background: #f6eeea;
+}
+
+.course-lesson-html .radical-card-positions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.course-lesson-html .radical-glyph {
+	font-family: 'Noto Sans JP Variable', 'Yu Gothic', Meiryo, sans-serif;
+	font-size: clamp(4rem, 16cqi, 6rem);
+	line-height: 1.15;
+	color: var(--palette-ember, #8f302b);
+}
+
+.course-lesson-html .radical-diagram {
+	--stripe: 0.65rem;
+	position: relative;
+	inline-size: 2.75rem;
+	aspect-ratio: 1;
+	margin-block-end: 0.25rem;
+	background: #ded7d4;
+}
+
+.course-lesson-html .radical-diagram::before {
+	position: absolute;
+	inset: 0;
+	border: 0 solid var(--palette-ember, #8f302b);
+	content: '';
+}
+
+.course-lesson-html
+	:is(.radical-diagram-left, .radical-diagram-upper-left, .radical-diagram-lower-left)::before {
+	border-left-width: var(--stripe);
+}
+
+.course-lesson-html .radical-diagram-open-bottom::before {
+	border-width: var(--stripe) var(--stripe) 0;
+}
+
+.course-lesson-html .radical-diagram-right::before {
+	border-right-width: var(--stripe);
+}
+
+.course-lesson-html :is(.radical-diagram-top, .radical-diagram-upper-left)::before {
+	border-top-width: var(--stripe);
+}
+
+.course-lesson-html :is(.radical-diagram-bottom, .radical-diagram-lower-left)::before {
+	border-bottom-width: var(--stripe);
+}
+
+.course-lesson-html .radical-diagram-enclosure::before {
+	border-width: var(--stripe);
+}
+
+.course-lesson-html .radical-diagram-whole::before,
+.course-lesson-html .radical-diagram-inside::before {
+	background: var(--palette-ember, #8f302b);
+}
+
+.course-lesson-html .radical-diagram-inside::before {
+	inset: var(--stripe);
+}
+
+.course-lesson-html .radical-examples {
+	display: grid;
+	align-self: end;
+	justify-self: stretch;
+	text-align: start;
+}
+
+.course-lesson-html .radical-example {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: baseline;
+	gap: 0.75rem;
+	padding-block: 0.5rem;
+	border-block-start: 1px solid #eddcd4;
+}
+
+.course-lesson-html .radical-example-kanji {
+	font-size: 1.5rem;
+}
+
+.course-lesson-html .radical-example-meta {
+	display: block;
+	font-size: 0.875rem;
+	color: var(--palette-ember, #8f302b);
 }

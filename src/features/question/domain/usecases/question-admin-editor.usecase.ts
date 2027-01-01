@@ -10,10 +10,15 @@ export class GetQuestionAdminEditorUseCase {
 		private readonly repository: QuestionAdminRepository,
 		private readonly courseCatalog: QuestionCourseCatalogReader
 	) {}
-	async exec(id: string, parentId: string | null): Promise<QuestionAdminEditorData> {
+	async exec(
+		id: string,
+		parentId: string | null,
+		{ snapshot = false }: { snapshot?: boolean } = {}
+	): Promise<QuestionAdminEditorData> {
 		const item =
 			id === 'new' ? { data: null, draft: null } : await this.repository.getAdminContent(id);
-		const source = item.draft ?? item.data;
+		const readOnly = snapshot || Boolean(item.data?.is_historical || item.data?.archived_at);
+		const source = readOnly ? item.data : (item.draft ?? item.data);
 		const isExam = source?.kind === 'final_exam';
 		const targetId = isExam
 			? (source.module_id ?? item.data?.module_id)
@@ -26,7 +31,7 @@ export class GetQuestionAdminEditorUseCase {
 			}
 		}
 		const [targetTitle, templates] = await Promise.all([
-			typeof targetId === 'string' && targetId
+			!readOnly && typeof targetId === 'string' && targetId
 				? this.courseCatalog.getTitle(isExam ? 'module' : 'lesson', targetId)
 				: null,
 			Promise.all(

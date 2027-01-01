@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { viewportReveal } from '$lib/actions/viewport-reveal';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import type { PricingDetail } from '../../domain/entities/landing-pricing.entity';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -21,7 +22,7 @@
 	}
 </script>
 
-<section class="min-w-0">
+<section class="landing-reveal min-w-0" use:viewportReveal={{ once: true }}>
 	<h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
 		Rute <span class="text-primary">belajarmu</span>
 	</h2>

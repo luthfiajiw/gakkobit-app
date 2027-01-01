@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import type { Pathname } from '$app/types';
 	import { onMount } from 'svelte';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { GrammarGenerationRequest } from '$dependencies/grammar.dependency';
 	import type { JlptGenerationRequest } from '$dependencies/jlpt.dependency';
 	import type { KanjiGenerationRequest } from '$dependencies/kanji.dependency';
 	import type { ListeningGenerationRequest } from '$dependencies/listening.dependency';
 	import type { KotobaGenerationRequest } from '$features/kotoba/domain/entities/kotoba-ai.entity';
 	import type { QuestionGenerationRequest } from '$features/question/domain/entities/question-ai.entity';
+	import { searchQuestionSetParents } from '$features/question/presentation/models/question-admin-content-form.model';
 	import type { ReadingGenerationRequest } from '$features/reading/domain/entities/reading-ai.entity';
 	import {
 		getAllowedMondaiTypes,
@@ -17,8 +21,12 @@
 	import { LISTENING_DEFAULT_VOICE } from '$features/listening/domain/entities/listening.entity';
 	import AIReviewFindings from '$lib/components/ai-review-findings.svelte';
 	import AISourceFile from '$lib/components/ai-source-file.svelte';
+	import ManagementAsyncSelect, {
+		type AsyncSelectOption
+	} from '$lib/components/management-async-select.svelte';
 	import ManagementPageHeader from '$lib/components/management-page-header.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import * as Select from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
@@ -91,6 +99,13 @@
 		}
 	});
 	let jobs = $state<AIJob[]>([]);
+	let questionJob = $state<AIJob>();
+	let questionParent = $state<'lesson' | 'module'>('lesson');
+	let questionTarget = $state<AsyncSelectOption | null>(null);
+	const questionParents = [
+		{ value: 'lesson', label: 'Latihan lesson' },
+		{ value: 'module', label: 'Ujian module' }
+	];
 	let usage = $state<AIUsage[]>([]);
 	let days = $state(30);
 	let queueBusy = $state(false);
@@ -159,12 +174,11 @@
 	}
 
 	function jobLink(job: AIJob) {
-		const params = new URLSearchParams({ ai_job: job.id });
+		const params = new SvelteURLSearchParams({ ai_job: job.id });
 		let path: string;
 		switch (job.feature) {
 			case 'question':
-				path = resolve('/admin/content/question_set/new');
-				break;
+				return;
 			case 'kotoba':
 				path = resolve('/(protected)/admin/kotoba/[id]', { id: 'new' });
 				break;
@@ -192,6 +206,21 @@
 				return;
 		}
 		return `${path}?${params}`;
+	}
+
+	function chooseQuestionTarget(job: AIJob) {
+		questionParent = 'lesson';
+		questionTarget = null;
+		questionJob = job;
+	}
+
+	function openQuestionEditor() {
+		if (!questionJob || !questionTarget) return;
+		const params = new URLSearchParams({ tab: 'questions', set: 'new', ai_job: questionJob.id });
+		void goto(
+			resolve(`/admin/content/${questionParent}/${questionTarget.value}?${params}` as Pathname)
+		);
+		questionJob = undefined;
 	}
 
 	function topicsFrom(value: string) {
@@ -475,7 +504,8 @@
 								value={jlptUsage}
 								disabled={queueBusy}
 								onValueChange={(value) =>
-									(jlptUsage = jlptUsageItems.find((item) => item.value === value)?.value ?? jlptUsage)}
+									(jlptUsage =
+										jlptUsageItems.find((item) => item.value === value)?.value ?? jlptUsage)}
 							>
 								<Select.Trigger id="ai-batch-jlpt-usage" class="h-9 w-full">
 									<Select.Value />
@@ -516,7 +546,8 @@
 								disabled={queueBusy}
 								required
 								onValueChange={(value) =>
-									(jlptMondai = allowedMondai.find((item) => item.value === value)?.value ?? jlptMondai)}
+									(jlptMondai =
+										allowedMondai.find((item) => item.value === value)?.value ?? jlptMondai)}
 							>
 								<Select.Trigger id="ai-batch-jlpt-mondai" class="h-9 w-full">
 									<Select.Value />
@@ -579,6 +610,11 @@
 					{#if link}<Button size="sm" variant="secondary" href={link}>
 							Pratinjau di editor
 						</Button>{/if}
+					{#if job.feature === 'question' && job.status === 'completed'}
+						<Button size="sm" variant="secondary" onclick={() => chooseQuestionTarget(job)}>
+							Pratinjau di editor
+						</Button>
+					{/if}
 					{#if job.status !== 'running'}
 						<Button
 							size="sm"
@@ -595,6 +631,60 @@
 			<p>{jobsLoading ? 'Memuat pekerjaan…' : 'Belum ada pekerjaan.'}</p>
 		{/each}
 	</section>
+
+	<Dialog.Root
+		open={Boolean(questionJob)}
+		onOpenChange={(open) => {
+			if (!open) questionJob = undefined;
+		}}
+	>
+		<Dialog.Content>
+			<Dialog.Header>
+				<Dialog.Title>Pilih tujuan question set</Dialog.Title>
+				<Dialog.Description>
+					Hasil AI dibuka di editor tujuan dan belum disimpan.
+				</Dialog.Description>
+			</Dialog.Header>
+			<div class="grid gap-2">
+				<label for="ai-question-parent" class="text-sm font-medium">Jenis question set</label>
+				<Select.Root
+					type="single"
+					items={questionParents}
+					value={questionParent}
+					onValueChange={(value) => {
+						if (value !== 'lesson' && value !== 'module') return;
+						questionParent = value;
+						questionTarget = null;
+					}}
+				>
+					<Select.Trigger id="ai-question-parent" class="w-full"><Select.Value /></Select.Trigger>
+					<Select.Content>
+						{#each questionParents as { value, label } (value)}
+							<Select.Item {value} {label}>{label}</Select.Item>
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</div>
+			{#key questionParent}
+				<ManagementAsyncSelect
+					id="ai-question-target"
+					label={questionParent === 'lesson' ? 'Lesson tujuan' : 'Module tujuan'}
+					placeholder={questionParent === 'lesson' ? 'Cari lesson...' : 'Cari module...'}
+					value={questionTarget}
+					search={(query) => searchQuestionSetParents(questionParent, query)}
+					onValueChange={(option) => (questionTarget = option)}
+				/>
+			{/key}
+			<Dialog.Footer>
+				<Button type="button" variant="outline" onclick={() => (questionJob = undefined)}>
+					Batal
+				</Button>
+				<Button type="button" disabled={!questionTarget} onclick={openQuestionEditor}>
+					Buka editor
+				</Button>
+			</Dialog.Footer>
+		</Dialog.Content>
+	</Dialog.Root>
 
 	<section class="grid gap-3 rounded-lg border p-4" aria-labelledby="review-heading">
 		<h2 id="review-heading" class="text-lg font-semibold">Tinjau materi</h2>
